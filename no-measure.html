@@ -884,6 +884,7 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
 .fs-std .x-cp-g > .x-field { grid-template-columns: minmax(0, 1fr); }
 .fs-std .x-rtw { min-width: 0; width: 100%; }
 .fs-std .x-rtw > input { min-width: 0 !important; }
+.x-field[data-ci]{outline:2px solid var(--x-ci);outline-offset:1px;border-radius:12px;background:color-mix(in srgb,var(--x-ci) 14%,transparent)}
 </style>
 <style>
 /* ── Aluma forms: one light, high-contrast system. Plain colours only (no light-dark / color-mix), so older iPhone Safari paints every token. ── */
@@ -1010,6 +1011,8 @@ input, select, textarea { font-size: 16px; }
 .fs-std .x-field input, .fs-std .x-field select, .fs-std .x-field textarea, .fs-std .x-report { width: 100%; min-height: var(--tap); padding: 8px 10px; box-sizing: border-box;
   font: var(--weight-regular) 16px/1.4 var(--sans); color: var(--text-primary); background: #fff;
   border: 1px solid var(--stroke-primary); border-radius: var(--r-s); transition: border-color var(--dur-quick) ease, box-shadow var(--dur-quick) ease; }
+.fs-std .x-tickf input[type="checkbox"] { width: 28px; min-height: 28px; height: 28px; accent-color: var(--navy); }
+.fs-std .x-field textarea { resize: vertical; font: inherit; }
 .fs-std .x-field input:focus, .fs-std .x-field select:focus, .fs-std .x-field textarea:focus { outline: none; border-color: var(--navy); box-shadow: 0 0 0 3px var(--ring); }
 .fs-std .x-field textarea { min-height: 72px; resize: vertical; }
 .fs-std .x-notes { margin: 16px 0 12px; }
@@ -1035,6 +1038,9 @@ input, select, textarea { font-size: 16px; }
 .fs-std .x-ptitle i { flex: none; width: 32px; height: 32px; display: grid; place-items: center; border-radius: 50%; background: var(--tint-2); color: var(--navy); font-style: normal; }
 .fs-std .x-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .fs-std .x-grid .x-field--wide { grid-column: 1 / -1; }
+.fs-std .x-grid[data-card="glass"] > .x-field { padding: 10px; border-radius: var(--r-s); background: color-mix(in srgb, var(--surface, #fff) 70%, transparent); backdrop-filter: blur(8px); border: 1px solid rgba(128,128,128,.25); }
+.fs-std .x-grid[data-card="outline"] > .x-field { padding: 10px; border-radius: var(--r-s); border: 1px solid rgba(128,128,128,.4); }
+.fs-std .x-grid[hidden], .fs-std .x-grid > [hidden] { display: none !important; }
 .fs-std .x-hint { font: var(--type-caption); color: var(--text-secondary); margin: 0; }
 .fs-std .x-sheet-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; }
 .fs-std .x-empty { padding: 22px 16px; border-radius: var(--r-m); border: 1px dashed #9aa6b7; background: var(--tint-1); color: var(--text-secondary); font: var(--type-small); text-align: center; }
@@ -1166,6 +1172,11 @@ input, select, textarea { font-size: 16px; }
 .fs-std .x-tbl { width: 100%; border-collapse: separate; border-spacing: 0; font: var(--type-small); font-variant-numeric: tabular-nums; }
 .fs-std .x-tbl th, .fs-std .x-tbl td { padding: 4px 3px; text-align: center; vertical-align: middle; border-bottom: 1px solid var(--stroke-secondary); white-space: nowrap; background: #fff; }
 .fs-std .x-tbl tbody tr:nth-child(even) > * { background: var(--tint-1); }
+.fs-std .x-tw[data-density="compact"] .x-tbl th, .fs-std .x-tw[data-density="compact"] .x-tbl td { padding: 1px 2px; }
+.fs-std .x-tw[data-density="roomy"] .x-tbl th, .fs-std .x-tw[data-density="roomy"] .x-tbl td { padding: 9px 5px; }
+.fs-std .x-tw[data-card="glass"] { border-radius: var(--r-s); box-shadow: 0 8px 24px rgba(20,30,60,.14); overflow: hidden; }
+.fs-std .x-tw[data-card="outline"] { border-radius: var(--r-s); border: 2px solid rgba(128,128,128,.45); overflow: hidden; }
+.fs-std .x-tw[style*="--x-head"] .x-tbl thead th { background: var(--x-head); }
 .fs-std .x-tbl thead th { position: sticky; top: 0; z-index: 3; background: var(--navy); color: #fff; font: var(--type-tag); padding: 8px 4px 6px; border-bottom: 0; line-height: 1.25; white-space: normal; min-width: 66px; }
 .fs-std .x-tbl thead th small { display: block; font-size: 11px; font-weight: 400; color: #c8d3e0; }
 .fs-std .x-tbl thead th em { display: block; font-style: normal; font-size: 11px; font-weight: 400; color: #c8d3e0; direction: ltr; }
@@ -1609,6 +1620,948 @@ var FONT={"a400": "d09GMgABAAAAAFJgABAAAAAA1AgAAFH+AAEAAAAAAAAAAAAAAAAAAAAAAAAAA
 var AVoice=(()=>{var W=Object.defineProperty;var ae=Object.getOwnPropertyDescriptor;var de=Object.getOwnPropertyNames;var ce=Object.prototype.hasOwnProperty;var ge=(e,t)=>{for(var i in t)W(e,i,{get:t[i],enumerable:!0})},me=(e,t,i,n)=>{if(t&&typeof t=="object"||typeof t=="function")for(let u of de(t))!ce.call(e,u)&&u!==i&&W(e,u,{get:()=>t[u],enumerable:!(n=ae(t,u))||n.enumerable});return e};var fe=e=>me(W({},"__esModule",{value:!0}),e);var We={};ge(We,{continuesNumber:()=>Z,endsMidNumber:()=>le,endsWithDecimalPoint:()=>ne,isLoneDigit:()=>ee,joinNumberPhrases:()=>J,normalizeFa:()=>R,parseNumbers:()=>ue,parseVoiceUtterance:()=>oe});var H={};"\u06F0\u06F1\u06F2\u06F3\u06F4\u06F5\u06F6\u06F7\u06F8\u06F9".split("").forEach((e,t)=>H[e]=String(t));"\u0660\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668\u0669".split("").forEach((e,t)=>H[e]=String(t));function R(e){let t=String(e!=null?e:"");return t=t.replace(/[۰-۹٠-٩]/g,i=>{var n;return(n=H[i])!=null?n:i}),t=t.replace(/[يى]/g,"\u06CC").replace(/ك/g,"\u06A9").replace(/ة/g,"\u0647").replace(/[أإ]/g,"\u0627").replace(/ؤ/g,"\u0648").replace(/[\u064B-\u065F\u0670\u0640]/g,"").replace(/[\u200C\u200D\u200E\u200F\u00A0\u2009\u202F]/g," "),t=t.replace(/(^|[\s(=:،,])[-−–]\s?(?=\d)/g,"$1 \u0645\u0646\u0641\u06CC "),t=t.replace(/(\d)\s*٫\s*(\d)/g,"$1.$2").replace(/(\d) \. ?(\d)/g,"$1.$2"),t=t.replace(/٫/g,".").replace(/(\d)٬(?=\d{3})/g,"$1"),t=t.replace(/(^|[^\d.,،])(\d+)[،,](\d{1,2})(?![\d,،])/g,"$1$2.$3"),t=t.replace(/(\d),(?=\d{3}(?!\d))/g,"$1"),t=t.replace(/(^|[^\d:])(\d{1,3}):(\d{1,3})(?![\d:])/g,"$1$2.$3"),t=t.replace(/(^|[^\d/])(\d+)\/(\d+)(?![\d/])/g,"$1$2.$3"),t=t.toLowerCase(),t=t.replace(/([a-z])(\d)/g,"$1 $2").replace(/(\d)([a-z\u0600-\u06FF])/g,"$1 $2").replace(/([\u0600-\u06FF])(\d)/g,"$1 $2"),t=t.replace(/[،,؛;!؟?:]/g," , ").replace(/\.(?!\d)/g," , ").replace(/(^|[^\d])\.(\d)/g,"$1 0.$2"),t=t.replace(/[«»"'()[\]{}]/g," "),t.replace(/\s+/g," ").trim()}var f=new Map,g=(e,t,...i)=>i.forEach(n=>f.set(n,{v:e,k:t}));g(0,"zero","\u0635\u0641\u0631","zero");g(1,"unit","\u06CC\u06A9","\u06CC\u0647","\u06CC\u06A9\u06CC","\u06CC\u0643","one");g(2,"unit","\u062F\u0648","two");g(3,"unit","\u0633\u0647","three");g(4,"unit","\u0686\u0647\u0627\u0631","\u0686\u0627\u0631","four");g(5,"unit","\u067E\u0646\u062C","\u067E\u0646\u0686","five");g(6,"unit","\u0634\u0634","\u0634\u06CC\u0634","six");g(7,"unit","\u0647\u0641\u062A","\u0647\u0641","seven");g(8,"unit","\u0647\u0634\u062A","\u0647\u0634","eight");g(9,"unit","\u0646\u0647","nine");g(10,"teen","\u062F\u0647","ten");g(11,"teen","\u06CC\u0627\u0632\u062F\u0647","\u06CC\u0627\u0632\u0647");g(12,"teen","\u062F\u0648\u0627\u0632\u062F\u0647","\u062F\u0648\u0627\u0632\u0647");g(13,"teen","\u0633\u06CC\u0632\u062F\u0647","\u0633\u06CC\u0632\u0647");g(14,"teen","\u0686\u0647\u0627\u0631\u062F\u0647","\u0686\u0627\u0631\u062F\u0647","\u0686\u0627\u0631\u062F");g(15,"teen","\u067E\u0627\u0646\u0632\u062F\u0647","\u067E\u0648\u0646\u0632\u062F\u0647","\u067E\u0648\u0646\u0632\u0647","\u067E\u0627\u0646\u0632\u0647");g(16,"teen","\u0634\u0627\u0646\u0632\u062F\u0647","\u0634\u0648\u0646\u0632\u062F\u0647","\u0634\u0648\u0646\u0632\u0647","\u0634\u0627\u0646\u0632\u0647");g(17,"teen","\u0647\u0641\u062F\u0647","\u0647\u06CC\u0641\u062F\u0647","\u0647\u06CC\u0648\u062F\u0647");g(18,"teen","\u0647\u062C\u062F\u0647","\u0647\u06CC\u062C\u062F\u0647","\u0647\u0698\u062F\u0647","\u0647\u06CC\u0698\u062F\u0647");g(19,"teen","\u0646\u0648\u0632\u062F\u0647","\u0646\u0648\u0632\u0647");g(20,"tens","\u0628\u06CC\u0633\u062A","\u0628\u06CC\u0633","twenty");g(30,"tens","\u0633\u06CC","thirty");g(40,"tens","\u0686\u0647\u0644","\u0686\u0644","forty");g(50,"tens","\u067E\u0646\u062C\u0627\u0647","\u067E\u0646\u062C\u0627","fifty");g(60,"tens","\u0634\u0635\u062A","\u0634\u0633\u062A","\u0634\u06CC\u0635\u062A","sixty");g(70,"tens","\u0647\u0641\u062A\u0627\u062F","seventy");g(80,"tens","\u0647\u0634\u062A\u0627\u062F","eighty");g(90,"tens","\u0646\u0648\u062F","ninety");g(100,"hundred","\u0635\u062F","\u06CC\u06A9\u0635\u062F","\u0633\u062F","\u06CC\u06A9\u0633\u062F","\u0635\u062A","hundred");g(200,"hundred","\u062F\u0648\u06CC\u0633\u062A","\u062F\u0648\u06CC\u0633","\u062F\u06CC\u0648\u06CC\u0633\u062A","\u062F\u0648\u0635\u062F","\u062F\u0648\u0633\u062F","\u062F\u0648\u06CC\u0635\u062F","\u062F\u06CC\u0633\u062A");g(300,"hundred","\u0633\u06CC\u0635\u062F","\u0633\u06CC\u0633\u062F","\u0633\u0635\u062F","\u0633\u0633\u062F","\u0633\u0647\u0635\u062F","\u0633\u0647\u0633\u062F","\u0633\u06CC\u0635\u062A");g(400,"hundred","\u0686\u0647\u0627\u0631\u0635\u062F","\u0686\u0627\u0631\u0635\u062F","\u0686\u0647\u0627\u0631\u0633\u062F","\u0686\u0627\u0631\u0633\u062F","\u0686\u0647\u0627\u0631\u0635\u062A","\u0686\u0627\u0631\u0635\u062A");g(500,"hundred","\u067E\u0627\u0646\u0635\u062F","\u067E\u0648\u0646\u0635\u062F","\u067E\u0627\u0646\u0633\u062F","\u067E\u0648\u0646\u0633\u062F","\u067E\u0646\u0635\u062F","\u067E\u0646\u062C\u0635\u062F","\u067E\u0646\u0633\u062F","\u067E\u0648\u0646\u0635\u062A","\u067E\u0627\u0646\u0635\u062A");g(600,"hundred","\u0634\u0634\u0635\u062F","\u0634\u06CC\u0634\u0635\u062F","\u0634\u06CC\u0635\u062F","\u0634\u0634\u0633\u062F","\u0634\u06CC\u0634\u0633\u062F","\u0634\u06CC\u0634\u0635\u062A","\u0634\u0634\u0635\u062A");g(700,"hundred","\u0647\u0641\u062A\u0635\u062F","\u0647\u0641\u0635\u062F","\u0647\u0641\u062A\u0633\u062F","\u0647\u0641\u0633\u062F","\u0647\u0641\u0635\u062A","\u0647\u0641\u062A\u0635\u062A");g(800,"hundred","\u0647\u0634\u062A\u0635\u062F","\u0647\u0634\u0635\u062F","\u0647\u0634\u062A\u0633\u062F","\u0647\u0634\u0633\u062F","\u0647\u0634\u0635\u062A","\u0647\u0634\u062A\u0635\u062A");g(900,"hundred","\u0646\u0647\u0635\u062F","\u0646\u0647\u0633\u062F","\u0646\u0648\u0635\u062F","\u0646\u0647\u0635\u062A","\u0646\u0648\u0633\u062F","\u0646\u0647\u0632\u0627\u062F");g(1e3,"scale","\u0647\u0632\u0627\u0631","\u06CC\u06A9\u0647\u0632\u0627\u0631","\u0647\u0632\u0627","thousand");g(1e6,"scale","\u0645\u06CC\u0644\u06CC\u0648\u0646","\u0645\u0644\u06CC\u0648\u0646","million");g(1e9,"scale","\u0645\u06CC\u0644\u06CC\u0627\u0631\u062F","billion");var w=new Set(["\u0645\u0645\u06CC\u0632","\u0627\u0639\u0634\u0627\u0631","\u0645\u0645\u06CC\u0632\u0647","\u0646\u0642\u0637\u0647","\u0645\u0645\u06CC\u0636","\u0645\u0645\u06CC\u0632\u06CC","\u0645\u06CC\u0645\u06CC\u0632","\u0645\u0645\u06CC\u0632\u0648","\u0627\u0639\u0634\u0627\u0631\u06CC","\u0645\u0645\u06CC\u0633","point","\u067E\u0648\u06CC\u0646\u062A","dot","\u0645\u06CC\u0632","\u0645\u0648\u0645\u06CC\u0632","\u0645\u0639\u0645\u06CC\u0632","\u0645\u0645\u06CC\u0630","\u0645\u0645\u06CC\u0638","\u0645\u0645\u06CC\u0636\u0647","\u0645\u0648\u0645\u06CC\u0636","\u0646\u0645\u06CC\u0632","\u0645\u0645\u06CC\u0631","\u0627\u0639\u0634\u0627\u0631\u0647","\u0645\u0645\u06CC\u0632\u0634","\u0645\u0645\u06CC","\u0645\u0648\u0645\u06CC","\u0646\u0645\u06CC\u0633","\u0645\u0648\u0646\u06CC\u0633","momayez","momayyez","momayiz","momaiez","mommayez"]),he=new Set(["\u0641\u0627\u0635\u0644\u0647"]),N={\u062F\u0647\u0645:1,\u0635\u062F\u0645:2,\u0647\u0632\u0627\u0631\u0645:3,\u062F\u0647\u200C\u0647\u0632\u0627\u0631\u0645:4},S=new Set(["\u0646\u06CC\u0645","\u0646\u06CC\u0645\u0647","half"]),C=new Set(["\u0631\u0628\u0639"]),j=new Set(["\u0645\u0646\u0641\u06CC","minus","\u0645\u0646\u0647\u0627"]),Y=new Set(["\u062A\u0627","\u062F\u0648\u0646\u0647","\u0639\u062F\u062F"]),p="\u0648";function Z(e){let t=E(e),i=t[0];if(!i)return!1;if(w.has(i)&&t.length>1)return f.has(t[1])||/^\d/.test(t[1]);if(i===p){let u=t[1];return!!u&&(f.has(u)||/^\d+$/.test(u)||S.has(u)||C.has(u))}if((S.has(i)||C.has(i))&&t.length===1)return!0;let n=y(t,0);return!!n&&!n.endsWithScale&&N[t[n.end]]!==void 0&&n.end+1===t.length&&n.value<10**N[t[n.end]]}function J(e,t){return`${String(e!=null?e:"").trim()} ${String(t!=null?t:"").trim()}`.trim()}function ee(e){let t=E(e).filter(i=>i!==",");return t.length===1&&I(t[0])!==null&&t[0]!=="\u0635\u0641\u0631"&&t[0]!=="0"}function ne(e){var i;let t=R(e).split(" ");return w.has((i=t[t.length-1])!=null?i:"")}var L=new Set([...f.keys(),...w,...Object.keys(N),...S,...C,...Y,p]);function pe(e){if(L.has(e)||!/^[\u0600-\u06FF]+$/.test(e)||e.length<3)return null;let t=e.length,i=o=>f.has(o)||o===p?1:1.4,n=new Array(t+1).fill(null),u=new Array(t+1).fill(1/0);n[0]=[],u[0]=0;for(let o=0;o<t;o++)if(n[o])for(let d=o+1;d<=t;d++){let m=e.slice(o,d);if(!L.has(m))continue;let b=u[o]+i(m);b<u[d]-1e-9&&(u[d]=b,n[d]=[...n[o],m])}let r=n[t];return r&&r.length>1?r:null}var A=new Set(["\u0635\u062F","\u0633\u062F","\u0635\u062A"]),G={\u0633\u06CC:"\u0633\u06CC\u0635\u062F",\u0633:"\u0633\u06CC\u0635\u062F",\u0633\u0647:"\u0633\u06CC\u0635\u062F",\u067E\u0627\u0646:"\u067E\u0627\u0646\u0635\u062F",\u067E\u0648\u0646:"\u067E\u0627\u0646\u0635\u062F",\u067E\u0646:"\u067E\u0627\u0646\u0635\u062F",\u0646\u0648:"\u0646\u0647\u0635\u062F",\u0634\u06CC:"\u0634\u0634\u0635\u062F",\u0647\u0641:"\u0647\u0641\u062A\u0635\u062F",\u0647\u0634:"\u0647\u0634\u062A\u0635\u062F",\u0686\u0627\u0631:"\u0686\u0647\u0627\u0631\u0635\u062F",\u0686\u0647\u0627\u0631:"\u0686\u0647\u0627\u0631\u0635\u062F",\u062F\u0648:"\u062F\u0648\u06CC\u0633\u062A"};function te(e){var i,n;let t=[];for(let u=0;u<e.length;u++){let r=e[u],o=e[u+1],d=e[u+2];if(r==="and"){t.push(p);continue}if((r==="\u0633\u06CC"||r==="\u0633")&&A.has(o!=null?o:"")){t.push("\u0633\u06CC\u0635\u062F"),u+=1;continue}if((r==="\u0633\u06CC"||r==="\u0633")&&o===p&&A.has(d!=null?d:"")&&!f.has((i=t[t.length-1])!=null?i:"")){t.push("\u0633\u06CC\u0635\u062F"),u+=2;continue}if(G[r]&&!f.has(r)&&A.has(o!=null?o:"")){t.push(G[r]),u+=1;continue}if(r==="\u062F\u0648"&&(o==="\u06CC\u0633\u062A"||o==="\u06CC\u06CC\u0633\u062A"||o==="\u06CC\u0633")){t.push("\u062F\u0648\u06CC\u0633\u062A"),u+=1;continue}if(/^\d$/.test(r)&&r!=="0"&&A.has(o!=null?o:"")){t.push(String(Number(r)*100)),u+=1;continue}if(r==="30"&&A.has(o!=null?o:"")){t.push("300"),u+=1;continue}if(/^\d$/.test(r)&&r!=="0"&&(o==="100"||o==="1000")&&!/^\d/.test((n=t[t.length-1])!=null?n:"")){t.push(String(Number(r)*Number(o))),u+=1;continue}t.push(r)}return t}function E(e,t={}){return re(e,t).toks}function re(e,t={}){let i=be(e);if(t.asrRepair===!1)return{toks:i,repairs:0};let n=xe(i);return n.repairs?{toks:te(n.toks),repairs:n.repairs}:{toks:i,repairs:0}}function be(e){var i;let t=[];for(let n of R(e).split(" ")){if(!n)continue;let u=pe(n);for(let r of u!=null?u:[n])w.has(r)&&w.has((i=t[t.length-1])!=null?i:"")||t.push(r)}for(let n=1;n<t.length-1;n++)he.has(t[n])&&D(t[n-1])&&D(t[n+1])&&(t[n]="\u0645\u0645\u06CC\u0632");return te(t)}var D=e=>!!e&&(/^\d+(?:\.\d+)?$/.test(e)||f.has(e)),T=new Set(["\u0645\u06CC","\u0645\u0632","\u0646\u0632","\u0646\u06CC\u0632","\u0645\u06CC\u0633","\u0645\u0627\u0632","\u0645\u0627\u0645\u06CC\u0632","\u0646\u0645\u06CC","\u0648\u0645\u06CC","\u0622","\u0645\u0627\u0647","\u0645","\u0627\u06CC","\u0645\u0648\u0645\u06CC\u0633","\u0645\u0645\u06CC\u0632\u0648","\u0645\u0633","\u0645\u06CC\u0632\u0648"]),B={\u0635\u0641\u0634:["\u0635\u0641\u0631","\u0634\u0634"],\u0635\u0641\u0633\u0647:["\u0635\u0641\u0631","\u0633\u0647"],\u0635\u0633\u0647:["\u0635\u0641\u0631","\u0633\u0647"],\u0635\u0641\u062F\u0648:["\u0635\u0641\u0631","\u062F\u0648"],\u0635\u0641\u06CC\u06A9:["\u0635\u0641\u0631","\u06CC\u06A9"],\u0635\u0641\u062D:["\u0635\u0641\u0631"],\u0635\u0641\u0641\u0631:["\u0635\u0641\u0631"],\u0635\u0641\u0631\u0647:["\u0635\u0641\u0631"],\u0635\u0641\u0631\u0648:["\u0635\u0641\u0631"],\u0645\u06CC\u0633\u0647:["\u0645\u0645\u06CC\u0632","\u0633\u0647"],\u0645\u06CC\u0632\u0633\u0647:["\u0645\u0645\u06CC\u0632","\u0633\u0647"],\u0633\u0645\u06CC\u0632:["\u0633\u0647","\u0645\u0645\u06CC\u0632"],\u0633\u0645\u06CC:["\u0633\u0647","\u0645\u0645\u06CC\u0632"]},_=new Set(["\u0635\u0641","\u0635","\u0633\u0641\u0631"]),ve=["\u0645\u0627\u0645\u06CC\u0632","\u0645\u06CC\u0632","\u0627\u0645\u06CC","\u0645\u06CC\u0646","\u0645\u06CC\u0633","\u0645\u06CC","\u0645\u0632","\u0632"],we=new Set(["zero","unit","teen","tens","hundred"]),F=e=>!!e&&(f.has(e)||/^\d+(?:\.\d+)?$/.test(e)||_.has(e));function xe(e){var o,d,m,b,h,$;let t=0,i=[];for(let s=0;s<e.length;s++){let c=e[s],a=B[c];if(a&&(F(e[s-1])||F(e[s+1])||w.has((o=e[s-1])!=null?o:"")||a.length>1)){i.push(...a),t++;continue}if(!f.has(c)&&!w.has(c)&&(F(e[s+1])||B[(d=e[s+1])!=null?d:""])){let l=ve.find(v=>c.length>v.length&&c.endsWith(v)&&f.has(c.slice(0,-v.length))&&we.has(f.get(c.slice(0,-v.length)).k));if(l){i.push(c.slice(0,-l.length),"\u0645\u0645\u06CC\u0632"),t++;continue}}i.push(c)}i=i.map((s,c)=>{if(!_.has(s))return s;let a=l=>!!l&&(f.has(l)||/^\d/.test(l)||w.has(l)||T.has(l)||_.has(l));return a(i[c-1])||a(i[c+1])?(t++,"\u0635\u0641\u0631"):s});let n=s=>D(i[s]),u=s=>D(i[s])&&i[s]!==p,r=[];for(let s=0;s<i.length;s++){let c=i[s],a=r[r.length-1],l=D(a);if(l&&T.has(c)&&i[s+1]==="\u0628\u06CC\u0633\u062A"&&u(s+2)){r.push("\u0645\u0645\u06CC\u0632"),t++,s++;continue}if(c==="\u0628\u06CC\u0633\u062A"&&l&&!/^\d/.test(a)&&["unit","teen","tens","zero"].includes((b=(m=f.get(a))==null?void 0:m.k)!=null?b:"")&&u(s+1)&&i[s+1]!=="\u0628\u06CC\u0633\u062A"){r.push("\u0645\u0645\u06CC\u0632"),t++;continue}if(T.has(c)&&l&&u(s+1)){r.push("\u0645\u0645\u06CC\u0632"),t++;continue}if(c===p&&l&&(w.has((h=i[s+1])!=null?h:"")||T.has(($=i[s+1])!=null?$:""))&&u(s+2)){r.push("\u0645\u0645\u06CC\u0632"),t++,s++;continue}if((c==="\u0632\u062F\u0645"||c==="\u0633\u062F\u0645")&&l){r.push("\u0635\u062F\u0645"),t++;continue}r.push(c)}return{toks:r,repairs:t}}var ie=e=>!!e&&/^\d+$/.test(e),Se=e=>!!e&&/^\d*\.\d+$/.test(e);function P(e){if(e===0)return 1/0;let t=1;for(;e%(t*10)===0;)t*=10;return t}function K(e,t,i,n=!1){if(e.zero)return null;let u=e.seg>0?e.segCap:e.lastScale;if(ie(t)){let d=Number(t);if(!e.any)return d>=1e3?{...e,total:d,seg:0,segCap:1/0,lastScale:P(d),any:!0,digits:!0,endsWithScale:null}:{...e,seg:d,segCap:P(d),any:!0,digits:!0,endsWithScale:null};if(!i||d===0||!(d<u))return null;if(d>=1e3)return{...e,total:e.total+e.seg+d,seg:0,segCap:1/0,lastScale:P(d),digits:!0,endsWithScale:null};let m=e.seg+d;return{...e,seg:m,segCap:P(m),digits:!0,endsWithScale:null}}let r=f.get(t);if(!r)return null;if(r.k==="zero")return e.any?null:{...e,any:!0,zero:!0};if(r.k==="scale"){if(!(r.v<e.lastScale))return null;if(!e.any)return{...e,total:r.v,lastScale:r.v,any:!0,endsWithScale:r.v};if(e.seg===0)return null;let d=e.seg*r.v;return{...e,total:e.total+d,seg:0,segCap:1/0,lastScale:r.v,endsWithScale:r.v}}if((t==="\u0635\u062F"||t==="\u0633\u062F"||t==="\u0635\u062A")&&e.any&&e.seg>0&&e.seg<10&&e.segCap===1)return{...e,seg:e.seg*100,segCap:100,endsWithScale:null};if(!e.any)return{...e,seg:r.v,segCap:r.k==="teen"?1:P(r.v),any:!0,endsWithScale:null};if((e.digits||n)&&!i||!(r.v<u))return null;let o=e.seg+r.v;return{...e,seg:o,segCap:r.k==="teen"?1:P(o),endsWithScale:null}}function y(e,t,i={}){var o;let n={total:0,seg:0,segCap:1/0,lastScale:1/0,any:!1,zero:!1,endsWithScale:null,digits:!1},u=t,r=[];for(;u<e.length;){let d=e[u];if(d===p&&n.any){let b=e[u+1];if(b===void 0)break;let h=K(n,b,!0,i.strict);if(!h)break;r.push({at:u,before:n.total+n.seg}),n=h,u+=2;continue}let m=K(n,d,!1,i.strict);if(!m)break;n=m,u++}return n.any?(Y.has((o=e[u])!=null?o:"")&&e[u]==="\u062A\u0627"&&u++,{value:n.total+n.seg,end:u,joins:r,endsWithScale:n.endsWithScale,digits:n.digits}):null}function M(e,t,i){let n=N[e[t]];return n&&i.length<=n?{digits:i.padStart(n,"0"),end:t+1}:{digits:i,end:t}}function Ne(e,t){var u;let i=f.get((u=e[t])!=null?u:"");if(!i||i.k!=="unit"&&i.k!=="zero")return!1;let n=e[t+1];return n!=="\u0635\u062F"&&n!=="\u0633\u062F"&&n!==p&&!k(n)}function O(e,t){var d,m,b;let i="",n=t;for(;e[n]==="\u0635\u0641\u0631"||e[n]==="0";)i+="0",n++;if(i&&e[n]===p&&((m=f.get((d=e[n+1])!=null?d:""))==null?void 0:m.k)==="unit"&&!k(e[n+2])&&n++,ie(e[n]))return{digits:i+e[n],end:n+1};let u=[],r=n;for(;r<e.length;){let h=f.get(e[r]);if(h&&h.k==="unit"&&e[r+1]!=="\u0635\u062F"&&e[r+1]!=="\u0633\u062F"&&!(u.length>0&&e[r+1]===p))u.push(String(h.v)),r++;else if(h&&h.k==="zero"&&u.length>0&&u.length<3&&!k(e[r+1])&&!f.has((b=e[r+1])!=null?b:"")){u.push("0"),r++;break}else if(h&&h.k==="zero"&&u.length>0&&u.length<5&&Ne(e,r+1))u.push("0"),r++;else break}if(u.length>=2)return{digits:i+u.join(""),end:r};let o=y(e,n);return o&&!o.endsWithScale?{digits:i+String(o.value),end:o.end}:i?{digits:i,end:n}:null}var $e=e=>{let t=String(e),i=t.indexOf(".");return i<0?0:t.length-i-1},ke=(e,t)=>Number(e.toFixed(Math.min(10,Math.max(0,t)))),Pe={\u0645\u06CC\u0644\u06CC\u0648\u0644\u062A:{hint:"milli",unit:"mV"},mv:{hint:"milli",unit:"mV"},\u0645\u06CC\u0644\u06CC\u0622\u0645\u067E\u0631:{hint:"milli",unit:"mA"},ma:{hint:"milli",unit:"mA"},\u0645\u06CC\u0644\u06CC\u0645\u062A\u0631:{hint:"milli",unit:"mm"},\u0645\u06CC\u0644:{hint:"milli",unit:"mm"},mm:{hint:"milli",unit:"mm"},\u0645\u06CC\u0644\u06CC:{hint:"milli"},\u06A9\u06CC\u0644\u0648\u0622\u0645\u067E\u0631:{hint:"kilo",unit:"kA"},ka:{hint:"kilo",unit:"kA"},\u06A9\u06CC\u0644\u0648\u06AF\u0631\u0645:{hint:"base",unit:"kg"},kg:{hint:"base",unit:"kg"},\u06A9\u06CC\u0644\u0648:{hint:"base",unit:"kg"},\u062A\u0646:{hint:"base",unit:"t"},\u0648\u0644\u062A:{hint:"base",unit:"V"},v:{hint:"base",unit:"V"},\u0622\u0645\u067E\u0631:{hint:"base",unit:"A"},\u0627\u0645\u067E\u0631:{hint:"base",unit:"A"},a:{hint:"base",unit:"A"},\u062F\u0631\u062C\u0647:{hint:"base",unit:"C"},\u0633\u0627\u0646\u062A:{hint:"base",unit:"cm"},\u0633\u0627\u0646\u062A\u06CC:{hint:"base",unit:"cm"},\u0633\u0627\u0646\u062A\u06CC\u0645\u062A\u0631:{hint:"base",unit:"cm"},cm:{hint:"base",unit:"cm"},\u0645\u062A\u0631:{hint:"base",unit:"m"},\u06AF\u0631\u0645:{hint:"base",unit:"g"},\u062F\u0631\u0635\u062F:{hint:"percent",unit:"%"},"%":{hint:"percent",unit:"%"}},ye={"\u0645\u06CC\u0644\u06CC \u0648\u0644\u062A":{hint:"milli",unit:"mV"},"\u0645\u06CC\u0644\u06CC \u0622\u0645\u067E\u0631":{hint:"milli",unit:"mA"},"\u0645\u06CC\u0644\u06CC \u0627\u0645\u067E\u0631":{hint:"milli",unit:"mA"},"\u0645\u06CC\u0644\u06CC \u0645\u062A\u0631":{hint:"milli",unit:"mm"},"\u06A9\u06CC\u0644\u0648 \u0622\u0645\u067E\u0631":{hint:"kilo",unit:"kA"},"\u06A9\u06CC\u0644\u0648 \u0627\u0645\u067E\u0631":{hint:"kilo",unit:"kA"},"\u06A9\u06CC\u0644\u0648 \u0648\u0644\u062A":{hint:"kilo",unit:void 0},"\u06A9\u06CC\u0644\u0648 \u06AF\u0631\u0645":{hint:"base",unit:"kg"},"\u0633\u0627\u0646\u062A\u06CC \u0645\u062A\u0631":{hint:"base",unit:"cm"},"\u062F\u0631\u062C\u0647 \u0633\u0627\u0646\u062A\u06CC\u06AF\u0631\u0627\u062F":{hint:"base",unit:"C"},"\u062F\u0631\u062C\u0647 \u0633\u0644\u0633\u06CC\u0648\u0633":{hint:"base",unit:"C"},"\u062F\u0631\u062C\u0647 \u0633\u0627\u0646\u062A\u06CC":{hint:"base",unit:"C"}};function z(e,t){var r;let i=e[t];if(!i)return{end:t};let n=ye[`${i} ${(r=e[t+1])!=null?r:""}`];if(n)return{...n,end:t+2};let u=Pe[i];return u?{...u,end:t+1}:{end:t}}function I(e){if(!e)return null;if(/^\d$/.test(e))return e;let t=f.get(e);return t&&(t.k==="unit"||t.k==="zero")?String(t.v):null}var k=e=>{var t;return!!e&&(e===p||e==="\u0635\u062F"||e==="\u0633\u062F"||w.has(e)||N[e]!==void 0||S.has(e)||((t=f.get(e))==null?void 0:t.k)==="scale")};function Ie(e,t,i){if(i!=="auto"&&i<=0)return null;let n=t,u="";for(;n<e.length;){let r=I(e[n]);if(r===null)break;u+=r,n++}if(k(e[n])&&u.length>0&&(u=u.slice(0,-1),n--),i==="auto"){if(!(u.length>=4||u.length===3&&u.slice(1).includes("0")))return null}else if(u.length<Math.max(2,i))return null;return{value:Number(u),digits:u,end:n}}function se(e){let t=[];for(let i of e){let n=t[t.length-1];if(n!==void 0&&/^\d+$/.test(n)&&/^\d+$/.test(i)&&!/^0/.test(n)){let u=Number(n),r=Number(i);if(/^0+$/.test(i)&&n.length<=3&&n.length+i.length<=4){t[t.length-1]=n+i;continue}if(n.length===1&&(i==="100"||i==="1000")){t[t.length-1]=String(u*r);continue}if(n.length===1&&i.length===2&&!/^0/.test(i)){t[t.length-1]=n+i;continue}if(n.length<=3&&i.length===3){t[t.length-1]=n+i;continue}if(r>0&&u>0&&r<P(u)&&!/^0/.test(i)){t[t.length-1]=String(u+r);continue}}t.push(i)}return t}function V(e,t,i={}){var h,$;let n=t,u=!1;j.has(e[n])&&(u=!0,n++);let r,o=0;if(i.pairDecimal){let s=I(e[n]),c=I(e[n+1]);if(s!==null&&c!==null&&I(e[n+2])===null&&!k(e[n+2])&&(!/^\d/.test(e[n])||/^\d$/.test(e[n]))&&(!/^\d/.test(e[n+1])||/^\d$/.test(e[n+1]))){let a=z(e,n+2);return{value:u?-+`${s}.${c}`:+`${s}.${c}`,start:t,end:a.end,numEnd:n+2,decimals:1,unitHint:a.hint,unit:a.unit}}if(s!==null&&s!=="0"&&c===null&&(!/^\d/.test(e[n])||/^\d$/.test(e[n]))){let a=/^\d{2}$/.test((h=e[n+1])!=null?h:"")?{value:Number(e[n+1]),end:n+2,joins:[],endsWithScale:null}:y(e,n+1,{strict:!0});if(a&&!a.endsWithScale&&a.value>=10&&a.value<=99&&!k(e[a.end])&&I(e[a.end])===null){let l=z(e,a.end),v=+`${s}.${String(a.value).padStart(2,"0")}`;return{value:u?-v:v,start:t,end:l.end,numEnd:a.end,decimals:2,unitHint:l.hint,unit:l.unit}}}}let d=Ie(e,n,($=i.digitRun)!=null?$:"auto");if(d){if(r=d.value,n=d.end,w.has(e[n])){let s=O(e,n+1);if(s){let c=M(e,s.end,s.digits);r=+`${d.digits}.${c.digits}`,o=c.digits.length,n=c.end}}}else if(Se(e[n]))r=Number(e[n]),o=e[n].split(".")[1].length,n++;else{let s=y(e,n,i);if(s){r=s.value,n=s.end;let c=N[e[n]];if(c){let a=10**c;if(s.value<a)r=s.value/a;else{let l=!1;for(let v of s.joins){let x=y(e,v.at+1,i);if(x&&x.end===s.end&&x.value<a){r=v.before+x.value/a,l=!0;break}}l||(r=s.value/a)}o=c,n++}else if(w.has(e[n])){let a=O(e,n+1);if(a){let l=M(e,a.end,a.digits);r=+`${s.value}.${l.digits}`,o=l.digits.length,n=l.end}}else if(e[n]===p){let a=e[n+1];if(S.has(a)||C.has(a)){let l=S.has(a)?.5:.25;s.endsWithScale?r+=s.endsWithScale*l:(r+=l,o=S.has(a)?1:2),n+=2}else{let l=y(e,n+1,i),v=l?N[e[l.end]]:void 0;if(l&&v&&l.value<10**v)r+=l.value/10**v,o=v,n=l.end+1;else if(i.unitAndDecimal!==!1&&s.value<10&&s.joins.length===0&&!s.endsWithScale&&Number.isInteger(s.value)){let x=O(e,n+1);if(x&&x.digits.length<=3&&(N[e[x.end]]!==void 0||!k(e[x.end]))){let U=M(e,x.end,x.digits);r=+`${s.value}.${U.digits}`,o=U.digits.length,n=U.end}}}}else if(!s.endsWithScale&&Number.isInteger(s.value)&&f.has(e[n])&&e[n]!==p){let a=y(e,n,i),l=a?N[e[a.end]]:void 0;a&&l&&a.value<10**l&&a.joins.length===0&&(r+=a.value/10**l,o=l,n=a.end+1)}else S.has(e[n])&&s.endsWithScale?(r+=s.endsWithScale/2,n++):S.has(e[n])&&Number.isInteger(s.value)&&s.value<1e3&&(r+=.5,o=1,n++)}else if(S.has(e[n]))r=.5,o=1,n++;else if(w.has(e[n])){let c=O(e,n+1);if(!c)return null;r=+`0.${c.digits}`,o=c.digits.length,n=c.end}else return null}let m=z(e,n),b=m.end;if(m.end>n&&e[m.end]===p&&(S.has(e[m.end+1])||C.has(e[m.end+1]))&&Number.isInteger(r)){let s=S.has(e[m.end+1]);r+=s?.5:.25,o=Math.max(o,s?1:2),b=m.end+2}return u&&(r=-r),r=ke(r,Math.max(o,Math.min(6,$e(r)))),{value:r,start:t,end:b,numEnd:n,decimals:o,unitHint:m.hint,unit:m.unit}}function ue(e,t={}){return Ee(E(e,t),t).map(i=>i.value)}function Ee(e,t={}){t.joinDigitGroups&&(e=se(e));let i=[];for(let n=0;n<e.length;){if(e[n]==="\u0646\u0647"&&n===0&&(e[1]===","||e[1]===void 0)&&e.length>2){n++;continue}let u=V(e,n,t);u?(i.push(u),n=u.end):n++}return i}var Ae=[{words:"\u062F\u06CC\u06AF \u0628\u0639\u062F\u06CC",cmd:"nextPot"},{words:"\u062F\u06CC\u06AF \u0628\u0639\u062F",cmd:"nextPot"},{words:"\u067E\u0627\u062A \u0628\u0639\u062F\u06CC",cmd:"nextPot"},{words:"\u0628\u0631\u0648 \u062F\u06CC\u06AF \u0628\u0639\u062F\u06CC",cmd:"nextPot"},{words:"\u062F\u06CC\u06AF \u0642\u0628\u0644\u06CC",cmd:"prevPot"},{words:"\u062F\u06CC\u06AF \u0642\u0628\u0644",cmd:"prevPot"},{words:"\u067E\u0627\u062A \u0642\u0628\u0644\u06CC",cmd:"prevPot"},{words:"\u0628\u0631\u0648 \u062F\u06CC\u06AF \u0642\u0628\u0644\u06CC",cmd:"prevPot"},{words:"\u0628\u0631\u0648 \u0628\u0639\u062F\u06CC",cmd:"next"},{words:"\u0628\u0631\u0648 \u0628\u0639\u062F",cmd:"next"},{words:"\u0628\u0631\u0648 \u062C\u0644\u0648",cmd:"next"},{words:"\u0628\u0639\u062F\u06CC\u0634",cmd:"next"},{words:"\u0628\u0639\u062F\u06CC\u0647",cmd:"next"},{words:"\u0631\u062F \u0634\u0648",cmd:"next"},{words:"\u0628\u06AF\u0630\u0631",cmd:"next"},{words:"\u0628\u0639\u062F\u06CC \u0628\u0639\u062F\u06CC",cmd:"next"},{words:"\u062E\u0627\u0646\u0647 \u0628\u0639\u062F\u06CC",cmd:"next"},{words:"\u0641\u06CC\u0644\u062F \u0628\u0639\u062F\u06CC",cmd:"next"},{words:"\u0628\u0639\u062F\u06CC",cmd:"next"},{words:"\u0628\u0639\u062F",cmd:"next"},{words:"\u0631\u062F \u06A9\u0646",cmd:"next"},{words:"next",cmd:"next"},{words:"\u0628\u0631\u0648 \u0642\u0628\u0644\u06CC",cmd:"prev"},{words:"\u062E\u0627\u0646\u0647 \u0642\u0628\u0644\u06CC",cmd:"prev"},{words:"\u0641\u06CC\u0644\u062F \u0642\u0628\u0644\u06CC",cmd:"prev"},{words:"\u0642\u0628\u0644\u06CC",cmd:"prev"},{words:"\u0642\u0628\u0644",cmd:"prev"},{words:"\u0628\u0631\u06AF\u0631\u062F \u0639\u0642\u0628",cmd:"prev"},{words:"previous",cmd:"prev"},{words:"back",cmd:"prev"},{words:"\u0642\u0628\u0644\u06CC\u0634",cmd:"prev"},{words:"\u0642\u0628\u0644\u06CC\u0647",cmd:"prev"},{words:"\u0628\u0631\u0648 \u0639\u0642\u0628",cmd:"prev"},{words:"\u0628\u0631\u0648 \u0642\u0628\u0644",cmd:"prev"},{words:"\u06CC\u06A9\u06CC \u0642\u0628\u0644",cmd:"prev"},{words:"\u0639\u0642\u0628",cmd:"prev"},{words:"\u0628\u0631\u06AF\u0631\u062F",cmd:"prev"},{words:"\u067E\u0627\u06A9 \u06A9\u0646",cmd:"clear"},{words:"\u067E\u0627\u06A9\u0634 \u06A9\u0646",cmd:"clear"},{words:"\u062E\u0627\u0644\u06CC \u06A9\u0646",cmd:"clear"},{words:"\u067E\u0627\u06A9",cmd:"clear"},{words:"\u062D\u0630\u0641 \u06A9\u0646",cmd:"clear"},{words:"\u062D\u0630\u0641",cmd:"clear"},{words:"clear",cmd:"clear"},{words:"delete",cmd:"clear"},{words:"\u067E\u0627\u06A9\u06A9\u0646",cmd:"clear"},{words:"\u067E\u0627\u06A9 \u0628\u06A9\u0646",cmd:"clear"},{words:"\u067E\u0627\u06A9\u0634",cmd:"clear"},{words:"\u067E\u0627\u06A9 \u06A9\u0631\u062F\u0646",cmd:"clear"},{words:"\u067E\u0627\u06A9 \u0634\u0647",cmd:"clear"},{words:"\u062D\u0630\u0641\u0634 \u06A9\u0646",cmd:"clear"},{words:"\u062D\u0630\u0641\u0634",cmd:"clear"},{words:"\u062E\u0627\u0644\u06CC\u0634 \u06A9\u0646",cmd:"clear"},{words:"\u062A\u06A9\u0631\u0627\u0631 \u06A9\u0646",cmd:"repeat"},{words:"\u062A\u06A9\u0631\u0627\u0631",cmd:"repeat"},{words:"\u0647\u0645\u0648\u0646 \u0639\u062F\u062F",cmd:"repeat"},{words:"\u0647\u0645\u0627\u0646 \u0639\u062F\u062F",cmd:"repeat"},{words:"repeat",cmd:"repeat"},{words:"again",cmd:"repeat"},{words:"\u062A\u06A9\u0631\u0627\u0631\u0634 \u06A9\u0646",cmd:"repeat"},{words:"\u062A\u06A9\u0631\u0627\u0631 \u0628\u06A9\u0646",cmd:"repeat"},{words:"\u062F\u0648\u0628\u0627\u0631\u0647",cmd:"repeat"},{words:"\u0647\u0645\u06CC\u0646 \u0639\u062F\u062F",cmd:"repeat"},{words:"\u0647\u0645\u0648\u0646 \u0642\u0628\u0644\u06CC",cmd:"repeat"},{words:"\u0645\u062B\u0644 \u0642\u0628\u0644\u06CC",cmd:"repeat"},{words:"\u0645\u062B\u0644 \u0642\u0628\u0644",cmd:"repeat"},{words:"\u0647\u0645\u0648\u0646\u0648",cmd:"repeat"},{words:"\u0648\u0627\u06AF\u0631\u062F",cmd:"undo"},{words:"\u0628\u0627\u0632\u06AF\u0631\u062F\u0627\u0646\u06CC",cmd:"undo"},{words:"\u0628\u0631\u06AF\u0631\u062F\u0648\u0646",cmd:"undo"},{words:"\u0628\u0631\u06AF\u0631\u062F\u0627\u0646",cmd:"undo"},{words:"undo",cmd:"undo"},{words:"\u0627\u0635\u0644\u0627\u062D \u06A9\u0646",cmd:"correct"},{words:"\u0627\u0635\u0644\u0627\u062D",cmd:"correct"},{words:"\u0628\u0628\u062E\u0634\u06CC\u062F",cmd:"correct"},{words:"\u06CC\u0639\u0646\u06CC",cmd:"correct"},{words:"\u063A\u0644\u0637 \u0634\u062F",cmd:"correct"},{words:"\u0627\u0634\u062A\u0628\u0627\u0647 \u0634\u062F",cmd:"correct"},{words:"\u0646\u0647 \u0646\u0647",cmd:"correct"},{words:"\u0630\u062E\u06CC\u0631\u0647 \u06A9\u0646",cmd:"save"},{words:"\u0630\u062E\u06CC\u0631\u0647",cmd:"save"},{words:"\u062B\u0628\u062A \u06A9\u0646",cmd:"save"},{words:"save",cmd:"save"}],q=new Set([",","-","=","+","\u0645\u0642\u062F\u0627\u0631","\u0628\u0631\u0627\u0628\u0631","\u0645\u0633\u0627\u0648\u06CC","\u0628\u0627","\u0627\u0633\u062A","\u0647\u0633\u062A","\u0645\u06CC\u0634\u0647","\u0645\u06CC","\u0634\u0647","\u0634\u062F","\u0639\u062F\u062F","\u0631\u0648","\u0631\u0627","\u0644\u0637\u0641\u0627","\u0644\u0637\u0641\u0627\u064B","\u062E\u0628","\u062E\u0648\u0628","\u0627\u0648\u06A9\u06CC","ok","okay","\u062B\u0628\u062A","\u0628\u0632\u0646","\u0628\u0646\u0648\u06CC\u0633","\u06A9\u0646","\u0628\u0630\u0627\u0631","\u0628\u06AF\u0630\u0627\u0631","\u0627\u06CC\u0646\u062C\u0627","\u062A\u0648","\u062F\u0631","\u062A\u0648\u06CC","\u0647\u0645","\u0627\u0645","\u0627\u0648\u0645","\u0627\u0650\u0645","\u0622","\u0627\u0647","\u0647","the","is","\u0648\u0644\u062A","\u0645\u06CC\u0644\u06CC","\u0645\u06CC\u0644\u06CC\u0648\u0644\u062A","\u0622\u0645\u067E\u0631","\u0627\u0645\u067E\u0631","\u0645\u06CC\u0644\u06CC\u0645\u062A\u0631","\u0645\u06CC\u0644\u06CC\u0622\u0645\u067E\u0631","\u062A\u0646","\u0645\u06CC\u0644","\u0633\u0644\u0633\u06CC\u0648\u0633","\u06A9\u06CC\u0644\u0648","\u062F\u0631\u062C\u0647","\u0633\u0627\u0646\u062A","\u0633\u0627\u0646\u062A\u06CC","\u0633\u0627\u0646\u062A\u06CC\u0645\u062A\u0631","\u0645\u062A\u0631","\u062F\u0631\u0635\u062F","\u0633\u0627\u0646\u062A\u06CC\u06AF\u0631\u0627\u062F","\u06AF\u0631\u0645","\u06A9\u06CC\u0644\u0648\u06AF\u0631\u0645","v","mv","cm","kg","a","ka"]),De=["\u062F\u06CC\u06AF","\u067E\u0627\u062A","pot","\u062F\u06CC\u06AF\u0647 \u0634\u0645\u0627\u0631\u0647","\u062F\u06CC\u06AF \u0634\u0645\u0627\u0631\u0647","\u0634\u0645\u0627\u0631\u0647 \u062F\u06CC\u06AF","\u062F\u06CC\u06AF \u0646\u0645\u0628\u0631","\u062F\u06CC\u06AF \u0647\u0627\u06CC","\u0634\u0645\u0627\u0631\u0647"],Ce=new Set(["\u062F\u06CC\u06AF\u0647","\u062F\u06CC\u06A9","\u062F\u06CC\u06AF\u06CC","\u062F\u06CC\u0642","\u067E\u0627\u062F","\u067E\u0648\u062A"]);function X(e,t,i={}){let n=[],u=t;for(;u<e.length;){let d=e[u];if(/^\d+$/.test(d)&&d.length<=4)n.push(d);else{let m=f.get(d);if(!m)break;if(m.k==="unit"||m.k==="zero")n.push(String(m.v));else if(m.k==="teen")n.push(String(m.v));else if(m.k==="tens"&&e[u+1]!==p)n.push(String(m.v));else break}u++}let r=n.join("");if(n.length>=2&&!k(e[u])&&r.length>=3&&r.length<=5)return{value:Number(r),start:t,end:u,numEnd:u,decimals:0};let o=V(e,t,{...i,digitRun:2});return o&&!Number.isInteger(o.value)&&o.decimals===3&&o.value>0&&o.value<100?{...o,value:Math.round(o.value*1e3),decimals:0}:o}function Te(e){let t=[];for(let n of Ae)t.push({toks:E(n.words),tok:{kind:"command",command:n.cmd,text:n.words}});for(let n of De)t.push({toks:E(n),tok:{kind:"pot",text:n}});for(let n of e){let u=E(n.words);if(!u.length)continue;let r=n.ref.kind==="field"?{kind:"field",fieldId:n.ref.fieldId,text:n.words}:n.ref.kind==="option"?{kind:"option",fieldId:n.ref.fieldId,value:n.ref.value,text:n.words}:{kind:"pot",text:n.words};t.push({toks:u,tok:r})}let i=n=>n.kind==="command"?1:0;return t.sort((n,u)=>u.toks.length-n.toks.length||i(n.tok)-i(u.tok))}function Oe(e,t){var n,u;let i=t-1;for(;i>=0&&(((n=f.get(e[i]))==null?void 0:n.k)==="unit"||((u=f.get(e[i]))==null?void 0:u.k)==="zero");)i--;if(i<0||!w.has(e[i])||t-i-1<1||t-i-1>4)return!1;for(let r=t+1;r<e.length;r++)if(w.has(e[r]))return!1;return!0}var Q=new WeakMap,Re=[];function oe(e,t=Re,i={}){var $;let n=Q.get(t);n||(n=Te(t),Q.set(t,n));let u=re(e,i),r=u.toks;i.joinDigitGroups&&(r=se(r));let o=s=>!!s&&(f.has(s)||/^\d/.test(s));for(let s=1;s<r.length-1;s++)r[s]==="\u0646\u0647"&&o(r[s-1])&&r[s-1]!==p&&o(r[s+1])&&r[s+1]!=="\u0635\u062F"&&r[s+1]!=="\u0633\u062F"&&!Oe(r,s)&&(r[s]="\u0628\u0628\u062E\u0634\u06CC\u062F");let d=[],m=[],b=-1;for(let s=0;s<r.length;){if(r[s]==="\u0646\u0647"&&s===0&&r[1]===","&&r.length>2){s++;continue}let c=n.find(l=>l.toks.every((v,x)=>r[s+x]===v));if(c&&(c.toks.length>1||!f.has(r[s]))){if(d.push(c.tok),s+=c.toks.length,c.tok.kind==="pot"){for(;q.has(r[s])&&r[s]!=="\u0634\u0645\u0627\u0631\u0647"&&s<r.length;)s++;r[s]==="\u0634\u0645\u0627\u0631\u0647"&&s++;let l=X(r,s,i);l&&(d.push({kind:"number",value:l.value,decimals:l.decimals,text:r.slice(l.start,l.end).join(" ")}),s=l.end)}continue}if(Ce.has(r[s])){let l=X(r,s+1,i);if(l&&Number.isInteger(l.value)&&l.value>=1){d.push({kind:"pot",text:r[s]}),d.push({kind:"number",value:l.value,decimals:0,text:r.slice(l.start,l.end).join(" ")}),s=l.end;continue}}let a=V(r,s,i);if(a){let l=b===s&&(($=d[d.length-1])==null?void 0:$.kind)==="number";d.push({kind:"number",value:a.value,decimals:a.decimals,unitHint:a.unitHint,unit:a.unit,text:r.slice(a.start,a.end).join(" "),adjacent:l}),s=a.end,b=s;continue}!q.has(r[s])&&r[s]!==p&&!j.has(r[s])&&(d.push({kind:"text",text:r[s]}),m.push(r[s])),s++}let h=r[r.length-1];return{normalized:r.join(" "),tokens:d,numbers:d.filter(s=>s.kind==="number").map(s=>s.value),unknown:m,dangling:h===p||w.has(h!=null?h:"")||j.has(h!=null?h:""),repairs:u.repairs}}var Ue=/^(?:و|ممیز|اعشار|منفی|صد|سد|یکصد|دویست|سیصد|چهارصد|چارصد|پانصد|پونصد|ششصد|شیشصد|هفتصد|هشتصد|نهصد|هزار|میلیون|بیست|سی|چهل|چل|پنجاه|پنجا|شصت|هفتاد|هشتاد|نود|دیگ|ستون|ردیف|اصلاح|نه،)$/;function le(e){let t=e.replace(/[،,.؟?!]/g," ").trim().split(/\s+/).filter(Boolean);if(!t.length)return!0;let i=t[t.length-1];if(Ue.test(i))return!0;if(/^[0-9۰-۹]+$/.test(i)){let n=Number(i.replace(/[۰-۹]/g,u=>String("\u06F0\u06F1\u06F2\u06F3\u06F4\u06F5\u06F6\u06F7\u06F8\u06F9".indexOf(u))));if(n>=20&&n%10===0&&t.length===1&&n<1e3)return!0}return!1}return fe(We);})();
 
 </script>
+<script type="application/json" id="kodno-schema">{"schema":1,"version":1,"updated":"2026-12-27T06:55:12.386Z","hidden":["air-burn","blackness"],"forms":[{"id":"hopper","legacy":"hopper","title":"شارژ و کنترل هاپر فلوراید","cat":"فلوراید","icon":"filter","color":"var(--chart-2)","desc":"هر دیگ دو هاپر؛ علامت‌گذاری شارژ و کنترل.","kind":"custom"},{"id":"pot-record","legacy":"potrecord","title":"شناسنامه دیگ","cat":"عملیات دیگ","icon":"pot","color":"var(--chart-1)","desc":"اسپایک، برن‌آف و مواد کوبی با عکس.","kind":"custom"},{"id":"air-burn","title":"فرم هواسوزی","full":"گزارش هواسوزی آند","cat":"عملیات دیگ","icon":"flame","color":"var(--chart-3)","kindLabel":"ثبت مورد","init":"mountPotLog","desc":"دیگ و شیفت آن، بخش‌های A، B، Tap و Duct با عکس و توضیحات، و توضیحات کلی دیگ.","kind":"custom"},{"id":"blackness","title":"فرم سیاهی","full":"گزارش سیاهی دیگ‌ها","cat":"عملیات دیگ","icon":"pot","color":"var(--chart-2)","kindLabel":"انتخاب دیگ","init":"mountPotLog","desc":"دیگ‌های سیاه هر سکشن، با توضیحات و عکس هر دیگ.","kind":"custom"},{"id":"inspect","title":"گزارش بازرسی دیگ‌ها و درخواست انجام کار","full":"گزارش بازرسی دیگ‌ها و درخواست انجام کار","cat":"عملیات دیگ","icon":"pot","color":"var(--chart-3)","kindLabel":"هواسوزی، سیاهی، درخواست کار","init":"mountInspect","desc":"هواسوزی، سیاهی و درخواست انجام کار در یک فرم؛ گزارش هر روز باز می‌ماند و کارهای هر سکشن به‌صورت انجام شده / انجام نشده ثبت می‌شود.","kind":"custom"},{"id":"ctrl-pots","title":"دیگ‌های تحت کنترل","full":"فرم دیگ‌های تحت کنترل","cat":"عملیات دیگ","icon":"pot","color":"var(--chart-4)","kindLabel":"افزودن دیگ","init":"mountCtrlPots","desc":"سالن AB و CD جدا؛ مشکل دیگ، نمونه و اندازه‌گیری، آهن و سیلیس دیروز و امروز، توضیحات و عکس.","kind":"custom","props":{"feHigh":0.3,"feLow":0.2}},{"id":"collectorBarTemp","kind":"grid","title":"دمای کلکتور بار","full":"فرم دمای کلکتور بار کاتدی (Collector Bar Temperature)","cat":"اندازه‌گیری دما","icon":"therm","color":"var(--chart-5)","desc":"کلکتور ۱ تا ۲۶ در سمت‌های A و B، ردیف بالا و پایین.","unit":"°C","p":1,"n":26,"prefix":"کلکتور","rows":[{"id":"A1","l":"A بالا"},{"id":"A2","l":"A پایین"},{"id":"B1","l":"B بالا"},{"id":"B2","l":"B پایین"}],"lo":240,"hi":410,"cmin":170,"cmax":470},{"id":"potshellTemp","kind":"grid","title":"دمای پاتشل","full":"فرم دمای پاتشل (Potshell Temperature)","cat":"اندازه‌گیری دما","icon":"shell","color":"var(--chart-5)","desc":"پاتشل ۱ تا ۲۶ در دیواره طولی A (داکت) و B (تپینگ).","unit":"°C","p":1,"n":26,"prefix":"پاتشل","rows":[{"id":"A","l":"سمت A"},{"id":"B","l":"سمت B"}],"lo":290,"hi":385,"cmin":230,"cmax":445},{"id":"potBottomTemp","kind":"grid","title":"دمای کف دیگ","full":"فرم دمای کاتد و کف دیگ (Pot Bottom Temperature)","cat":"اندازه‌گیری دما","icon":"layers","color":"var(--chart-5)","desc":"کاتد ۱ تا ۲۶ در سه محور: A، وسط، B.","unit":"°C","p":1,"n":26,"prefix":"کاتد","rows":[{"id":"A","l":"سمت A"},{"id":"M","l":"وسط"},{"id":"B","l":"سمت B"}],"lo":140,"hi":235,"cmin":85,"cmax":295},{"id":"anodeCurrentACD","kind":"grid","title":"ACD جریان آند","full":"فرم توزیع جریان آند ACD (Anode Current Distribution)","cat":"آند","icon":"bolt","color":"var(--chart-3)","desc":"آند ۱ تا ۲۴ در سمت‌های A و B.","unit":"A","p":0,"n":24,"prefix":"آند","rows":[{"id":"A","l":"سمت A"},{"id":"B","l":"سمت B"}],"lo":850,"hi":1350,"cmin":550,"cmax":1650},{"id":"clampVoltageDrop","kind":"grid","title":"افت کلمپ","full":"فرم اندازه‌گیری افت ولتاژ کلمپ آند (Clamp Voltage Drop)","cat":"آند","icon":"clamp","color":"var(--chart-3)","desc":"کلمپ ۱ تا ۲۴ در سمت‌های A و B.","unit":"mV","p":1,"n":24,"prefix":"کلمپ","rows":[{"id":"A","l":"سمت A"},{"id":"B","l":"سمت B"}],"lo":12,"hi":38,"cmin":0,"cmax":68},{"id":"liningVoltageDrop","kind":"table","offAsk":1,"title":"افت لاینینگ (LID)","full":"فرم اندازه‌گیری افت ولتاژ لاینینگ (Lining Voltage Drop - LID)","cat":"اندازه‌گیری","icon":"wave","color":"var(--chart-4)","desc":"با انتخاب تاریخ و نوبت کار، فقط دیگ‌های همان نوبت نمایش داده می‌شود؛ افت سمت A و B هر دیگ، LID خودکار.","foot":["avg","lo","hi","acc","io"],"who":1,"sched":{"days":{"0":["CD","2"],"1":["AB","2"],"2":["CD","1"],"3":["AB","1"],"5":["CD","3"],"6":["AB","3"]},"turns":{"شب":[1,15],"صبح":[16,30],"عصر":[31,43]}},"cols":[{"k":"a","l":"افت A","u":"mV","t":"num","p":1,"lo":230,"hi":360,"cmin":150,"cmax":480},{"k":"b","l":"افت B","u":"mV","t":"num","p":1,"lo":230,"hi":360,"cmin":150,"cmax":480},{"k":"lid","l":"LID","u":"mV","t":"calc","p":1,"lo":230,"hi":360,"cmin":150,"cmax":480,"formula":"(a + b) / 2"}]},{"id":"bathTemp","kind":"table","offAsk":1,"title":"دمای بت","full":"فرم اندازه‌گیری دمای بت و الکترولیت (Bath Temperature Measurement)","cat":"اندازه‌گیری دما","icon":"therm","color":"var(--chart-5)","desc":"دمای الکترولیت هر دیگ سکشن.","foot":["avg","lo","hi","acc","io"],"who":1,"cols":[{"k":"t","l":"دمای بت","u":"°C","t":"num","p":1,"lo":948,"hi":965,"cmin":930,"cmax":985}]},{"id":"aluminaFeeder","kind":"table","title":"فیدر آلومینا","full":"فرم اندازه‌گیری فیدر آلومینا (Alumina Feeder Measurement)","cat":"فیدر","icon":"feeder","color":"var(--chart-6)","wide":true,"desc":"شماره دیگ هر ردیف را وارد کنید؛ وضعیت و دوز ۶ فیدر (سالم = استاندارد ۱٫۸ kg، خرابی = ۰، مقدار دستی = عدد واردشده).","foot":["avg","sum","lo","hi","acc","io"],"manual":true,"allOk":true,"cols":[{"k":"f1","l":"فیدر ۱","u":"kg","t":"feeder","std":1.8,"p":2,"lo":1.7,"hi":1.9,"cmin":1,"cmax":2.5},{"k":"f2","l":"فیدر ۲","u":"kg","t":"feeder","std":1.8,"p":2,"lo":1.7,"hi":1.9,"cmin":1,"cmax":2.5},{"k":"f3","l":"فیدر ۳","u":"kg","t":"feeder","std":1.8,"p":2,"lo":1.7,"hi":1.9,"cmin":1,"cmax":2.5},{"k":"f4","l":"فیدر ۴","u":"kg","t":"feeder","std":1.8,"p":2,"lo":1.7,"hi":1.9,"cmin":1,"cmax":2.5},{"k":"f5","l":"فیدر ۵","u":"kg","t":"feeder","std":1.8,"p":2,"lo":1.7,"hi":1.9,"cmin":1,"cmax":2.5},{"k":"f6","l":"فیدر ۶","u":"kg","t":"feeder","std":1.8,"p":2,"lo":1.7,"hi":1.9,"cmin":1,"cmax":2.5}]},{"id":"fluorideFeeder","kind":"table","title":"فیدر فلوراید","full":"فرم اندازه‌گیری فیدر فلوراید (Fluoride Feeder Measurement)","cat":"فیدر","icon":"drop","color":"var(--chart-6)","desc":"شماره دیگ هر ردیف را وارد کنید؛ وضعیت و دوز فیدر ۱ و ۲ فلوراید (سالم = استاندارد ۲٫۶ kg، خرابی = ۰، مقدار دستی = عدد واردشده).","foot":["avg","sum","lo","hi","acc","io"],"manual":true,"allOk":true,"cols":[{"k":"f1","l":"فیدر ۱","u":"kg","t":"feeder","std":2.6,"p":2,"lo":2.4,"hi":2.8,"cmin":1.5,"cmax":3.8},{"k":"f2","l":"فیدر ۲","u":"kg","t":"feeder","std":2.6,"p":2,"lo":2.4,"hi":2.8,"cmin":1.5,"cmax":3.8}]},{"id":"anode-control","kind":"table","title":"ACD / افت کلمپ / کاور (۴۸–۷۲ ساعت)","full":"کنترل آند ۴۸/۷۲ ساعته — ACD، افت کلمپ و وضعیت کاور","cat":"آند","icon":"wrench","color":"var(--chart-3)","wide":true,"desc":"دیگ و جفت آند تعویض‌شده را وارد کنید؛ برای آند اول و سپس آند دوم: ACD، افت کلمپ و کاور.","foot":["avg","lo","hi","acc","io"],"manual":true,"cols":[{"k":"pair","l":"جفت آند","t":"text","ph":"A1-A2","w":76,"req":1,"re":{"re":"^[A-Za-z]\\d{1,2}(\\s*[-،,/\\s]\\s*[A-Za-z]?\\d{1,2})?$","flags":""},"reMsg":"جفت آند را مثل A1-A2 وارد کنید."},{"k":"acd","l":"ACD آند اول","u":"cm","t":"num","p":2,"req":1,"min":1.7,"max":3.2,"lo":1.7,"hi":3.2,"vk":["ای سی دی","آ سی دی","acd","a c d"]},{"k":"clamp","l":"افت کلمپ آند اول","u":"mV","t":"num","p":1,"req":1,"max":10,"maxEx":true,"hi":10,"vk":["افت کلمپ","افت کلامپ","کلمپ","clamp"]},{"k":"cover","l":"کاور آند اول","t":"select","req":1,"vk":["وضعیت کاور","کاور","cover"],"opts":[["approved","تأیید",["تایید","اوکی","approved","ok"]],["notApproved","عدم تأیید",["عدم تایید","تایید نشده","تأیید نشده","رد","not approved"]],["unknown","نامشخص",["معلوم نیست","unknown"]]]},{"k":"acd2","l":"ACD آند دوم","u":"cm","t":"num","p":2,"req":1,"min":1.7,"max":3.2,"lo":1.7,"hi":3.2,"vk":["ای سی دی","آ سی دی","acd","a c d"]},{"k":"clamp2","l":"افت کلمپ آند دوم","u":"mV","t":"num","p":1,"req":1,"max":10,"maxEx":true,"hi":10,"vk":["افت کلمپ","افت کلامپ","کلمپ","clamp"]},{"k":"cover2","l":"کاور آند دوم","t":"select","req":1,"vk":["وضعیت کاور","کاور","cover"],"opts":[["approved","تأیید",["تایید","اوکی","approved","ok"]],["notApproved","عدم تأیید",["عدم تایید","تایید نشده","تأیید نشده","رد","not approved"]],["unknown","نامشخص",["معلوم نیست","unknown"]]]},{"k":"notes","l":"توضیحات","t":"text","w":120}]},{"id":"bath-metal","kind":"table","offAsk":1,"allRows":1,"enterSkip":["notes"],"topTick":{"k":"before","l":"قبل از تپ","hint":"با زدن این تیک، اندازه‌گیری همه دیگ‌های این فرم «قبل از تپ» ثبت می‌شود."},"title":"ارتفاع بت و فلز","full":"ارتفاع بت و فلز","cat":"اندازه‌گیری","icon":"gauge","color":"var(--chart-6)","desc":"ارتفاع بت و فلز هر دیگ سکشن به میلی‌متر (mm).","foot":["avg","lo","hi","acc","io"],"cols":[{"k":"bath","l":"ارتفاع بت","u":"mm","t":"num","p":0,"req":1,"min":80,"max":350,"lo":140,"hi":230,"cmin":120,"cmax":260,"cx":1,"vk":["ارتفاع بت","بت","bath"]},{"k":"metal","l":"ارتفاع فلز","u":"mm","t":"num","p":0,"req":1,"min":100,"max":550,"lo":250,"hi":370,"cmin":220,"cmax":400,"cx":1,"vk":["ارتفاع فلز","فلز","متال","metal"]},{"k":"notes","l":"توضیحات","t":"text","w":110}]},{"id":"tapping","kind":"table","offAsk":1,"allRows":1,"tapMerge":1,"title":"عملیات Tap","full":"عملیات Tap (کیلوگرم)","cat":"عملیات","icon":"tap","color":"var(--chart-4)","wide":true,"desc":"Tap برنامه‌ای و واقعی هر دیگ؛ اختلاف به kg؛ راندمان برنامه‌ای، واقعی و اختلاف آن‌ها.","foot":["avg","sum","eff"],"tap":true,"cols":[{"k":"planned","l":"تپ برنامه‌ای","u":"kg","t":"num","p":0,"req":1,"min":0,"max":4200,"vk":["تپ برنامه ای","تپ برنامه","برنامه ای"]},{"k":"actual","l":"تپ واقعی","u":"kg","t":"num","p":0,"req":1,"min":1500,"max":4200,"lo":3044,"hi":3298,"cmin":2909,"cmax":3315,"cx":1,"vk":["تپ واقعی","وزن واقعی","واقعی"]},{"k":"diff","l":"اختلاف","u":"kg","t":"calc","p":0,"signed":true,"devPct":5,"formula":"actual - planned"},{"k":"crucible","l":"کروسیبل","t":"text","vx":1,"vk":["شماره کروسیبل","کروسیبل","کروزیبل","پاتیل"],"w":70,"req":1,"re":{"re":"^[A-Za-z0-9\\-]{1,12}$","flags":""},"reMsg":"شماره کروسیبل فقط حروف لاتین، عدد و «-» (حداکثر ۱۲ نویسه)."},{"k":"notes","l":"توضیحات","t":"text","w":110}]},{"id":"plan-tap","title":"فرم تپ برنامه‌ای","full":"فرم تپ برنامه‌ای","cat":"عملیات","icon":"tap","color":"var(--chart-4)","kindLabel":"سالن","init":"mountPlanTap","desc":"با انتخاب سالن، تپ برنامه‌ای هر دیگ سه سکشن (تپ کمتر از ۲۸۰۰ قرمز)، تیک دو مرحله‌ای و توضیحات هر سکشن؛ میانگین، مجموع و راندمان هر سکشن. میانگین جریان روزانه هر روز پرسیده می‌شود.","kind":"custom","props":{"low":2800,"k":8.053,"colors":{"1":["#1d4ed8","#dbe7ff","#eef3ff"],"2":["#0f766e","#d3f2ec","#ecfaf6"],"3":["#7c3aed","#e9ddff","#f5f0ff"]}}},{"id":"ramming-redshell","kind":"events","title":"مواد کوبی و رد شل","full":"مواد کوبی و رد شل","cat":"عملیات دیگ","icon":"ram","color":"var(--chart-7)","desc":"دیگ، نوع، ناحیه، میله کاتدی، ساعت و توضیحات.","fields":[{"k":"pot","l":"شماره دیگ","t":"pot","req":1},{"k":"kind","l":"نوع","t":"seg","req":1,"sum":1,"def":"ramming","opts":[["ramming","مواد کوبی",["کوبی"]],["redshell","رد شل",["ردشل","red shell"]],["normal","نرمال",["عادی","normal"]]]},{"k":"zone","l":"ناحیه","t":"select","req":1,"reqUnless":["kind","normal","whole"],"sum":1,"opts":[["long-a","طولی سمت A"],["long-b","طولی سمت B"],["end-1","سر ۱"],["end-2","سر ۲"],["corner-a1","گوشه A-سر ۱"],["corner-a2","گوشه A-سر ۲"],["corner-b1","گوشه B-سر ۱"],["corner-b2","گوشه B-سر ۲"],["cathode-bar","میله کاتدی"],["whole","کل دیگ"]]},{"k":"cathodeSide","l":"سمت میله کاتدی","t":"seg","def":"A","showIf":["zone","cathode-bar"],"vk":["سمت میله کاتدی","سمت میله","سمت"],"opts":[["A","A"],["B","B"]]},{"k":"cathodeBar","l":"شماره میله کاتدی","t":"int","showIf":["zone","cathode-bar"],"vk":["شماره میله کاتدی","شماره میله"],"min":1,"max":26,"reqIf":["zone","cathode-bar","برای ناحیه «میله کاتدی» شماره میله لازم است."]},{"k":"zoneText","l":"توضیح ناحیه","t":"text","vk":["توضیح ناحیه"]},{"k":"time","l":"ساعت","t":"time","req":1},{"k":"notes","l":"توضیحات","t":"text","wide":1,"vk":["توضیحات","یادداشت"]}]},{"id":"compressed-air","kind":"events","title":"هوای فشرده","full":"فرم هوای فشرده","cat":"عملیات دیگ","icon":"air","color":"var(--chart-2)","desc":"نوع، ساید، محدوده از/تا (کلکتوربار: یک شماره)، ناحیه، بخش، شانت و وضعیت.","fields":[{"k":"pot","l":"شماره دیگ","t":"pot","req":1},{"k":"airType","l":"نوع","t":"seg","req":1,"sum":1,"opts":[["potshell","پات‌شل",["پات شل","پاتشل"]],["collectorBar","کلکتوربار",["کلکتور بار","کلکتور"]],["tap","تپ"],["duct","داکت"],["potBottom","کف دیگ"]]},{"k":"potSide","hideIf":["airType",["tap","duct"]],"l":"ساید دیگ","t":"seg","vk":["ساید دیگ","ساید"],"opts":[["A","A"],["B","B"]]},{"k":"rangeFrom","hideIf":["airType",["tap","duct","collectorBar"]],"l":"محدوده از","t":"int","req":1,"min":0,"vk":["محدوده از","از"]},{"k":"rangeTo","hideIf":["airType",["tap","duct","collectorBar"]],"l":"محدوده تا","t":"int","req":1,"min":0,"vk":["محدوده تا","تا"]},{"k":"pos","hideIf":["airType",["","tap","duct","potshell","potBottom"]],"l":"شماره کلکتوربار","t":"int","req":1,"min":1,"max":26,"vk":["شماره کلکتور","شماره"]},{"k":"area","l":"ناحیه","t":"seg","req":1,"opts":[["up","بالا"],["down","پایین"]]},{"k":"part","l":"بخش","t":"seg","req":1,"opts":"part"},{"k":"side","l":"سمت","t":"seg","opts":[["A","A"],["B","B"],["A&B","A&B"]]},{"k":"shunts","l":"تعداد شانت","t":"int","min":0,"def":"0","vk":["تعداد شانت","شانت"]},{"k":"status","l":"وضعیت","t":"seg","req":1,"sum":1,"opts":[["open","باز"],["closed","بسته"]]}]},{"id":"burnoff-spike","kind":"events","potQueue":true,"turns":["صبح","عصر","شب","روزکار"],"title":"برن‌آف / اسپایک","full":"برن‌آف / اسپایک","cat":"آند","icon":"spike","color":"var(--chart-3)","desc":"رخداد آند: دیگ، شماره آند، تاریخ ست، آند جایگزین.","fields":[{"k":"kind","l":"نوع","t":"seg","req":1,"sum":1,"opts":[["burnoff","برن‌آف",["برن آف","برناف","burn off"]],["spike","اسپایک",["اسپایگ","spike"]]]},{"k":"pot","l":"شماره دیگ","t":"pot","req":1},{"k":"anodeNo","l":"شماره آند","t":"int","req":1,"min":1,"max":60,"vk":["شماره آند","آند"]},{"k":"setDate","l":"تاریخ ست","t":"text","ph":"۱۴۰۵/۰۹/۱۵","vk":[],"re":{"re":"^1[34]\\d\\d\\/(0?[1-9]|1[0-2])\\/(0?[1-9]|[12]\\d|3[01])$","flags":""},"reMsg":"تاریخ ست را مثل ۱۴۰۵/۰۹/۱۵ وارد کنید."},{"k":"replacedWith","l":"تعویض با نوع آند","t":"text","vk":["تعویض با نوع آند","تعویض با","آند جایگزین","جایگزین"]},{"k":"notes","l":"توضیحات","t":"text","wide":1,"vk":["توضیحات","یادداشت"]}]}]}</script>
+<script>
+/* Kodno Form Studio — schema loader and formula evaluator (shared by the forms page, the studio and the app).
+   The forms page builds its catalogue (FORMS) from forms.json: the copy embedded in the page
+   (<script type="application/json" id="kodno-schema">) or a newer published copy saved on this device
+   (localStorage «aluma-schema-v1»). Records are keyed by field id (k), so a schema change never moves data. */
+"use strict";
+var KodnoFormula = (function () {
+  var FN = {
+    avg: function (a) { var v = a.filter(ok); return v.length ? v.reduce(add, 0) / v.length : null; },
+    sum: function (a) { var v = a.filter(ok); return v.length ? v.reduce(add, 0) : null; },
+    min: function (a) { var v = a.filter(ok); return v.length ? Math.min.apply(null, v) : null; },
+    max: function (a) { var v = a.filter(ok); return v.length ? Math.max.apply(null, v) : null; },
+    count: function (a) { return a.filter(ok).length; },
+    abs: function (a) { return ok(a[0]) ? Math.abs(a[0]) : null; },
+    round: function (a) { if (!ok(a[0])) return null; var p = Math.pow(10, ok(a[1]) ? a[1] : 0); return Math.round(a[0] * p) / p; },
+    "if": function (a) { return a[0] == null ? null : a[0] ? a[1] : a[2]; }
+  };
+  function ok(x) { return x != null && isFinite(x); }
+  function add(s, x) { return s + x; }
+  function tokens(s) {
+    var out = [], re = /\s*(?:(\d+(?:\.\d*)?|\.\d+)|([A-Za-z_][A-Za-z0-9_]*)|(>=|<=|==|!=|&&|\|\||[-+*\/%^()<>,!]))/y, m;
+    s = String(s).replace(/[۰-۹]/g, function (d) { return "۰۱۲۳۴۵۶۷۸۹".indexOf(d); }).replace(/[٫]/g, ".").replace(/×/g, "*").replace(/÷/g, "/");
+    re.lastIndex = 0;
+    while (re.lastIndex < s.length) {
+      if (/^\s*$/.test(s.slice(re.lastIndex))) break;
+      var at = re.lastIndex; m = re.exec(s);
+      if (!m) throw new Error("فرمول نامعتبر نزدیک «" + s.slice(at, at + 8) + "»");
+      out.push(m[1] != null ? { n: +m[1] } : m[2] != null ? { id: m[2] } : { op: m[3] });
+    }
+    return out;
+  }
+  /* precedence climbing → AST */
+  function parse(src) {
+    var t = tokens(src), i = 0;
+    var BIN = { "||": 1, "&&": 2, "==": 3, "!=": 3, "<": 4, ">": 4, "<=": 4, ">=": 4, "+": 5, "-": 5, "*": 6, "/": 6, "%": 6, "^": 7 };
+    function peek() { return t[i]; }
+    function eat(op) { var x = t[i]; if (!x || x.op !== op) throw new Error("فرمول ناقص است (انتظار «" + op + "»)"); i++; }
+    function prim() {
+      var x = t[i++];
+      if (!x) throw new Error("فرمول ناقص است");
+      if (x.n != null) return { n: x.n };
+      if (x.op === "(") { var e = expr(0); eat(")"); return e; }
+      if (x.op === "-") return { u: "-", a: prim() };
+      if (x.op === "!") return { u: "!", a: prim() };
+      if (x.id) {
+        if (peek() && peek().op === "(") {
+          var f = x.id.toLowerCase(); if (!FN[f]) throw new Error("تابع ناشناخته: " + x.id);
+          i++; var args = [];
+          if (!(peek() && peek().op === ")")) { args.push(expr(0)); while (peek() && peek().op === ",") { i++; args.push(expr(0)); } }
+          eat(")"); return { f: f, args: args };
+        }
+        return { id: x.id };
+      }
+      throw new Error("فرمول نامعتبر");
+    }
+    function expr(minP) {
+      var l = prim();
+      for (;;) {
+        var o = peek(); if (!o || !o.op || BIN[o.op] == null) break;
+        var p = BIN[o.op]; if (p < minP) break;
+        i++; var r = expr(o.op === "^" ? p : p + 1); l = { b: o.op, l: l, r: r };
+      }
+      return l;
+    }
+    var ast = expr(0);
+    if (i < t.length) throw new Error("فرمول نامعتبر بعد از بخش اول");
+    return ast;
+  }
+  function refs(ast, out) {
+    out = out || [];
+    if (ast.id && out.indexOf(ast.id) < 0) out.push(ast.id);
+    if (ast.a) refs(ast.a, out); if (ast.l) refs(ast.l, out); if (ast.r) refs(ast.r, out);
+    (ast.args || []).forEach(function (x) { refs(x, out); });
+    return out;
+  }
+  function ev(ast, get) {
+    if (ast.n != null) return ast.n;
+    if (ast.id) return get(ast.id);
+    if (ast.u) { var a = ev(ast.a, get); return a == null ? null : ast.u === "-" ? -a : (a ? 0 : 1); }
+    if (ast.f) return FN[ast.f](ast.args.map(function (x) { return ev(x, get); }));
+    var l = ev(ast.l, get), r = ev(ast.r, get);
+    if (l == null || r == null) return null;
+    switch (ast.b) {
+      case "+": return l + r; case "-": return l - r; case "*": return l * r;
+      case "/": return r === 0 ? null : l / r; case "%": return r === 0 ? null : l % r; case "^": return Math.pow(l, r);
+      case "<": return l < r ? 1 : 0; case ">": return l > r ? 1 : 0; case "<=": return l <= r ? 1 : 0; case ">=": return l >= r ? 1 : 0;
+      case "==": return l === r ? 1 : 0; case "!=": return l !== r ? 1 : 0; case "&&": return l && r ? 1 : 0; case "||": return l || r ? 1 : 0;
+    }
+    return null;
+  }
+  /** formula text → function(row) → number | null (an empty or non-numeric field makes the result empty) */
+  function compile(src, toNum) {
+    var ast = parse(src);
+    toNum = toNum || function (v) { var x = typeof v === "number" ? v : parseFloat(String(v == null ? "" : v).replace(/[۰-۹]/g, function (d) { return "۰۱۲۳۴۵۶۷۸۹".indexOf(d); }).replace(/[٫،,\/]/g, ".")); return isNaN(x) ? null : x; };
+    var fn = function (row) {
+      var r = ev(ast, function (id) { var v = row ? row[id] : null; if (v == null || v === "") return null; var x = toNum(v); return x == null || isNaN(x) ? null : x; });
+      return r == null || !isFinite(r) ? null : r;
+    };
+    fn.refs = refs(ast); fn.src = String(src);
+    return fn;
+  }
+  function check(src, ids) {
+    try { var f = compile(src); var bad = f.refs.filter(function (r) { return ids && ids.indexOf(r) < 0; }); return bad.length ? "فیلد ناشناخته در فرمول: " + bad.join("، ") : ""; }
+    catch (e) { return e.message; }
+  }
+  return { compile: compile, check: check, parse: parse };
+})();
+
+var KodnoSchema = (function () {
+  var CACHE = "aluma-schema-v1";
+  function embedded() {
+    try { var el = document.getElementById("kodno-schema"); return el ? JSON.parse(el.textContent) : null; } catch (e) { return null; }
+  }
+  function cached() {
+    try { var s = JSON.parse(window.localStorage.getItem(CACHE) || "null"); return s && s.schema === 1 && Array.isArray(s.forms) ? s : null; } catch (e) { return null; }
+  }
+  /** the schema in force: the embedded copy, or a newer published copy kept on this device */
+  function current() {
+    var e = embedded(), c = cached();
+    if (c && (!e || (+c.version || 0) > (+e.version || 0))) return c;
+    return e;
+  }
+  function keep(s) { try { window.localStorage.setItem(CACHE, JSON.stringify(s)); return true; } catch (e) { return false; } }
+  function rx(o) { return o && typeof o === "object" && typeof o.re === "string" ? new RegExp(o.re, o.flags || "") : o; }
+  function field(c, numFn) {
+    var o = {};
+    Object.keys(c).forEach(function (k) {
+      var v = c[k];
+      if (k === "formula") return;
+      o[k] = k === "re" ? rx(v) : v;
+    });
+    if (c.formula) o.calc = KodnoFormula.compile(c.formula, numFn);
+    return o;
+  }
+  /** schema form → the catalogue entry the form engine reads (same shape as the hand-written catalogue had) */
+  function runtime(f, numFn) {
+    var o = {};
+    Object.keys(f).forEach(function (k) {
+      var v = f[k];
+      if (k === "cols" || k === "fields") o[k] = v.filter(function (c) { return !c.hidden; }).map(function (c) { return field(c, numFn); });
+      else if (k === "init") o.init = typeof window[v] === "function" ? window[v] : undefined;
+      else if (k === "kind") { if (v !== "custom") o.kind = v; }
+      else if (k === "props") return;
+      else o[k] = v;
+    });
+    return o;
+  }
+  /** a tunable of a hand-built form (forms.json form.props), or its default */
+  function prop(id, name, def) {
+    try {
+      var s = current(), f = s && s.forms.filter(function (x) { return x.id === id; })[0], v = f && f.props ? f.props[name] : undefined;
+      if (v == null || typeof v !== typeof def) return def;
+      if (typeof def === "number" && !isFinite(v)) return def;
+      return v;
+    } catch (e) { return def; }
+  }
+  function forms(numFn) {
+    var s = current(); if (!s) return null;
+    return s.forms.map(function (f) { return runtime(f, numFn); });
+  }
+  return { current: current, embedded: embedded, cached: cached, keep: keep, forms: forms, prop: prop, runtime: runtime, CACHE: CACHE };
+})();
+
+/* Look & feel (doc.theme): palette, radius, density, shadow. Pure data → CSS variables; a missing theme changes nothing. */
+var KodnoTheme = (function () {
+  var PALETTES = {
+    navy:   { name: "سرمه‌ای (پیش‌فرض)", main: "#1f3a5f", main2: "#2b4a70", bg: "#eef1f5", t1: "#f3f5f8", t2: "#e4e7ec", t3: "#d7dbe2", band: "#8aa1b8", charts: ["#b1bcd2", "#607868", "#dbb691", "#a79fb8", "#d9c489", "#7e9c9b", "#c9a3a8"] },
+    forest: { name: "سبز جنگلی", main: "#1f5a43", main2: "#2b7157", bg: "#eef4f0", t1: "#f2f7f4", t2: "#e0ece5", t3: "#d0e0d7", band: "#8fb8a3", charts: ["#8fc3a8", "#4f7a64", "#e0b96a", "#9fb4c8", "#d6c27a", "#6fa5a0", "#c9a3a8"] },
+    ember:  { name: "کوره (نارنجی)", main: "#8a3b12", main2: "#a64d1c", bg: "#f6f0ea", t1: "#f9f4ef", t2: "#efe3d8", t3: "#e4d3c3", band: "#d9a27c", charts: ["#e0a070", "#6b8f71", "#e8c27a", "#8c9fb8", "#c47a5a", "#7aa5a0", "#b78aa0"] },
+    plum:   { name: "بنفش", main: "#4a2d6b", main2: "#5f3d85", bg: "#f2eff6", t1: "#f6f3f9", t2: "#e8e2ef", t3: "#dbd2e6", band: "#a99bc0", charts: ["#b3a1d1", "#6f9b8a", "#e3be8a", "#8aa6c9", "#d6a3b5", "#7fb0b0", "#c9b36e"] },
+    graphite: { name: "گرافیت", main: "#2d3238", main2: "#434a52", bg: "#f0f1f2", t1: "#f4f5f6", t2: "#e5e7e9", t3: "#d7dadd", band: "#9aa3ad", charts: ["#a9b4c2", "#6e8f7d", "#d9b58a", "#9a96b5", "#d4c585", "#7d9fa0", "#c4a0a6"] },
+    ocean:  { name: "اقیانوس", main: "#0f5a7a", main2: "#1b719a", bg: "#eaf3f7", t1: "#f0f7fa", t2: "#dcebf2", t3: "#cbe0ea", band: "#7fb4cc", charts: ["#86bdd6", "#5f8f76", "#e0b985", "#a59fc4", "#d8c47a", "#6aa8a8", "#cf9fa8"] }
+  };
+  var RADIUS = { sharp: [4, 6, 10], normal: [12, 16, 24], round: [18, 24, 32] };
+  var DENSITY = { compact: 10, normal: 14, roomy: 20 };
+  var SHADOW = { none: "none", soft: "0 1px 2px rgba(17,24,39,.06), 0 6px 20px rgba(17,24,39,.06)", strong: "0 2px 4px rgba(17,24,39,.12), 0 12px 32px rgba(17,24,39,.16)" };
+  var FONTS = { default: { name: "پیش‌فرض" }, vazirmatn: { name: "وزیرمتن", fam: "Vazirmatn" }, estedad: { name: "استعداد", fam: "Estedad" }, shabnam: { name: "شبنم", fam: "Shabnam" }, sahel: { name: "ساحل", fam: "Sahel" }, samim: { name: "صمیم", fam: "Samim" }, inter: { name: "Inter (لاتین)", fam: "Inter" }, montserrat: { name: "Montserrat (لاتین)", fam: "Montserrat" }, playfair: { name: "Playfair (لاتین)", fam: "Playfair Display" }, roboto: { name: "Roboto (لاتین)", fam: "Roboto" }, poppins: { name: "Poppins (لاتین)", fam: "Poppins" } };
+  var DEFAULT = { palette: "navy", radius: "normal", density: "normal", shadow: "soft", font: "default" };
+  function norm(t) {
+    var o = {}; t = t || {};
+    o.palette = PALETTES[t.palette] ? t.palette : DEFAULT.palette;
+    o.radius = RADIUS[t.radius] ? t.radius : DEFAULT.radius;
+    o.density = DENSITY[t.density] ? t.density : DEFAULT.density;
+    o.shadow = SHADOW[t.shadow] ? t.shadow : DEFAULT.shadow;
+    o.font = FONTS[t.font] ? t.font : DEFAULT.font;
+    return o;
+  }
+  /** CSS for a theme; "" when the theme is the default (the page keeps its own stylesheet untouched) */
+  function css(t) {
+    var n = norm(t); if (JSON.stringify(n) === JSON.stringify(DEFAULT)) return "";
+    var p = PALETTES[n.palette], r = RADIUS[n.radius], v = [];
+    function d(k, x) { v.push(k + ":" + x); }
+    d("--navy", p.main); d("--navy-2", p.main2); d("--fill-primary", p.main); d("--fill-segment", p.main2);
+    d("--page-bg", p.bg); d("--fill-tertiary", p.t2); d("--tint-1", p.t1); d("--tint-2", p.t2); d("--tint-3", p.t3);
+    d("--hover-wash", p.main + "10"); d("--ring", p.main + "52");
+    p.charts.forEach(function (c, i) { d("--chart-" + (i + 1), c); });
+    d("--r-s", r[0] + "px"); d("--r-m", r[1] + "px"); d("--r-l", r[2] + "px");
+    d("--frm-shadow", SHADOW[n.shadow]);
+    var fo = "";
+    if (n.font !== "default") { var fm = FONTS[n.font]; ["400", "700"].forEach(function (w) { fo += '@font-face{font-family:"' + fm.fam + '";font-weight:' + w + ';font-display:swap;src:url("fonts/' + n.font + "-" + w + '.woff2") format("woff2")}'; }); d("--sans", '"' + fm.fam + '","GT Standard",Tahoma,sans-serif'); }
+    var out = fo + ":root:root:root{" + v.join(";") + "}";
+    if (n.density !== "normal") { var g = DENSITY[n.density]; out += ".fs-std .x-form{gap:" + g + "px!important}"; }
+    if (p.band) out += ".fs-std .x-band{border-bottom-color:" + p.band + "!important}";
+    return out;
+  }
+  /* per-form look (form.style = {font, head, scale}): inline custom properties for the form element; "" when nothing is overridden */
+  function normStyle(st) {
+    st = st || {}; var o = {};
+    o.font = FONTS[st.font] ? st.font : "default"; o.head = FONTS[st.head] ? st.head : "default";
+    var sc = +st.scale; o.scale = isFinite(sc) && sc >= 0.8 && sc <= 1.4 ? Math.round(sc * 100) / 100 : 1;
+    return o;
+  }
+  function fam(k) { return '"' + FONTS[k].fam + '","GT Standard",Tahoma,sans-serif'; }
+  function formStyle(st) {
+    var n = normStyle(st), r = "";
+    if (n.font !== "default") r += "--sans:" + fam(n.font).replace(/"/g, "'") + ";font-family:" + fam(n.font).replace(/"/g, "'") + ";";
+    if (n.head !== "default") r += "--hfont:" + fam(n.head).replace(/"/g, "'") + ";";
+    if (n.scale !== 1) r += "zoom:" + n.scale + ";";
+    return r;
+  }
+  function faces(doc) {
+    var used = {}, out = "";
+    ((doc && doc.forms) || []).forEach(function (f) { var n = normStyle(f.style); [n.font, n.head].forEach(function (k) { if (k !== "default") used[k] = 1; }); });
+    Object.keys(used).forEach(function (k) { ["400", "700"].forEach(function (w) { out += '@font-face{font-family:"' + FONTS[k].fam + '";font-weight:' + w + ';font-display:swap;src:url("fonts/' + k + "-" + w + '.woff2") format("woff2")}'; }); });
+    if (out) out += ".fs-std .x-form[style*='font-family'] :is(span,label,input,select,textarea,button,div,p,b,small,td,th,li,a){font-family:inherit!important}.fs-std .x-form[style*='--hfont'] .x-head h1{font-family:var(--hfont)!important}";
+    return out;
+  }
+  function apply(t, doc) {
+    if (typeof document === "undefined") return;
+    var el = document.getElementById("kodno-theme");
+    var c = css(t) + faces(doc);
+    if (!el) { if (!c) return; el = document.createElement("style"); el.id = "kodno-theme"; (document.head || document.documentElement).appendChild(el); }
+    el.textContent = c;
+  }
+  return { PALETTES: PALETTES, RADIUS: RADIUS, DENSITY: DENSITY, SHADOW: SHADOW, FONTS: FONTS, DEFAULT: DEFAULT, norm: norm, css: css, apply: apply, normStyle: normStyle, formStyle: formStyle, faces: faces };
+})();
+try { if (typeof document !== "undefined") KodnoTheme.apply((KodnoSchema.current() || {}).theme, KodnoSchema.current()); } catch (e) { }
+if (typeof module !== "undefined") module.exports = { KodnoTheme: KodnoTheme };
+
+</script>
+<script>
+/* Kodno Form Studio — editor state model: edits the forms.json document with undo/redo (100 steps).
+   Pure logic, no DOM. Operations work on events-form fields (form.fields[]); every change is one history step.
+   Field ids (k) are never changed by editing, so saved records keep matching their fields. */
+"use strict";
+var KodnoStudio = (function () {
+  var LIMIT = 100;
+  var TYPES = ["text", "number", "int", "select", "seg", "multi", "tick", "date", "time", "note", "photo", "signature", "pot"];
+  function clone(o) { return JSON.parse(JSON.stringify(o)); }
+  function Store(doc) { this.doc = clone(doc); this.past = []; this.future = []; this.listeners = []; }
+  var P = Store.prototype;
+  P.form = function (id) { var f = this.doc.forms.filter(function (x) { return x.id === id; })[0]; if (!f) throw new Error("فرم پیدا نشد: " + id); return f; };
+  P.fields = function (id) { var f = this.form(id); if (!f.fields) throw new Error("این فرم فیلد قابل ویرایش ندارد: " + id); return f.fields; };
+  P.index = function (id, k) { var i = this.fields(id).map(function (x) { return x.k; }).indexOf(k); if (i < 0) throw new Error("فیلد پیدا نشد: " + k); return i; };
+  P._do = function (fn) {
+    var before = clone(this.doc);
+    fn();
+    this.past.push(before); if (this.past.length > LIMIT) this.past.shift();
+    this.future = []; this._emit();
+  };
+  P._emit = function () { var s = this; this.listeners.forEach(function (l) { l(s); }); };
+  P.onChange = function (l) { this.listeners.push(l); };
+  P.canUndo = function () { return this.past.length > 0; };
+  P.canRedo = function () { return this.future.length > 0; };
+  P.undo = function () { if (!this.past.length) return false; this.future.push(clone(this.doc)); this.doc = this.past.pop(); this._emit(); return true; };
+  P.redo = function () { if (!this.future.length) return false; this.past.push(clone(this.doc)); this.doc = this.future.pop(); this._emit(); return true; };
+  P.newKey = function (id, base) {
+    var used = {}; this.fields(id).forEach(function (x) { used[x.k] = 1; });
+    var k = base || "f", n = 1; while (used[k]) k = (base || "f") + "-" + (++n); return k;
+  };
+  /* add a field of a type; at = position (default end). Returns the new field id. */
+  P.addField = function (id, type, label, at) {
+    if (TYPES.indexOf(type) < 0) throw new Error("نوع فیلد ناشناخته: " + type);
+    var self = this, k;
+    this._do(function () {
+      var arr = self.fields(id); k = self.newKey(id, "f-" + type);
+      var f = { k: k, l: label || "فیلد جدید", t: type };
+      if (type === "select" || type === "seg" || type === "multi") f.opts = [["a", "گزینه ۱"], ["b", "گزینه ۲"]];
+      if (type === "number") f.unit = "";
+      arr.splice(at == null ? arr.length : Math.max(0, Math.min(at, arr.length)), 0, f);
+    });
+    return k;
+  };
+  P.updateField = function (id, k, patch) {
+    var self = this;
+    if (patch && "k" in patch && patch.k !== k) throw new Error("شناسهٔ فیلد قابل تغییر نیست");
+    if (patch && patch.t && TYPES.indexOf(patch.t) < 0) throw new Error("نوع فیلد ناشناخته: " + patch.t);
+    var i = this.index(id, k);
+    this._do(function () {
+      var f = self.fields(id)[i];
+      Object.keys(patch).forEach(function (p) { if (patch[p] === null || patch[p] === undefined) delete f[p]; else f[p] = patch[p]; });
+    });
+  };
+  P.moveField = function (id, k, to) {
+    var self = this, from = this.index(id, k);
+    var len = this.fields(id).length; to = Math.max(0, Math.min(to, len - 1));
+    if (to === from) return;
+    this._do(function () { var a = self.fields(id); a.splice(to, 0, a.splice(from, 1)[0]); });
+  };
+  P.duplicateField = function (id, k) {
+    var self = this, i = this.index(id, k), nk;
+    this._do(function () {
+      var a = self.fields(id), c = clone(a[i]); nk = self.newKey(id, k + "-copy"); c.k = nk; c.l = c.l + " (کپی)"; a.splice(i + 1, 0, c);
+    });
+    return nk;
+  };
+  /* removing a field only hides it from the form; saved values stay in the records (shown as orphan columns in reports) */
+  P.removeField = function (id, k) { var self = this, i = this.index(id, k); this._do(function () { self.fields(id).splice(i, 1); }); };
+  /* table forms (kind "table"): columns in form.cols. Column ids (k) never change; "removing" hides a column (hidden:1) so
+     saved values and formulas that mention it keep working. */
+  var COLTYPES = ["num", "text", "select", "calc", "feeder"];
+  P.cols = function (id) { var f = this.form(id); if (f.kind !== "table" || !f.cols) throw new Error("این فرم ستون قابل ویرایش ندارد: " + id); return f.cols; };
+  P.colIndex = function (id, k) { var i = this.cols(id).map(function (x) { return x.k; }).indexOf(k); if (i < 0) throw new Error("ستون پیدا نشد: " + k); return i; };
+  P.visibleCols = function (id) { return this.cols(id).filter(function (c) { return !c.hidden; }); };
+  P.addCol = function (id, type, label, at) {
+    if (type !== "num" && type !== "text") throw new Error("نوع ستون پشتیبانی نمی‌شود: " + type);
+    var self = this, k;
+    this._do(function () {
+      var arr = self.cols(id), used = {}; arr.forEach(function (x) { used[x.k] = 1; });
+      k = "c-" + type; var n = 1; while (used[k]) k = "c-" + type + "-" + (++n);
+      var c = { k: k, l: label || "ستون جدید", t: type }; if (type === "num") { c.u = ""; c.p = 0; }
+      arr.splice(at == null ? arr.length : Math.max(0, Math.min(at, arr.length)), 0, c);
+    });
+    return k;
+  };
+  P.updateCol = function (id, k, patch) {
+    var self = this, i = this.colIndex(id, k);
+    if (patch && "k" in patch && patch.k !== k) throw new Error("شناسهٔ ستون قابل تغییر نیست");
+    if (patch && patch.t && patch.t !== this.cols(id)[i].t) throw new Error("نوع ستون بعد از ساخت قابل تغییر نیست");
+    this._do(function () {
+      var c = self.cols(id)[i];
+      Object.keys(patch).forEach(function (p) { if (patch[p] === null || patch[p] === undefined) delete c[p]; else c[p] = patch[p]; });
+    });
+  };
+  P.moveCol = function (id, k, to) {
+    var self = this, from = this.colIndex(id, k), len = this.cols(id).length; to = Math.max(0, Math.min(to, len - 1));
+    if (to === from) return;
+    this._do(function () { var a = self.cols(id); a.splice(to, 0, a.splice(from, 1)[0]); });
+  };
+  P.setColHidden = function (id, k, hide) {
+    var self = this, i = this.colIndex(id, k);
+    if (hide && this.visibleCols(id).length <= 1 && !this.cols(id)[i].hidden) throw new Error("حداقل یک ستون باید بماند");
+    this._do(function () { var c = self.cols(id)[i]; if (hide) c.hidden = 1; else delete c.hidden; });
+  };
+  P.updateForm = function (id, patch) {
+    var self = this;
+    this._do(function () { var f = self.form(id); Object.keys(patch).forEach(function (p) { if (p === "id") return; f[p] = patch[p]; }); });
+  };
+  /* grid forms (kind "grid"): points × rows per pot. Row ids never change (saved values are keyed by them); rows can be added, renamed, moved. */
+  var GRID_NUM = { p: [0, 6], n: [1, 60], lo: null, hi: null, cmin: null, cmax: null };
+  P.gridRows = function (id) { var f = this.form(id); if (f.kind !== "grid" || !f.rows) throw new Error("این فرم ردیف قابل ویرایش ندارد: " + id); return f.rows; };
+  P.rowIndex = function (id, rid) { var i = this.gridRows(id).map(function (x) { return x.id; }).indexOf(rid); if (i < 0) throw new Error("ردیف پیدا نشد: " + rid); return i; };
+  P.updateGrid = function (id, patch) {
+    var self = this, f = this.form(id); this.gridRows(id);
+    var nv = {}, k;
+    ["unit", "prefix"].forEach(function (x) { if (x in patch) { nv[x] = String(patch[x] == null ? "" : patch[x]).trim(); if (x === "prefix" && !nv[x]) throw new Error("عنوان ستون اول نمی‌تواند خالی باشد"); } });
+    Object.keys(GRID_NUM).forEach(function (x) {
+      if (!(x in patch)) return;
+      var v = +patch[x]; if (patch[x] === "" || patch[x] == null || !isFinite(v)) throw new Error("مقدار عددی معتبر نیست: " + x);
+      var r = GRID_NUM[x]; if (r && (v < r[0] || v > r[1])) throw new Error("مقدار باید بین " + r[0] + " و " + r[1] + " باشد");
+      if ((x === "p" || x === "n") && Math.floor(v) !== v) throw new Error("باید عدد صحیح باشد");
+      nv[x] = v;
+    });
+    var m = {}; ["cmin", "lo", "hi", "cmax"].forEach(function (x) { m[x] = x in nv ? nv[x] : f[x]; });
+    if (!(m.cmin <= m.lo && m.lo <= m.hi && m.hi <= m.cmax)) throw new Error("ترتیب حدها باید این باشد: بحرانی پایین ≤ نرمال پایین ≤ نرمال بالا ≤ بحرانی بالا");
+    this._do(function () { for (k in nv) f[k] = nv[k]; });
+  };
+  P.addGridRow = function (id, label) {
+    var self = this, rid;
+    this._do(function () {
+      var a = self.gridRows(id), used = {}; a.forEach(function (x) { used[x.id] = 1; });
+      var n = a.length + 1; rid = "R" + n; while (used[rid]) rid = "R" + (++n);
+      a.push({ id: rid, l: label || "ردیف جدید" });
+    });
+    return rid;
+  };
+  P.renameGridRow = function (id, rid, label) {
+    var self = this, i = this.rowIndex(id, rid); label = String(label || "").trim(); if (!label) throw new Error("عنوان ردیف نمی‌تواند خالی باشد");
+    this._do(function () { self.gridRows(id)[i].l = label; });
+  };
+  P.moveGridRow = function (id, rid, to) {
+    var self = this, from = this.rowIndex(id, rid), len = this.gridRows(id).length; to = Math.max(0, Math.min(to, len - 1));
+    if (to === from) return;
+    this._do(function () { var a = self.gridRows(id); a.splice(to, 0, a.splice(from, 1)[0]); });
+  };
+  /* new forms: duplicate an editable (events) form, or start from a template. Ids are generated and never reused. */
+  var TEMPLATES = {
+    blank: { title: "فرم خالی", fields: [["time", "ساعت", "time"], ["note", "توضیحات", "note"]] },
+    measure: { title: "ثبت اندازه‌گیری", fields: [["time", "ساعت", "time"], ["value", "مقدار", "number"], ["state", "وضعیت", "seg"], ["note", "توضیحات", "note"]] },
+    checklist: { title: "چک‌لیست", fields: [["time", "ساعت", "time"], ["ok1", "مورد ۱", "tick"], ["ok2", "مورد ۲", "tick"], ["note", "توضیحات", "note"]] },
+    photo: { title: "گزارش با عکس", fields: [["time", "ساعت", "time"], ["pic", "عکس", "photo"], ["note", "توضیحات", "note"]] }
+  };
+  P.newFormId = function (base) {
+    var used = {}; this.doc.forms.forEach(function (x) { used[x.id] = 1; });
+    var k = base, n = 1; while (used[k]) k = base + "-" + (++n); return k;
+  };
+  P.duplicateForm = function (id) {
+    var self = this, src = this.form(id), nid;
+    if (src.kind !== "events" || src.potQueue || src.turns) throw new Error("این فرم قابل کپی نیست: " + id);
+    this._do(function () {
+      var c = clone(src); nid = self.newFormId(id + "-copy"); c.id = nid; c.title = src.title + " (کپی)"; if (c.full) c.full = c.full + " (کپی)";
+      var i = self.doc.forms.indexOf(src); self.doc.forms.splice(i + 1, 0, c);
+    });
+    return nid;
+  };
+  P.addFormFromTemplate = function (tpl, title) {
+    var self = this, t = TEMPLATES[tpl], nid;
+    if (!t) throw new Error("الگوی ناشناخته: " + tpl);
+    this._do(function () {
+      nid = self.newFormId("form-" + tpl);
+      self.doc.forms.push({ id: nid, kind: "events", title: title || t.title, full: title || t.title, cat: "فرم‌های من", icon: "layers", color: "var(--chart-1)", desc: "",
+        fields: t.fields.map(function (f) { var o = { k: f[0], l: f[1], t: f[2] }; if (f[2] === "seg") o.opts = [["ok", "عادی"], ["warn", "نیاز به بررسی"]]; if (f[2] === "number") o.unit = ""; return o; }) });
+    });
+    return nid;
+  };
+  P.removeForm = function (id) {
+    var self = this, f = this.form(id);
+    if (f.kind !== "events" || f.potQueue || f.turns || ["ramming-redshell", "compressed-air", "burnoff-spike"].indexOf(id) >= 0) throw new Error("فقط فرم‌های ساخته‌شده قابل حذف‌اند: " + id);
+    this._do(function () { self.doc.forms.splice(self.doc.forms.indexOf(f), 1); });
+  };
+  /* home page: which forms are shown and in what order (doc.homeHidden / doc.homeOrder, lists of form ids) */
+  P.homeOrder = function (ids) {
+    var o = (this.doc.homeOrder || []).filter(function (x) { return ids.indexOf(x) >= 0; });
+    ids.forEach(function (x) { if (o.indexOf(x) < 0) o.push(x); }); return o;
+  };
+  P.setFormHidden = function (id, hide) {
+    var self = this; this.form(id);
+    this._do(function () {
+      var h = (self.doc.homeHidden || []).filter(function (x) { return x !== id; });
+      if (hide) h.push(id); self.doc.homeHidden = h;
+    });
+  };
+  P.isFormHidden = function (id) { return (this.doc.homeHidden || []).indexOf(id) >= 0; };
+  P.moveForm = function (id, to, ids) {
+    var self = this, o = this.homeOrder(ids), from = o.indexOf(id);
+    if (from < 0) throw new Error("فرم پیدا نشد: " + id);
+    to = Math.max(0, Math.min(to, o.length - 1)); if (to === from) return;
+    this._do(function () { o.splice(to, 0, o.splice(from, 1)[0]); self.doc.homeOrder = o; });
+  };
+  /* theme (doc.theme): palette / radius / density / shadow; only known option names are accepted */
+  var THEME_KEYS = { palette: ["navy", "forest", "ember", "plum", "graphite", "ocean"], radius: ["sharp", "normal", "round"], density: ["compact", "normal", "roomy"], shadow: ["none", "soft", "strong"], font: ["default", "vazirmatn", "estedad", "shabnam", "sahel", "samim", "inter", "montserrat", "playfair", "roboto", "poppins"] };
+  var THEME_DEFAULT = { palette: "navy", radius: "normal", density: "normal", shadow: "soft", font: "default" };
+  P.theme = function () { var t = this.doc.theme || {}, o = {}; Object.keys(THEME_KEYS).forEach(function (k) { o[k] = THEME_KEYS[k].indexOf(t[k]) >= 0 ? t[k] : THEME_DEFAULT[k]; }); return o; };
+  P.setTheme = function (patch) {
+    var self = this;
+    Object.keys(patch).forEach(function (k) {
+      if (!THEME_KEYS[k]) throw new Error("گزینهٔ ظاهر ناشناخته: " + k);
+      if (THEME_KEYS[k].indexOf(patch[k]) < 0) throw new Error("مقدار نامعتبر برای " + k + ": " + patch[k]);
+    });
+    var cur = this.theme();
+    this._do(function () { self.doc.theme = Object.assign({}, cur, patch); });
+  };
+  /* per-form look (form.style): font, heading font, scale 0.8–1.4; undoable, validated */
+  var FONT_KEYS = THEME_KEYS.font;
+  P.formStyle = function (id) { var f = this.form(id), st = f.style || {}, sc = +st.scale; return { font: FONT_KEYS.indexOf(st.font) >= 0 ? st.font : "default", head: FONT_KEYS.indexOf(st.head) >= 0 ? st.head : "default", scale: isFinite(sc) && sc >= 0.8 && sc <= 1.4 ? Math.round(sc * 100) / 100 : 1 }; };
+  P.setFormStyle = function (id, patch) {
+    var self = this, cur = this.formStyle(id);
+    Object.keys(patch).forEach(function (k) {
+      if (k === "font" || k === "head") { if (FONT_KEYS.indexOf(patch[k]) < 0) throw new Error("فونت نامعتبر: " + patch[k]); }
+      else if (k === "scale") { var v = +patch[k]; if (!isFinite(v) || v < 0.8 || v > 1.4) throw new Error("اندازه باید بین ۰٫۸ و ۱٫۴ باشد"); patch[k] = Math.round(v * 100) / 100; }
+      else throw new Error("گزینهٔ سبک ناشناخته: " + k);
+    });
+    var nx = Object.assign({}, cur, patch);
+    this._do(function () { var f = self.form(id); if (nx.font === "default" && nx.head === "default" && nx.scale === 1) delete f.style; else f.style = nx; });
+  };
+  /* named version snapshots (kept apart from undo history); restoring is itself undoable */
+  P.saveVersion = function (name, now) {
+    if (!this.versions) this.versions = [];
+    var v = { id: "v" + (this.versions.length ? this.versions[this.versions.length - 1].n + 1 : 1), n: this.versions.length ? this.versions[this.versions.length - 1].n + 1 : 1,
+      name: name || "نسخه", at: now || new Date().toISOString(), doc: clone(this.doc) };
+    this.versions.push(v); if (this.versions.length > 50) this.versions.shift();
+    this._emit(); return v.id;
+  };
+  P.listVersions = function () { return (this.versions || []).map(function (v) { return { id: v.id, name: v.name, at: v.at }; }); };
+  P.restoreVersion = function (vid) {
+    var v = (this.versions || []).filter(function (x) { return x.id === vid; })[0];
+    if (!v) throw new Error("نسخه پیدا نشد: " + vid);
+    var self = this; this._do(function () { self.doc = clone(v.doc); });
+  };
+  P.deleteVersion = function (vid) { this.versions = (this.versions || []).filter(function (x) { return x.id !== vid; }); this._emit(); };
+  P.exportVersions = function () { return clone(this.versions || []); };
+  P.importVersions = function (arr) { this.versions = clone(arr || []); };
+  return { Store: Store, TYPES: TYPES, TEMPLATES: TEMPLATES };
+})();
+if (typeof module !== "undefined") module.exports = KodnoStudio;
+
+</script>
+<script>
+/* Kodno Form Studio — editor UI (palette, canvas, properties). Route: #/studio/<form id>.
+   Draws into a root element; every edit goes through KodnoStudio.Store (undo/redo). Save keeps a new schema version on this device. */
+"use strict";
+var KodnoStudioUI = (function () {
+  var NAMES = { text: "متن", number: "عدد اعشاری", int: "عدد صحیح", select: "لیست کشویی", seg: "انتخاب سریع", multi: "چندانتخابی", tick: "تیک", date: "تاریخ", time: "ساعت", note: "یادداشت", photo: "عکس", signature: "امضا", pot: "شماره دیگ" };
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function optsText(f) { return Array.isArray(f.opts) ? f.opts.map(function (o) { return o[1]; }).join("\n") : ""; }
+  function mount(root, schema, formId, hooks) {
+    hooks = hooks || {};
+    var store = new KodnoStudio.Store(schema), sel = null, dirty = false, showVer = false, VK = "aluma-studio-versions";
+    try { store.importVersions(JSON.parse(localStorage.getItem(VK) || "[]")); } catch (x) {}
+    function persistVersions() { try { localStorage.setItem(VK, JSON.stringify(store.exportVersions())); } catch (x) {} }
+    store.onChange(function () { dirty = true; draw(); KodnoTheme.apply(store.doc.theme, store.doc); });
+    root.innerHTML = '<div class="st-wrap" dir="rtl"><div class="st-bar"></div><div class="st-cols"><aside class="st-pal"></aside><main class="st-canvas"></main><section class="st-props"></section></div></div>';
+    var bar = root.querySelector(".st-bar"), pal = root.querySelector(".st-pal"), cv = root.querySelector(".st-canvas"), pr = root.querySelector(".st-props");
+    function fields() { return store.fields(formId); }
+    var dev = "";
+    function styleSel() {
+      var fst = store.formStyle(formId), fopt = function (cur) { return Object.keys(KodnoTheme.FONTS).map(function (k) { return '<option value="' + k + '"' + (k === cur ? " selected" : "") + ">" + KodnoTheme.FONTS[k].name + "</option>"; }).join(""); };
+      return '<h4>ظاهر فرم</h4><label>فونت این فرم<select data-fs="font">' + fopt(fst.font) + '</select></label><label>فونت عنوان<select data-fs="head">' + fopt(fst.head) + '</select></label><label>اندازهٔ نوشته<select data-fs="scale">' + [0.8, 0.9, 1, 1.1, 1.2, 1.3, 1.4].map(function (n) { return '<option value="' + n + '"' + (n === fst.scale ? " selected" : "") + ">" + Math.round(n * 100) + "٪</option>"; }).join("") + "</select></label>";
+    }
+    var colSel = null;
+    function drawCols(form) {
+      bar.innerHTML = '<b class="st-title">' + esc(form.title) + '</b><button data-a="undo"' + (store.canUndo() ? "" : " disabled") + '>↶ برگشت</button><button data-a="redo"' + (store.canRedo() ? "" : " disabled") + '>↷ جلو</button><button data-a="save" class="st-save">ذخیره</button><span class="st-state">' + (dirty ? "تغییر ذخیره‌نشده" : "") + '</span><span class="st-msg"></span>';
+      pal.innerHTML = "<h4>افزودن ستون</h4><button data-cadd=\"num\">+ ستون عددی</button><button data-cadd=\"text\">+ ستون متنی</button>";
+      var all = store.cols(formId);
+      cv.style.display = "block"; cv.style.maxWidth = "none"; cv.style.border = ""; cv.removeAttribute("data-dev");
+      cv.innerHTML = all.map(function (c, i) {
+        return '<div class="st-f st-c' + (c.k === colSel ? " is-sel" : "") + (c.hidden ? " is-off" : "") + '" data-ck="' + esc(c.k) + '"><span class="st-l">' + esc(c.l) + '</span><span class="st-t">' + esc(c.hidden ? "پنهان" : ({ num: "عدد", text: "متن", select: "لیست", calc: "محاسبه‌شده", feeder: "هاپر" })[c.t] || c.t) + '</span><span class="st-acts"><button data-cup="' + esc(c.k) + '"' + (i === 0 ? " disabled" : "") + '>▲</button><button data-cdn="' + esc(c.k) + '"' + (i === all.length - 1 ? " disabled" : "") + '>▼</button><button data-chide="' + esc(c.k) + '">' + (c.hidden ? "نمایش" : "پنهان‌کردن") + "</button></span></div>";
+      }).join("");
+      var c = all.filter(function (x) { return x.k === colSel; })[0];
+      if (!c) { pr.innerHTML = styleSel() + "<p>یک ستون را انتخاب کنید. ستون پنهان‌شده حذف نمی‌شود و داده‌های ثبت‌شده‌اش می‌ماند.</p>"; return; }
+      var h = '<h4>ویژگی‌های ستون</h4><label>عنوان<input data-cp="l" value="' + esc(c.l) + '"></label>';
+      if (c.t === "num") h += '<label>واحد<input data-cp="u" value="' + esc(c.u || "") + '"></label><label>تعداد رقم اعشار<input data-cp="p" type="number" min="0" max="6" value="' + (+c.p || 0) + '"></label>';
+      pr.innerHTML = h + styleSel();
+    }
+    var rowSel = null;
+    function drawGrid(form) {
+      bar.innerHTML = '<b class="st-title">' + esc(form.title) + '</b><button data-a="undo"' + (store.canUndo() ? "" : " disabled") + '>↶ برگشت</button><button data-a="redo"' + (store.canRedo() ? "" : " disabled") + '>↷ جلو</button><button data-a="save" class="st-save">ذخیره</button><span class="st-state">' + (dirty ? "تغییر ذخیره‌نشده" : "") + '</span><span class="st-msg"></span>';
+      pal.innerHTML = '<h4>ردیف‌ها</h4><button data-radd="1">+ ردیف جدید</button>';
+      var all = store.gridRows(formId);
+      cv.style.display = "block"; cv.style.maxWidth = "none"; cv.style.border = ""; cv.removeAttribute("data-dev");
+      cv.innerHTML = all.map(function (r, i) {
+        return '<div class="st-f st-r' + (r.id === rowSel ? " is-sel" : "") + '" data-rk="' + esc(r.id) + '"><span class="st-l">' + esc(r.l) + '</span><span class="st-t">ردیف</span><span class="st-acts"><button data-rup="' + esc(r.id) + '"' + (i === 0 ? " disabled" : "") + '>▲</button><button data-rdn="' + esc(r.id) + '"' + (i === all.length - 1 ? " disabled" : "") + '>▼</button></span></div>';
+      }).join("");
+      function num(k, l, extra) { return '<label>' + l + '<input data-gp="' + k + '" type="number" step="any"' + (extra || "") + ' value="' + esc(form[k]) + '"></label>'; }
+      var h = '<h4>تنظیمات فرم</h4><label>عنوان ستون اول<input data-gp="prefix" value="' + esc(form.prefix) + '"></label><label>واحد<input data-gp="unit" value="' + esc(form.unit || "") + '"></label>' +
+        num("n", "تعداد نقطه‌ها", ' min="1" max="60"') + num("p", "رقم اعشار", ' min="0" max="6"') +
+        '<h4>حدها</h4>' + num("cmin", "بحرانی پایین") + num("lo", "نرمال از") + num("hi", "نرمال تا") + num("cmax", "بحرانی بالا");
+      var r = all.filter(function (x) { return x.id === rowSel; })[0];
+      h += r ? '<h4>ردیف انتخاب‌شده</h4><label>عنوان ردیف<input data-rp="l" value="' + esc(r.l) + '"></label>' : "<p>برای تغییر نام یک ردیف، آن را انتخاب کنید. ردیف‌ها حذف نمی‌شوند تا داده‌های ثبت‌شده بمانند.</p>";
+      pr.innerHTML = h + styleSel();
+    }
+    function colMsg(fn) { try { fn(); } catch (err) { draw(); var m = root.querySelector(".st-msg"); if (m) m.textContent = String(err.message || err); } }
+    function draw() {
+      var form = store.form(formId);
+      if (form.kind === "table" && form.cols) return drawCols(form);
+      if (form.kind === "grid" && form.rows) return drawGrid(form);
+      bar.innerHTML = '<b class="st-title">' + esc(form.title) + '</b><button data-a="undo"' + (store.canUndo() ? "" : " disabled") + '>↶ برگشت</button><button data-a="redo"' + (store.canRedo() ? "" : " disabled") + '>↷ جلو</button><button data-a="ver">🕘 نسخه‌ها</button><button data-a="save" class="st-save">ذخیره</button><span class="st-state">' + (dirty ? "تغییر ذخیره‌نشده" : "") + "</span>";
+      var vp = root.querySelector(".st-ver");
+      if (!vp) { vp = document.createElement("div"); vp.className = "st-ver"; bar.parentNode.insertBefore(vp, bar.nextSibling); }
+      vp.style.display = showVer ? "" : "none";
+      var vl = store.listVersions().reverse();
+      vp.innerHTML = vl.length ? vl.map(function (v) { return '<div class="st-vr"><span>' + esc(v.name) + " — " + esc(new Date(v.at).toLocaleString("fa-IR")) + '</span><button data-rv="' + esc(v.id) + '">بازگردانی</button><button data-dv="' + esc(v.id) + '">حذف</button></div>'; }).join("") : "<p>هنوز نسخه‌ای ذخیره نشده.</p>";
+      pal.innerHTML = "<h4>افزودن فیلد</h4>" + KodnoStudio.TYPES.map(function (t) { return '<button data-add="' + t + '">+ ' + NAMES[t] + "</button>"; }).join("");
+      var LY = form.layout || {}, cols = Math.max(1, Math.min(4, +LY.columns || 2));
+      cv.style.display = "grid"; cv.style.gridTemplateColumns = "repeat(" + cols + ", minmax(0, 1fr))"; cv.style.gap = "6px"; cv.style.alignContent = "start"; cv.style.maxWidth = ({phone:"390px",tablet:"768px"})[dev] || "none"; cv.style.margin = dev ? "0 auto" : ""; cv.style.border = dev ? "2px dashed #8886" : ""; cv.setAttribute("data-dev", dev);
+      cv.innerHTML = fields().map(function (f, i) {
+        var sp = LY.span && +LY.span[f.k]; sp = sp >= 1 ? Math.min(sp, cols) : 1;
+        return '<div style="grid-column:span ' + sp + '" class="st-f' + (f.k === sel ? " is-sel" : "") + '" draggable="true" data-k="' + esc(f.k) + '" data-i="' + i + '"><span class="st-grip">⠿</span><span class="st-l">' + esc(f.l) + '</span><span class="st-t">' + esc(NAMES[f.t] || f.t) + '</span><span class="st-acts"><button data-up="' + esc(f.k) + '" title="بالا">▲</button><button data-dn="' + esc(f.k) + '" title="پایین">▼</button><button data-dup="' + esc(f.k) + '" title="کپی">⧉</button><button data-del="' + esc(f.k) + '" title="حذف">✕</button></span></div>';
+      }).join("");
+      var f = fields().filter(function (x) { return x.k === sel; })[0];
+      var devSel = '<label>پیش‌نمایش<select data-fl="device"><option value=""' + (!dev ? " selected" : "") + '>تمام‌صفحه</option><option value="tablet"' + (dev === "tablet" ? " selected" : "") + '>تبلت</option><option value="phone"' + (dev === "phone" ? " selected" : "") + '>موبایل</option></select></label>';
+      var fst = store.formStyle(formId), fopt = function (cur) { return Object.keys(KodnoTheme.FONTS).map(function (k) { return '<option value="' + k + '"' + (k === cur ? " selected" : "") + ">" + KodnoTheme.FONTS[k].name + "</option>"; }).join(""); };
+      devSel += '<label>فونت این فرم<select data-fs="font">' + fopt(fst.font) + '</select></label><label>فونت عنوان<select data-fs="head">' + fopt(fst.head) + '</select></label><label>اندازهٔ نوشته<select data-fs="scale">' + [0.8, 0.9, 1, 1.1, 1.2, 1.3, 1.4].map(function (n) { return '<option value="' + n + '"' + (n === fst.scale ? " selected" : "") + ">" + Math.round(n * 100) + "٪</option>"; }).join("") + "</select></label>";
+      var colSel = devSel + '<label>ستون‌های فرم<select data-fl="columns">' + [1, 2, 3, 4].map(function (n) { return '<option value="' + n + '"' + (n === cols ? " selected" : "") + ">" + n + " ستون</option>"; }).join("") + "</select></label>";
+      if (!f) { pr.innerHTML = colSel + "<p>یک فیلد را انتخاب کنید.</p>"; return; }
+      var curSp = LY.span && +LY.span[f.k] || 1;
+      var h = colSel + '<label>پهنای فیلد<select data-p="span">' + [1, 2, 3, 4].filter(function (n) { return n <= cols; }).map(function (n) { return '<option value="' + n + '"' + (n === Math.min(curSp, cols) ? " selected" : "") + ">" + n + " ستون</option>"; }).join("") + '</select></label><h4>ویژگی‌ها</h4><label>عنوان<input data-p="l" value="' + esc(f.l) + '"></label>';
+      h += '<label>نوع<select data-p="t">' + KodnoStudio.TYPES.map(function (t) { return '<option value="' + t + '"' + (t === f.t ? " selected" : "") + ">" + NAMES[t] + "</option>"; }).join("") + "</select></label>";
+      h += '<label class="st-chk"><input type="checkbox" data-p="req"' + (f.req ? " checked" : "") + "> اجباری</label>";
+      h += '<label class="st-chk"><input type="checkbox" data-p="wide"' + (f.wide ? " checked" : "") + "> تمام‌عرض (یک ردیف کامل)</label>";
+      if (f.t === "number" || f.t === "int") h += '<label>واحد<input data-p="unit" value="' + esc(f.unit || "") + '"></label>';
+      if (Array.isArray(f.opts)) h += '<label>گزینه‌ها (هر خط یکی)<textarea data-p="opts" rows="5">' + esc(optsText(f)) + "</textarea></label>";
+      pr.innerHTML = h;
+    }
+    function optsFrom(text, old) {
+      return text.split("\n").map(function (s) { return s.trim(); }).filter(Boolean).map(function (s, i) { var o = old[i]; return o && o[1] === s ? o : [o ? o[0] : "o" + (i + 1) + "-" + Date.now().toString(36), s].concat(o && o[1] === s ? o.slice(2) : []); });
+    }
+    root.addEventListener("click", function (e) {
+      var t = e.target.closest("button,.st-f"); if (!t || !root.contains(t)) return;
+      var d = t.dataset;
+      if (d.radd || d.rup || d.rdn || d.rk) {
+        colMsg(function () {
+          if (d.radd) { rowSel = store.addGridRow(formId, "ردیف جدید"); draw(); }
+          else if (d.rup) store.moveGridRow(formId, d.rup, store.rowIndex(formId, d.rup) - 1);
+          else if (d.rdn) store.moveGridRow(formId, d.rdn, store.rowIndex(formId, d.rdn) + 1);
+          else { rowSel = d.rk; draw(); }
+        }); return;
+      }
+      if (d.cadd || d.cup || d.cdn || d.chide || d.ck) {
+        colMsg(function () {
+          if (d.cadd) { colSel = store.addCol(formId, d.cadd, "ستون جدید"); draw(); }
+          else if (d.cup) store.moveCol(formId, d.cup, store.colIndex(formId, d.cup) - 1);
+          else if (d.cdn) store.moveCol(formId, d.cdn, store.colIndex(formId, d.cdn) + 1);
+          else if (d.chide) { var cc = store.cols(formId)[store.colIndex(formId, d.chide)]; store.setColHidden(formId, d.chide, !cc.hidden); }
+          else { colSel = d.ck; draw(); }
+        }); return;
+      }
+      if (t.dataset.a === "undo") store.undo(); else if (t.dataset.a === "redo") store.redo();
+      else if (t.dataset.a === "ver") { showVer = !showVer; draw(); }
+      else if (t.dataset.rv) { store.restoreVersion(t.dataset.rv); }
+      else if (t.dataset.dv) { store.deleteVersion(t.dataset.dv); persistVersions(); draw(); }
+      else if (t.dataset.a === "save") { store.saveVersion("ذخیره"); persistVersions(); if (hooks.onSave) hooks.onSave(store.doc); dirty = false; draw(); }
+      else if (t.dataset.add) { sel = store.addField(formId, t.dataset.add); draw(); }
+      else if (t.dataset.up) store.moveField(formId, t.dataset.up, store.index(formId, t.dataset.up) - 1);
+      else if (t.dataset.dn) store.moveField(formId, t.dataset.dn, store.index(formId, t.dataset.dn) + 1);
+      else if (t.dataset.dup) { sel = store.duplicateField(formId, t.dataset.dup); draw(); }
+      else if (t.dataset.del) { if (sel === t.dataset.del) sel = null; store.removeField(formId, t.dataset.del); }
+      else if (t.classList.contains("st-f")) { sel = t.dataset.k; draw(); }
+    });
+    root.addEventListener("change", function (e) {
+      if (e.target.dataset && e.target.dataset.fs) { var fp = {}; fp[e.target.dataset.fs] = e.target.value; colMsg(function () { store.setFormStyle(formId, fp); KodnoTheme.apply(store.doc.theme, store.doc); }); return; }
+      if (e.target.dataset && e.target.dataset.fl === "device") { dev = e.target.value; draw(); return; }
+      if (e.target.dataset && e.target.dataset.fl === "columns") { var l0 = JSON.parse(JSON.stringify(store.form(formId).layout || {})); l0.columns = +e.target.value; store.updateForm(formId, { layout: l0 }); return; }
+      if (e.target.dataset && e.target.dataset.gp) { var gp = {}; gp[e.target.dataset.gp] = e.target.value; colMsg(function () { store.updateGrid(formId, gp); }); return; }
+      if (e.target.dataset && e.target.dataset.rp && rowSel) { colMsg(function () { store.renameGridRow(formId, rowSel, e.target.value); }); return; }
+      if (e.target.dataset && e.target.dataset.cp && colSel) { var cp = e.target.dataset.cp, cv0 = e.target.value, pt = {}; pt[cp] = cp === "p" ? Math.max(0, Math.min(6, +cv0 || 0)) : cv0; colMsg(function () { store.updateCol(formId, colSel, pt); }); return; }
+      var p = e.target.dataset && e.target.dataset.p; if (!p || !sel) return;
+      if (p === "span") { var l1 = JSON.parse(JSON.stringify(store.form(formId).layout || {})); l1.span = l1.span || {}; if (+e.target.value > 1) l1.span[sel] = +e.target.value; else delete l1.span[sel]; store.updateForm(formId, { layout: l1 }); return; }
+      var f = fields().filter(function (x) { return x.k === sel; })[0], v = e.target.type === "checkbox" ? (e.target.checked ? 1 : null) : e.target.value, patch = {};
+      if (p === "opts") patch.opts = optsFrom(v, f.opts || []);
+      else if (p === "unit") patch.unit = v || null;
+      else patch[p] = v;
+      store.updateField(formId, sel, patch);
+    });
+    var dragK = null;
+    root.addEventListener("dragstart", function (e) { var t = e.target.closest && e.target.closest(".st-f"); if (t) { dragK = t.dataset.k; try { e.dataTransfer.setData("text/plain", dragK); } catch (x) {} } });
+    root.addEventListener("dragover", function (e) { if (dragK) e.preventDefault(); });
+    root.addEventListener("drop", function (e) { var t = e.target.closest && e.target.closest(".st-f"); if (!t || !dragK) return; e.preventDefault(); store.moveField(formId, dragK, +t.dataset.i); dragK = null; });
+    draw();
+    return { store: store, select: function (k) { sel = k; draw(); }, isDirty: function () { return dirty; } };
+  }
+  /* home manager: show/hide and reorder the forms on the home page. items = [{id,title}] of the forms the page has */
+  function mountHome(root, schema, items, hooks) {
+    hooks = hooks || {};
+    var store = new KodnoStudio.Store(schema), base = {}, made = {}, ids = [], title = {};
+    items.forEach(function (x) { base[x.id] = 1; });
+    function sync() {
+      ids = []; title = {};
+      store.doc.forms.forEach(function (f) { if (base[f.id] || made[f.id]) { ids.push(f.id); title[f.id] = f.title; } });
+    }
+    var TH = { palette: "رنگ", radius: "گوشه‌ها", density: "فاصله", shadow: "سایه", font: "فونت" };
+    var THL = { sharp: "تیز", normal: "معمولی", round: "گرد", compact: "فشرده", roomy: "باز", none: "بدون", soft: "ملایم", strong: "پررنگ" };
+    function themeSel() {
+      var cur = store.theme();
+      return Object.keys(TH).map(function (k) {
+        var opts = k === "font" ? Object.keys(KodnoTheme.FONTS).map(function (f) { return [f, KodnoTheme.FONTS[f].name]; }) : k === "palette" ? Object.keys(KodnoTheme.PALETTES).map(function (p) { return [p, KodnoTheme.PALETTES[p].name]; }) : Object.keys(KodnoTheme[k === "radius" ? "RADIUS" : k === "density" ? "DENSITY" : "SHADOW"]).map(function (o) { return [o, THL[o] || o]; });
+        return '<label>' + TH[k] + ' <select data-th="' + k + '">' + opts.map(function (o) { return '<option value="' + o[0] + '"' + (cur[k] === o[0] ? " selected" : "") + ">" + o[1] + "</option>"; }).join("") + "</select></label> ";
+      }).join("");
+    }
+    function canCopy(id) { var f = store.form(id); return f.kind === "events" && !f.potQueue && !f.turns; }
+    function canDel(id) { return !!made[id] || /-copy(-\d+)?$|^form-/.test(id) && canCopy(id); }
+    sync();
+    root.innerHTML = '<div class="st-wrap" dir="rtl"><div class="st-bar"><b class="st-title">فرم‌های صفحهٔ اول</b><button data-h="undo">↶ برگشت</button><button data-h="save" class="st-save">ذخیره</button><span class="st-state"></span></div><div class="st-bar"><select data-tpl aria-label="الگو"><option value="blank">فرم خالی</option><option value="measure">ثبت اندازه‌گیری</option><option value="checklist">چک‌لیست</option><option value="photo">گزارش با عکس</option></select><button data-h="new">＋ فرم جدید از الگو</button><span class="st-msg"></span></div><div class="st-hl"></div></div>';
+    root.querySelector(".st-hl").insertAdjacentHTML("beforebegin", '<div class="st-bar st-theme"><b>ظاهر:</b>'+themeSel()+'</div>');
+    var list = root.querySelector(".st-hl"), state = root.querySelector(".st-state"), dirty = false;
+    function draw() {
+      sync();
+      state.textContent = dirty ? "تغییر ذخیره‌نشده" : "";
+      var o = store.homeOrder(ids);
+      list.innerHTML = o.map(function (id, i) {
+        var h = store.isFormHidden(id);
+        return '<div class="st-f' + (h ? " is-off" : "") + '" data-id="' + esc(id) + '"><span class="st-l">' + esc(title[id]) + '</span><span class="st-t">' + (h ? "پنهان" : "نمایان") + '</span><span class="st-acts"><button data-hup="' + esc(id) + '"' + (i === 0 ? " disabled" : "") + '>▲</button><button data-hdn="' + esc(id) + '"' + (i === o.length - 1 ? " disabled" : "") + '>▼</button><button data-hvis="' + esc(id) + '">' + (h ? "نمایش" : "پنهان‌کردن") + "</button>" + (canCopy(id) ? '<button data-hcp="' + esc(id) + '">کپی</button>' : "") + (canDel(id) ? '<button data-hrm="' + esc(id) + '">حذف</button>' : "") + "</span></div>";
+      }).join("");
+    }
+    store.onChange(function () { dirty = true; draw(); KodnoTheme.apply(store.doc.theme); var tb = root.querySelector(".st-theme"); if (tb) tb.innerHTML = "<b>ظاهر:</b>" + themeSel(); });
+    root.addEventListener("change", function (e) {
+      var sel = e.target.closest("select[data-th]"); if (!sel) return;
+      var patch = {}; patch[sel.dataset.th] = sel.value;
+      try { store.setTheme(patch); } catch (err) { root.querySelector(".st-msg").textContent = String(err.message || err); }
+    });
+    root.addEventListener("click", function (e) {
+      var b = e.target.closest("button"); if (!b || !root.contains(b)) return;
+      var o = store.homeOrder(ids), msg = root.querySelector(".st-msg"); msg.textContent = "";
+      try {
+      if (b.dataset.h === "new") { var nid = store.addFormFromTemplate(root.querySelector("[data-tpl]").value); made[nid] = 1; msg.textContent = "فرم جدید ساخته شد؛ ذخیره را بزنید."; }
+      else if (b.dataset.hcp) { var cid = store.duplicateForm(b.dataset.hcp); made[cid] = 1; }
+      else if (b.dataset.hrm) { if (!window.confirm || window.confirm("این فرم حذف شود؟")) store.removeForm(b.dataset.hrm); }
+      else if (b.dataset.h === "undo") store.undo();
+      else if (b.dataset.h === "save") { if (hooks.onSave) hooks.onSave(store.doc); dirty = false; draw(); }
+      else if (b.dataset.hup) store.moveForm(b.dataset.hup, o.indexOf(b.dataset.hup) - 1, ids);
+      else if (b.dataset.hdn) store.moveForm(b.dataset.hdn, o.indexOf(b.dataset.hdn) + 1, ids);
+      else if (b.dataset.hvis) store.setFormHidden(b.dataset.hvis, !store.isFormHidden(b.dataset.hvis));
+      } catch (err) { msg.textContent = String(err.message || err); }
+      draw();
+    });
+    draw();
+    return { store: store };
+  }
+  var CSS = ".st-f.is-off{opacity:.55}.st-hl{display:flex;flex-direction:column;gap:6px}.st-wrap{font-family:inherit;padding:8px}.st-bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px}.st-title{flex:1 1 140px}.st-cols{display:grid;grid-template-columns:1fr;gap:10px}@media(min-width:820px){.st-cols{grid-template-columns:150px 1fr 260px}}.st-pal,.st-props{display:flex;flex-direction:column;gap:6px}.st-pal h4,.st-props h4{margin:0}.st-props label{display:flex;flex-direction:column;gap:2px;font-size:14px}.st-props .st-chk{flex-direction:row;gap:6px}.st-wrap button{padding:8px 10px;border-radius:10px;border:1px solid #8884;background:#8881;font:inherit;min-height:40px}.st-wrap button[disabled]{opacity:.4}.st-save{background:#2563eb!important;color:#fff;border-color:#2563eb!important}.st-f{display:flex;align-items:center;gap:8px;padding:8px;margin-bottom:6px;border:1px solid #8884;border-radius:12px;background:#8881}.st-f.is-sel{border-color:#2563eb;box-shadow:0 0 0 2px #2563eb55}.st-l{flex:1}.st-t{opacity:.7;font-size:12px}.st-grip{cursor:grab;opacity:.6}.st-acts{display:flex;gap:4px}.st-acts button{min-height:32px;padding:2px 8px}.st-vr{display:flex;gap:6px;align-items:center;padding:6px;border-bottom:1px solid #8883}.st-vr span{flex:1;font-size:13px}.st-ver{margin-bottom:10px;border:1px solid #8884;border-radius:12px;padding:6px}.st-state{color:#d97706;font-size:13px}";
+  return { mount: mount, mountHome: mountHome, CSS: CSS, NAMES: NAMES };
+})();
+if (typeof module !== "undefined") module.exports = KodnoStudioUI;
+
+</script>
+<script>
+/* Kodno shift exchange (F10): forms data of one shift -> one .xlsx (readable sheet per form + hidden _kodno sheet with the records as JSON + checksum)
+   -> next shift imports it, previews, and merges by field id. No server; works offline. Globals used at call time: FORMS, fa, en, esc, saveBlob, sharable. */
+"use strict";
+(function () {
+  var LS = window.localStorage, VER = 1, MARK = "kodno-shift-exchange", BASE = "aluma-xchg-base", REC = "aluma-xchg-rec";
+  var SECTION_SHIFT = { 1: "صبح", 2: "شب", 3: "عصر" };
+  /* ---------- helpers ---------- */
+  function enc(s) { return new TextEncoder().encode(s); }
+  function dec(b) { return new TextDecoder("utf-8").decode(b); }
+  var CT = null;
+  function crc32(u8) { if (!CT) { CT = []; for (var n = 0; n < 256; n++) { var c = n; for (var k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; CT[n] = c >>> 0; } } var r = 0xFFFFFFFF; for (var i = 0; i < u8.length; i++) r = CT[(r ^ u8[i]) & 255] ^ (r >>> 8); return (r ^ 0xFFFFFFFF) >>> 0; }
+  function sum(s) { return ("00000000" + crc32(enc(s)).toString(16)).slice(-8); }
+  function xe(s) { return String(s == null ? "" : s).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+  function colName(i) { var s = ""; i++; while (i > 0) { var m = (i - 1) % 26; s = String.fromCharCode(65 + m) + s; i = Math.floor((i - 1) / 26); } return s; }
+  function u32(n) { return [n & 255, (n >>> 8) & 255, (n >>> 16) & 255, (n >>> 24) & 255]; }
+  function u16(n) { return [n & 255, (n >>> 8) & 255]; }
+  /* ---------- zip (stored) ---------- */
+  function zip(files) {
+    var parts = [], cen = [], off = 0;
+    files.forEach(function (f) {
+      var nm = enc(f.name), data = enc(f.data), crc = crc32(data);
+      var h = [0x50, 0x4b, 3, 4].concat(u16(20), u16(0x0800), u16(0), u16(0), u16(0x21), u32(crc), u32(data.length), u32(data.length), u16(nm.length), u16(0));
+      parts.push(new Uint8Array(h), nm, data);
+      cen.push(new Uint8Array([0x50, 0x4b, 1, 2].concat(u16(20), u16(20), u16(0x0800), u16(0), u16(0), u16(0x21), u32(crc), u32(data.length), u32(data.length), u16(nm.length), u16(0), u16(0), u16(0), u16(0), u32(0), u32(off))), nm);
+      off += h.length + nm.length + data.length;
+    });
+    var cl = 0; cen.forEach(function (c) { cl += c.length; });
+    parts = parts.concat(cen); parts.push(new Uint8Array([0x50, 0x4b, 5, 6].concat(u16(0), u16(0), u16(files.length), u16(files.length), u32(cl), u32(off), u16(0))));
+    return new Blob(parts, { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
+  }
+  function unzip(buf) { /* -> Promise<{name: Uint8Array}> ; stored or deflate */
+    var u = new Uint8Array(buf), dv = new DataView(buf), e = -1;
+    for (var i = u.length - 22; i >= Math.max(0, u.length - 70000); i--) if (dv.getUint32(i, true) === 0x06054b50) { e = i; break; }
+    if (e < 0) return Promise.reject(new Error("zip"));
+    var n = dv.getUint16(e + 10, true), p = dv.getUint32(e + 16, true), jobs = [], out = {};
+    for (var k = 0; k < n; k++) {
+      if (dv.getUint32(p, true) !== 0x02014b50) return Promise.reject(new Error("zip"));
+      var meth = dv.getUint16(p + 10, true), csz = dv.getUint32(p + 20, true), nl = dv.getUint16(p + 28, true), xl = dv.getUint16(p + 30, true), cl = dv.getUint16(p + 32, true), lo = dv.getUint32(p + 42, true);
+      var name = dec(u.subarray(p + 46, p + 46 + nl)); p += 46 + nl + xl + cl;
+      var ds = lo + 30 + dv.getUint16(lo + 26, true) + dv.getUint16(lo + 28, true), raw = u.subarray(ds, ds + csz);
+      (function (name, meth, raw) {
+        if (meth === 0) out[name] = raw;
+        else if (meth === 8 && window.DecompressionStream) jobs.push(new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).arrayBuffer().then(function (b) { out[name] = new Uint8Array(b); }));
+        else jobs.push(Promise.reject(new Error("method")));
+      })(name, meth, raw);
+    }
+    return Promise.all(jobs).then(function () { return out; });
+  }
+  /* ---------- xlsx writer ---------- */
+  function sheetXml(rows, o) {
+    o = o || {}; var x = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0"' + (o.rtl ? ' rightToLeft="1"' : "") + "/></sheetViews>";
+    if (o.widths) x += "<cols>" + o.widths.map(function (w, i) { return '<col min="' + (i + 1) + '" max="' + (i + 1) + '" width="' + w + '" customWidth="1"/>'; }).join("") + "</cols>";
+    x += "<sheetData>";
+    rows.forEach(function (r, i) {
+      x += '<row r="' + (i + 1) + '">';
+      r.forEach(function (v, j) { if (v === "" || v == null) return; x += '<c r="' + colName(j) + (i + 1) + '" t="inlineStr"' + (o.head && i < o.head ? ' s="1"' : "") + "><is><t xml:space=\"preserve\">" + xe(v) + "</t></is></c>"; });
+      x += "</row>";
+    });
+    return x + "</sheetData></worksheet>";
+  }
+  function xlsx(sheets) { /* sheets: [{name, rows, hidden, rtl, head, widths}] */
+    var ns = 'xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"', R = 'xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"', H = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
+    var files = [
+      { name: "[Content_Types].xml", data: H + '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>' + sheets.map(function (s, i) { return '<Override PartName="/xl/worksheets/sheet' + (i + 1) + '.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>'; }).join("") + "</Types>" },
+      { name: "_rels/.rels", data: H + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>' },
+      { name: "xl/workbook.xml", data: H + "<workbook " + ns + " " + R + "><sheets>" + sheets.map(function (s, i) { return '<sheet name="' + xe(s.name) + '" sheetId="' + (i + 1) + '"' + (s.hidden ? ' state="hidden"' : "") + ' r:id="rId' + (i + 1) + '"/>'; }).join("") + "</sheets></workbook>" },
+      { name: "xl/_rels/workbook.xml.rels", data: H + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' + sheets.map(function (s, i) { return '<Relationship Id="rId' + (i + 1) + '" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet' + (i + 1) + '.xml"/>'; }).join("") + '<Relationship Id="rId' + (sheets.length + 1) + '" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>' },
+      { name: "xl/styles.xml", data: H + "<styleSheet " + ns + '><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFDDE7F3"/></patternFill></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="2"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>' }
+    ];
+    sheets.forEach(function (s, i) { files.push({ name: "xl/worksheets/sheet" + (i + 1) + ".xml", data: sheetXml(s.rows, s) }); });
+    return zip(files);
+  }
+  /* ---------- records ---------- */
+  function defs() { try { return (typeof FORMS !== "undefined" && FORMS) || []; } catch (e) { return []; } }
+  function mainKey(id) { return id === "pot-record" ? "pot-record-draft-v2" : id === "inspect" ? "aluma-web-insp-v1" : "aluma-web-" + id + "-v1"; }
+  function title(id) { var d = defs().filter(function (f) { return f.id === id; })[0]; return d ? (d.title || id) : id; }
+  function localForms() { /* forms that hold data on this phone */
+    return defs().map(function (d) { var raw = LS.getItem(mainKey(d.id)); return raw ? { id: d.id, title: d.title || d.id, key: mainKey(d.id), raw: raw } : null; }).filter(Boolean);
+  }
+  function empty(v) { return v === "" || v == null || (Array.isArray(v) && !v.length) || (typeof v === "object" && v && !Array.isArray(v) && !Object.keys(v).length); }
+  function flat(v, p, out) {
+    if (v && typeof v === "object") { var ks = Array.isArray(v) ? v.map(function (_, i) { return i; }) : Object.keys(v); ks.forEach(function (k) { flat(v[k], p ? p + (Array.isArray(v) ? "[" + (k + 1) + "]" : "." + k) : String(k), out); }); }
+    else if (!empty(v)) out.push([p, typeof v === "boolean" ? (v ? "بله" : "خیر") : String(v)]);
+    return out;
+  }
+  function rules() {
+    var b = LS.getItem(BASE) || "", rows = [["قاعده شیفتی", "توضیح"], ["تپ", "سکشن ۱ شیفت صبح، سکشن ۲ شیفت شب، سکشن ۳ شیفت عصر"], ["دمای بت", "هر سکشن هر ۴ روز یک بار، توسط شیفت همان سکشن، قبل از تپ"], ["ارتفاع بت و فلز", "هر شیفت، هر سکشن؛ برگه «قبل از تپ»"], ["تاریخ مبنای دمای بت", b || "ثبت نشده"]];
+    return rows;
+  }
+  function dueInfo(date) { /* date: Date; returns {due:bool,next:string,n} or null when no base */
+    var b = LS.getItem(BASE); if (!b || !/^\d{4}-\d\d-\d\d$/.test(b)) return null;
+    var p = b.split("-"), d0 = Date.UTC(+p[0], +p[1] - 1, +p[2]), d1 = Date.UTC(date.getFullYear(), date.getMonth(), date.getDate());
+    var n = Math.round((d1 - d0) / 86400000), m = ((n % 4) + 4) % 4;
+    return { due: m === 0, left: m === 0 ? 0 : 4 - m };
+  }
+  function buildExport(ids, meta) {
+    var forms = localForms().filter(function (f) { return ids.indexOf(f.id) >= 0; });
+    if (!forms.length) return null;
+    var sheets = [], used = {}, kod = [["marker", MARK], ["version", String(VER)], ["date", meta.date], ["shift", meta.shift], ["recorder", meta.recorder], ["created", new Date().toISOString()], ["forms", String(forms.length)], ["checksum", ""], [], ["id", "title", "key", "checksum", "json (chunks →)"]];
+    var sums = [];
+    forms.forEach(function (f) {
+      var obj = JSON.parse(f.raw), rows = [["فیلد", "مقدار"]].concat(flat(obj.h || {}, "", []).map(function (r) { return ["سربرگ: " + r[0], r[1]]; }), flat(obj.d != null ? obj.d : (function () { var c = {}; for (var k in obj) if (k !== "h") c[k] = obj[k]; return c; })(), "", []));
+      var nm = f.title.replace(/[\\\/\?\*\[\]:]/g, " ").slice(0, 28), base = nm, i = 2; while (used[nm.toLowerCase()]) nm = base.slice(0, 26) + " " + (i++);
+      used[nm.toLowerCase()] = 1; sheets.push({ name: nm, rows: rows, rtl: true, head: 1, widths: [34, 50] });
+      var cs = sum(f.raw), row = [f.id, f.title, f.key, cs]; for (var p = 0; p < f.raw.length; p += 30000) row.push(f.raw.slice(p, p + 30000)); kod.push(row); sums.push(cs);
+    });
+    var bm = null; forms.forEach(function (f) { if (f.id === "bath-metal") bm = f; });
+    var pre = [["سکشن", "شیفت تپ", "برگه"]]; [1, 2, 3].forEach(function (s) { pre.push([String(s), SECTION_SHIFT[s], bm ? "داده ارتفاع بت و فلز در برگه «" + bm.title + "»" : "این فرم در فایل نیست"]); });
+    sheets.push({ name: "قبل از تپ", rows: pre.concat([[], ["تاریخ", meta.date, ""], ["شیفت", meta.shift, ""]], bm ? flat(JSON.parse(bm.raw).d || {}, "", []).map(function (r) { return [r[0], r[1], ""]; }) : []), rtl: true, head: 1, widths: [30, 30, 50] });
+    sheets.push({ name: "قواعد شیفت", rows: rules(), rtl: true, head: 1, widths: [24, 70] });
+    kod[7][1] = sum(sums.join(","));
+    sheets.push({ name: "_kodno", rows: kod, hidden: true });
+    return xlsx(sheets);
+  }
+  /* ---------- xlsx reader (only the _kodno sheet) ---------- */
+  function parseKodno(buf) {
+    return unzip(buf).then(function (z) {
+      if (!z["xl/workbook.xml"]) throw new Error("fmt");
+      var P = new DOMParser(), wb = P.parseFromString(dec(z["xl/workbook.xml"]), "application/xml"), rel = P.parseFromString(dec(z["xl/_rels/workbook.xml.rels"] || new Uint8Array()), "application/xml"), rid = null;
+      [].forEach.call(wb.getElementsByTagName("sheet"), function (s) { if (s.getAttribute("name") === "_kodno") rid = s.getAttribute("r:id") || s.getAttributeNS("http://schemas.openxmlformats.org/officeDocument/2006/relationships", "id"); });
+      if (!rid) throw new Error("fmt");
+      var tg = null; [].forEach.call(rel.getElementsByTagName("Relationship"), function (r) { if (r.getAttribute("Id") === rid) tg = r.getAttribute("Target"); });
+      var path = tg && ("xl/" + tg.replace(/^\/?(xl\/)?/, "")); if (!path || !z[path]) throw new Error("fmt");
+      var ss = []; if (z["xl/sharedStrings.xml"]) [].forEach.call(P.parseFromString(dec(z["xl/sharedStrings.xml"]), "application/xml").getElementsByTagName("si"), function (si) { ss.push([].map.call(si.getElementsByTagName("t"), function (t) { return t.textContent; }).join("")); });
+      var sh = P.parseFromString(dec(z[path]), "application/xml"), rows = [];
+      [].forEach.call(sh.getElementsByTagName("row"), function (r) {
+        var ri = +r.getAttribute("r") - 1, arr = []; rows[ri] = arr;
+        [].forEach.call(r.getElementsByTagName("c"), function (c) {
+          var ref = c.getAttribute("r") || "", m = /^([A-Z]+)/.exec(ref), ci = 0; if (m) for (var i = 0; i < m[1].length; i++) ci = ci * 26 + m[1].charCodeAt(i) - 64; ci--;
+          var t = c.getAttribute("t"), v = "";
+          if (t === "inlineStr") v = [].map.call(c.getElementsByTagName("t"), function (x) { return x.textContent; }).join("");
+          else { var ve = c.getElementsByTagName("v")[0]; v = ve ? ve.textContent : ""; if (t === "s") v = ss[+v] || ""; }
+          arr[ci] = v;
+        });
+      });
+      return rows;
+    });
+  }
+  function readExchange(buf) { /* -> Promise<{meta, forms:[{id,title,key,raw,obj}]}> rejects with Persian message */
+    return parseKodno(buf).catch(function () { throw new Error("این فایل، فایل تبادل شیفت کدنو نیست یا خراب است. فایلی را که از «ارسال به شیفت بعد» ساخته شده انتخاب کنید."); }).then(function (rows) {
+      var g = function (k) { for (var i = 0; i < rows.length; i++) if (rows[i] && rows[i][0] === k) return rows[i][1] || ""; return ""; };
+      if (g("marker") !== MARK) throw new Error("این فایل، فایل تبادل شیفت کدنو نیست.");
+      var v = +g("version"); if (!(v >= 1)) throw new Error("نسخه فایل نامعلوم است.");
+      if (v > VER) throw new Error("این فایل با نسخه جدیدتری از برنامه ساخته شده. برنامه فرم‌ها را به‌روز کنید و دوباره امتحان کنید.");
+      var forms = [], sums = [], start = -1; rows.forEach(function (r, i) { if (r && r[0] === "id" && r[3] === "checksum") start = i; });
+      if (start < 0) throw new Error("فایل ناقص است.");
+      for (var i = start + 1; i < rows.length; i++) {
+        var r = rows[i]; if (!r || !r[0]) continue;
+        var raw = r.slice(4).join(""), obj = null; try { obj = JSON.parse(raw); } catch (e) {}
+        if (!obj || sum(raw) !== r[3]) throw new Error("فایل خراب یا دستکاری شده است (جمع کنترلی فرم «" + (r[1] || r[0]) + "» نمی‌خواند). از شیفت قبل دوباره بخواهید بفرستد.");
+        forms.push({ id: r[0], title: r[1] || r[0], key: r[2], raw: raw, obj: obj }); sums.push(r[3]);
+      }
+      if (!forms.length || sum(sums.join(",")) !== g("checksum")) throw new Error("فایل خراب یا ناقص است (جمع کنترلی کل فایل نمی‌خواند).");
+      return { meta: { date: g("date"), shift: g("shift"), recorder: g("recorder"), created: g("created") }, forms: forms };
+    });
+  }
+  /* ---------- merge by field id ---------- */
+  function same(a, b) { return JSON.stringify(a) === JSON.stringify(b); }
+  function merge(loc, rem, st, keepLocal) { /* returns merged; st.filled / st.conflicts counters */
+    if (empty(loc)) { if (!empty(rem)) st.filled++; return empty(rem) ? loc : rem; }
+    if (empty(rem) || same(loc, rem)) return loc;
+    if (Array.isArray(loc) && Array.isArray(rem)) {
+      if (loc.some(function (x) { return x && typeof x === "object"; }) || rem.some(function (x) { return x && typeof x === "object"; })) { /* list of records: add the ones that are missing */
+        var out = loc.slice(); rem.forEach(function (x) { if (!out.some(function (y) { return same(x, y); })) { out.push(x); st.filled++; } }); return out;
+      }
+      var n = Math.max(loc.length, rem.length), o = []; for (var i = 0; i < n; i++) o[i] = merge(loc[i], rem[i], st, keepLocal); return o;
+    }
+    if (loc && rem && typeof loc === "object" && typeof rem === "object" && !Array.isArray(loc) && !Array.isArray(rem)) {
+      var m = {}, k; for (k in loc) m[k] = loc[k]; for (k in rem) m[k] = merge(loc[k], rem[k], st, keepLocal); return m;
+    }
+    st.conflicts++; return keepLocal ? loc : rem;
+  }
+  function plan(x) { /* per form: stats with keepLocal merge */
+    return x.forms.map(function (f) {
+      var raw = LS.getItem(f.key), st = { filled: 0, conflicts: 0 }, loc = null;
+      if (f.key !== mainKey(f.id)) return { f: f, bad: true, st: st };
+      try { loc = raw ? JSON.parse(raw) : null; } catch (e) { loc = null; }
+      merge(loc == null ? {} : loc, f.obj, st, true);
+      return { f: f, st: st, isNew: loc == null };
+    });
+  }
+  function apply(entry, takeFile) {
+    var st = { filled: 0, conflicts: 0 }, raw = LS.getItem(entry.f.key), loc = null; try { loc = raw ? JSON.parse(raw) : null; } catch (e) {}
+    var m = merge(loc == null ? {} : loc, entry.f.obj, st, !takeFile); LS.setItem(entry.f.key, JSON.stringify(m)); return st;
+  }
+  /* ---------- UI ---------- */
+  function b64(blob) { return new Promise(function (res, rej) { var r = new FileReader(); r.onload = function () { res(String(r.result).split(",")[1] || ""); }; r.onerror = rej; r.readAsDataURL(blob); }); }
+  function deliver(blob, name, st) {
+    var f = null; try { f = new File([blob], name, { type: blob.type }); } catch (e) {}
+    if (window.KodnoNative && window.KodnoNative.share) { b64(blob).then(function (d) { var ok = false; try { ok = window.KodnoNative.share(name, blob.type, d); } catch (e) {} st.textContent = ok ? "فایل آماده ارسال است." : "ارسال فایل ممکن نشد."; }); return; }
+    if (f && sharable([f])) navigator.share({ files: [f], title: name }).then(function () { st.textContent = "فایل به اشتراک گذاشته شد."; }, function (e) { if (e && e.name === "AbortError") return; saveBlob(blob, name); st.textContent = "فایل ذخیره شد."; });
+    else { saveBlob(blob, name); st.textContent = "فایل ذخیره شد؛ از پوشه دانلود یا Files برای شیفت بعد بفرستید."; }
+  }
+  function overlay(html) { var o = document.createElement("div"); o.className = "x-xo"; o.setAttribute("role", "dialog"); o.style.cssText = "position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center"; o.innerHTML = '<div style="background:var(--card,#fff);color:inherit;max-width:560px;width:100%;max-height:88vh;overflow:auto;border-radius:18px 18px 0 0;padding:16px" dir="rtl">' + html + "</div>"; document.body.appendChild(o); return o; }
+  function stamp() { var d = new Date(); return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2); }
+  function curShift() { var h = new Date().getHours(); return h >= 6 && h < 14 ? "صبح" : h >= 14 && h < 22 ? "عصر" : "شب"; }
+  window.shiftExchangeCard = function () {
+    var di = dueInfo(new Date()), line = !LS.getItem(BASE) ? "تاریخ مبنای دمای بت را یک بار در «تنظیمات تبادل» وارد کنید." : (di.due ? "امروز نوبت دمای بت است (هر سکشن در شیفت خودش، قبل از تپ)." : "نوبت بعدی دمای بت: " + fa(di.left) + " روز دیگر.");
+    return '<div class="x-vcard x-xchg"><span class="x-vico">' + icon("layers", 22) + '</span><div class="x-vcopy"><b>تبادل شیفت با اکسل</b><small id="xg-st">آخر شیفت «ارسال به شیفت بعد» را بزنید؛ شیفت بعد «دریافت از شیفت قبل». ' + esc(line) + '</small></div><div style="display:flex;gap:6px;flex-wrap:wrap"><button type="button" class="btn" id="xg-send">ارسال به شیفت بعد</button><label class="btn">دریافت از شیفت قبل<input type="file" id="xg-load" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden /></label><button type="button" class="btn" id="xg-set">تنظیمات تبادل</button></div></div>';
+  };
+  window.shiftExchangeWire = function (w) {
+    var st = w.querySelector("#xg-st"), sd = w.querySelector("#xg-send"), ld = w.querySelector("#xg-load"), se = w.querySelector("#xg-set"); if (!sd) return;
+    sd.addEventListener("click", function () {
+      var fs = localForms();
+      if (!fs.length) { st.textContent = "هنوز اطلاعاتی در فرم‌ها ثبت نشده که ارسال شود."; return; }
+      var nm = LS.getItem("aluma-web-name") || "", o = overlay("<h3>ارسال به شیفت بعد</h3><p>فرم‌هایی را که می‌خواهید بفرستید تیک بزنید.</p>" + fs.map(function (f) { return '<label style="display:block;padding:6px 0"><input type="checkbox" data-xid="' + esc(f.id) + '" checked> ' + esc(f.title) + "</label>"; }).join("") + '<p><label>شیفت: <select id="xg-sh"><option>صبح</option><option>عصر</option><option>شب</option></select></label></p><p><label>ثبت‌کننده: <input id="xg-rec" value="' + esc(nm) + '"></label></p><div style="display:flex;gap:8px"><button class="btn" id="xg-go">ساخت فایل اکسل</button><button class="btn" id="xg-x">بستن</button></div>');
+      o.querySelector("#xg-sh").value = curShift(); o.querySelector("#xg-x").onclick = function () { o.remove(); };
+      o.querySelector("#xg-go").onclick = function () {
+        var ids = [].filter.call(o.querySelectorAll("[data-xid]"), function (c) { return c.checked; }).map(function (c) { return c.getAttribute("data-xid"); });
+        if (!ids.length) { alert("حداقل یک فرم را تیک بزنید."); return; }
+        var meta = { date: stamp(), shift: o.querySelector("#xg-sh").value, recorder: o.querySelector("#xg-rec").value }, blob = buildExport(ids, meta);
+        o.remove(); if (!blob) { st.textContent = "فرمی برای ارسال نبود."; return; }
+        deliver(blob, "kodno-shift-" + meta.date + "-" + ({ "صبح": "morning", "عصر": "evening", "شب": "night" }[meta.shift]) + ".xlsx", st);
+      };
+    });
+    se.addEventListener("click", function () {
+      var o = overlay('<h3>تنظیمات تبادل</h3><p>تاریخ اولین روزی که دمای بت گرفته شد (مبنای چرخه ۴ روزه):</p><input type="date" id="xg-base" value="' + esc(LS.getItem(BASE) || "") + '"><div style="display:flex;gap:8px;margin-top:10px"><button class="btn" id="xg-ok">ذخیره</button><button class="btn" id="xg-x">بستن</button></div>');
+      o.querySelector("#xg-x").onclick = function () { o.remove(); };
+      o.querySelector("#xg-ok").onclick = function () { var v = o.querySelector("#xg-base").value; if (/^\d{4}-\d\d-\d\d$/.test(v)) LS.setItem(BASE, v); else LS.removeItem(BASE); o.remove(); location.reload(); };
+    });
+    ld.addEventListener("change", function () {
+      var file = ld.files && ld.files[0]; if (!file) return;
+      var r = new FileReader(); r.onerror = function () { st.textContent = "فایل خوانده نشد."; };
+      r.onload = function () {
+        readExchange(r.result).then(function (x) {
+          var pl = plan(x), o = overlay("<h3>دریافت از شیفت قبل</h3><p>" + esc("تاریخ " + x.meta.date + " · شیفت " + x.meta.shift + (x.meta.recorder ? " · " + x.meta.recorder : "")) + "</p>" + pl.map(function (e, i) {
+            var d = e.bad ? "این فرم در این نسخه نیست" : e.isNew ? "فرم خالی بود؛ پر می‌شود" : fa(e.st.filled) + " مورد جدید" + (e.st.conflicts ? "، " + fa(e.st.conflicts) + " مورد با اطلاعات گوشی فرق دارد (می‌ماند)" : "");
+            return '<label style="display:block;padding:6px 0"><input type="checkbox" data-i="' + i + '" ' + (e.bad ? "disabled" : "checked") + "> " + esc(e.f.title) + "<small style=\"display:block;opacity:.7\">" + esc(d) + "</small></label>";
+          }).join("") + '<p><label><input type="checkbox" id="xg-over"> در موارد متفاوت، اطلاعات فایل جایگزین شود</label></p><div style="display:flex;gap:8px"><button class="btn" id="xg-ok">اعمال</button><button class="btn" id="xg-x">انصراف</button></div>');
+          o.querySelector("#xg-x").onclick = function () { o.remove(); ld.value = ""; };
+          o.querySelector("#xg-ok").onclick = function () {
+            var over = o.querySelector("#xg-over").checked, n = 0;
+            if (over && !confirm("اطلاعات متفاوت گوشی با اطلاعات فایل عوض می‌شود. ادامه؟")) return;
+            [].forEach.call(o.querySelectorAll("[data-i]"), function (c) { if (c.checked) { apply(pl[+c.getAttribute("data-i")], over); n++; } });
+            try { LS.setItem(REC, JSON.stringify({ at: Date.now(), meta: x.meta, n: n })); } catch (e) {}
+            o.remove(); alert(fa(n) + " فرم از شیفت قبل پر شد."); location.reload();
+          };
+        }, function (e) { st.textContent = e.message; alert(e.message); ld.value = ""; });
+      };
+      r.readAsArrayBuffer(file);
+    });
+  };
+  window.KodnoXchg = { buildExport: buildExport, readExchange: readExchange, plan: plan, apply: apply, merge: merge, dueInfo: dueInfo, sum: sum, VER: VER };
+})();
+
+</script>
 <script>
 /* ALUMA forms — shared core: digits, plant layout, form catalogue. */
 "use strict";
@@ -1750,113 +2703,7 @@ var FOOT_STD = ["avg", "lo", "hi", "acc", "io"];
 /* option words a spoken phrase may use (app seedForms synonyms) */
 var COVER_OPTS = [["approved", "تأیید", ["تایید", "اوکی", "approved", "ok"]], ["notApproved", "عدم تأیید", ["عدم تایید", "تایید نشده", "تأیید نشده", "رد", "not approved"]], ["unknown", "نامشخص", ["معلوم نیست", "unknown"]]];
 function ptRows(list) { return list.map(function (r) { return { id: r[0], l: r[1] }; }); }
-var FORMS = [
-  /* the owner's two forms, kept as they are */
-  { id: "hopper", legacy: "hopper", title: "شارژ و کنترل هاپر فلوراید", cat: "فلوراید", icon: "filter", color: "var(--chart-2)", desc: "هر دیگ دو هاپر؛ علامت‌گذاری شارژ و کنترل." },
-  { id: "pot-record", legacy: "potrecord", title: "شناسنامه دیگ", cat: "عملیات دیگ", icon: "pot", color: "var(--chart-1)", desc: "اسپایک، برن‌آف و مواد کوبی با عکس." },
-  { id: "air-burn", title: "فرم هواسوزی", full: "گزارش هواسوزی آند", cat: "عملیات دیگ", icon: "flame", color: "var(--chart-3)", kindLabel: "ثبت مورد", init: mountPotLog,
-    desc: "دیگ و شیفت آن، بخش‌های A، B، Tap و Duct با عکس و توضیحات، و توضیحات کلی دیگ." },
-  { id: "blackness", title: "فرم سیاهی", full: "گزارش سیاهی دیگ‌ها", cat: "عملیات دیگ", icon: "pot", color: "var(--chart-2)", kindLabel: "انتخاب دیگ", init: mountPotLog,
-    desc: "دیگ‌های سیاه هر سکشن، با توضیحات و عکس هر دیگ." },
-  { id: "inspect", title: "گزارش بازرسی دیگ‌ها و درخواست انجام کار", full: "گزارش بازرسی دیگ‌ها و درخواست انجام کار", cat: "عملیات دیگ", icon: "pot", color: "var(--chart-3)", kindLabel: "هواسوزی، سیاهی، درخواست کار", init: mountInspect,
-    desc: "هواسوزی، سیاهی و درخواست انجام کار در یک فرم؛ گزارش هر روز باز می‌ماند و کارهای هر سکشن به‌صورت انجام شده / انجام نشده ثبت می‌شود." },
-  { id: "ctrl-pots", title: "دیگ‌های تحت کنترل", full: "فرم دیگ‌های تحت کنترل", cat: "عملیات دیگ", icon: "pot", color: "var(--chart-4)", kindLabel: "افزودن دیگ", init: mountCtrlPots,
-    desc: "سالن AB و CD جدا؛ مشکل دیگ، نمونه و اندازه‌گیری، آهن و سیلیس دیروز و امروز، توضیحات و عکس." },
-
-  /* point forms: one pot at a time, sides × points */
-  { id: "collectorBarTemp", kind: "grid", title: "دمای کلکتور بار", full: "فرم دمای کلکتور بار کاتدی (Collector Bar Temperature)", cat: "اندازه‌گیری دما", icon: "therm", color: "var(--chart-5)",
-    desc: "کلکتور ۱ تا ۲۶ در سمت‌های A و B، ردیف بالا و پایین.", unit: "°C", p: 1, n: 26, prefix: "کلکتور",
-    rows: ptRows([["A1", "A بالا"], ["A2", "A پایین"], ["B1", "B بالا"], ["B2", "B پایین"]]), lo: 240, hi: 410, cmin: 170, cmax: 470 },
-  { id: "potshellTemp", kind: "grid", title: "دمای پاتشل", full: "فرم دمای پاتشل (Potshell Temperature)", cat: "اندازه‌گیری دما", icon: "shell", color: "var(--chart-5)",
-    desc: "پاتشل ۱ تا ۲۶ در دیواره طولی A (داکت) و B (تپینگ).", unit: "°C", p: 1, n: 26, prefix: "پاتشل",
-    rows: ptRows([["A", "سمت A"], ["B", "سمت B"]]), lo: 290, hi: 385, cmin: 230, cmax: 445 },
-  { id: "potBottomTemp", kind: "grid", title: "دمای کف دیگ", full: "فرم دمای کاتد و کف دیگ (Pot Bottom Temperature)", cat: "اندازه‌گیری دما", icon: "layers", color: "var(--chart-5)",
-    desc: "کاتد ۱ تا ۲۶ در سه محور: A، وسط، B.", unit: "°C", p: 1, n: 26, prefix: "کاتد",
-    rows: ptRows([["A", "سمت A"], ["M", "وسط"], ["B", "سمت B"]]), lo: 140, hi: 235, cmin: 85, cmax: 295 },
-  { id: "anodeCurrentACD", kind: "grid", title: "ACD جریان آند", full: "فرم توزیع جریان آند ACD (Anode Current Distribution)", cat: "آند", icon: "bolt", color: "var(--chart-3)",
-    desc: "آند ۱ تا ۲۴ در سمت‌های A و B.", unit: "A", p: 0, n: 24, prefix: "آند",
-    rows: ptRows([["A", "سمت A"], ["B", "سمت B"]]), lo: 850, hi: 1350, cmin: 550, cmax: 1650 },
-  { id: "clampVoltageDrop", kind: "grid", title: "افت کلمپ", full: "فرم اندازه‌گیری افت ولتاژ کلمپ آند (Clamp Voltage Drop)", cat: "آند", icon: "clamp", color: "var(--chart-3)",
-    desc: "کلمپ ۱ تا ۲۴ در سمت‌های A و B.", unit: "mV", p: 1, n: 24, prefix: "کلمپ",
-    rows: ptRows([["A", "سمت A"], ["B", "سمت B"]]), lo: 12, hi: 38, cmin: 0, cmax: 68 },
-
-  /* section sheets: one row per pot */
-  { id: "liningVoltageDrop", kind: "table", offAsk: 1, title: "افت لاینینگ (LID)", full: "فرم اندازه‌گیری افت ولتاژ لاینینگ (Lining Voltage Drop - LID)", cat: "اندازه‌گیری", icon: "wave", color: "var(--chart-4)",
-    desc: "با انتخاب تاریخ و نوبت کار، فقط دیگ‌های همان نوبت نمایش داده می‌شود؛ افت سمت A و B هر دیگ، LID خودکار.", foot: FOOT_STD, who: 1,
-    // owner's weekly plan (2026-12-19): weekday -> hall/section; turn -> pots of that section
-    sched: { days: { 5: ["CD", "3"], 6: ["AB", "3"], 0: ["CD", "2"], 1: ["AB", "2"], 2: ["CD", "1"], 3: ["AB", "1"] }, turns: { "شب": [1, 15], "صبح": [16, 30], "عصر": [31, 43] } },
-    cols: [{ k: "a", l: "افت A", u: "mV", t: "num", p: 1, lo: 230, hi: 360, cmin: 150, cmax: 480 },
-           { k: "b", l: "افت B", u: "mV", t: "num", p: 1, lo: 230, hi: 360, cmin: 150, cmax: 480 },
-           { k: "lid", l: "LID", u: "mV", t: "calc", p: 1, calc: function (r) { var a = num(r.a), b = num(r.b); return a != null && b != null && !isNaN(a) && !isNaN(b) ? (a + b) / 2 : null; }, lo: 230, hi: 360, cmin: 150, cmax: 480 } ] },
-  { id: "bathTemp", kind: "table", offAsk: 1, title: "دمای بت", full: "فرم اندازه‌گیری دمای بت و الکترولیت (Bath Temperature Measurement)", cat: "اندازه‌گیری دما", icon: "therm", color: "var(--chart-5)",
-    desc: "دمای الکترولیت هر دیگ سکشن.", foot: FOOT_STD, who: 1,
-    cols: [{ k: "t", l: "دمای بت", u: "°C", t: "num", p: 1, lo: 948, hi: 965, cmin: 930, cmax: 985 }] },
-  { id: "aluminaFeeder", kind: "table", title: "فیدر آلومینا", full: "فرم اندازه‌گیری فیدر آلومینا (Alumina Feeder Measurement)", cat: "فیدر", icon: "feeder", color: "var(--chart-6)", wide: true,
-    desc: "شماره دیگ هر ردیف را وارد کنید؛ وضعیت و دوز ۶ فیدر (سالم = استاندارد ۱٫۸ kg، خرابی = ۰، مقدار دستی = عدد واردشده).", foot: ["avg", "sum", "lo", "hi", "acc", "io"], manual: true, allOk: true,
-    cols: [1, 2, 3, 4, 5, 6].map(function (i) { return { k: "f" + i, l: "فیدر " + fa(i), u: "kg", t: "feeder", std: 1.8, p: 2, lo: 1.7, hi: 1.9, cmin: 1.0, cmax: 2.5 }; }) },
-  { id: "fluorideFeeder", kind: "table", title: "فیدر فلوراید", full: "فرم اندازه‌گیری فیدر فلوراید (Fluoride Feeder Measurement)", cat: "فیدر", icon: "drop", color: "var(--chart-6)",
-    desc: "شماره دیگ هر ردیف را وارد کنید؛ وضعیت و دوز فیدر ۱ و ۲ فلوراید (سالم = استاندارد ۲٫۶ kg، خرابی = ۰، مقدار دستی = عدد واردشده).", foot: ["avg", "sum", "lo", "hi", "acc", "io"], manual: true, allOk: true,
-    cols: [1, 2].map(function (i) { return { k: "f" + i, l: "فیدر " + fa(i), u: "kg", t: "feeder", std: 2.6, p: 2, lo: 2.4, hi: 2.8, cmin: 1.5, cmax: 3.8 }; }) },
-  { id: "anode-control", kind: "table", title: "ACD / افت کلمپ / کاور (۴۸–۷۲ ساعت)", full: "کنترل آند ۴۸/۷۲ ساعته — ACD، افت کلمپ و وضعیت کاور", cat: "آند", icon: "wrench", color: "var(--chart-3)", wide: true,
-    desc: "دیگ و جفت آند تعویض‌شده را وارد کنید؛ برای آند اول و سپس آند دوم: ACD، افت کلمپ و کاور.", foot: FOOT_STD, manual: true,
-    cols: [{ k: "pair", l: "جفت آند", t: "text", ph: "A1-A2", w: 76, req: 1, re: /^[A-Za-z]\d{1,2}(\s*[-،,/\s]\s*[A-Za-z]?\d{1,2})?$/, reMsg: "جفت آند را مثل A1-A2 وارد کنید." },
-           { k: "acd", l: "ACD آند اول", u: "cm", t: "num", p: 2, req: 1, min: 1.7, max: 3.2, lo: 1.7, hi: 3.2, vk: ["ای سی دی", "آ سی دی", "acd", "a c d"] },
-           { k: "clamp", l: "افت کلمپ آند اول", u: "mV", t: "num", p: 1, req: 1, max: 10, maxEx: true, hi: 10, vk: ["افت کلمپ", "افت کلامپ", "کلمپ", "clamp"] },
-           { k: "cover", l: "کاور آند اول", t: "select", req: 1, vk: ["وضعیت کاور", "کاور", "cover"], opts: COVER_OPTS },
-           { k: "acd2", l: "ACD آند دوم", u: "cm", t: "num", p: 2, req: 1, min: 1.7, max: 3.2, lo: 1.7, hi: 3.2, vk: ["ای سی دی", "آ سی دی", "acd", "a c d"] },
-           { k: "clamp2", l: "افت کلمپ آند دوم", u: "mV", t: "num", p: 1, req: 1, max: 10, maxEx: true, hi: 10, vk: ["افت کلمپ", "افت کلامپ", "کلمپ", "clamp"] },
-           { k: "cover2", l: "کاور آند دوم", t: "select", req: 1, vk: ["وضعیت کاور", "کاور", "cover"], opts: COVER_OPTS },
-           { k: "notes", l: "توضیحات", t: "text", w: 120 }] },
-  { id: "bath-metal", kind: "table", offAsk: 1, allRows: 1, enterSkip: ["notes"], topTick: { k: "before", l: "قبل از تپ", hint: "با زدن این تیک، اندازه‌گیری همه دیگ‌های این فرم «قبل از تپ» ثبت می‌شود." }, title: "ارتفاع بت و فلز", full: "ارتفاع بت و فلز", cat: "اندازه‌گیری", icon: "gauge", color: "var(--chart-6)",
-    desc: "ارتفاع بت و فلز هر دیگ سکشن به میلی‌متر (mm).", foot: FOOT_STD,
-    cols: [{ k: "bath", l: "ارتفاع بت", u: "mm", t: "num", p: 0, req: 1, min: 80, max: 350, lo: 140, hi: 230, cmin: 120, cmax: 260, cx: 1, vk: ["ارتفاع بت", "بت", "bath"] },
-           { k: "metal", l: "ارتفاع فلز", u: "mm", t: "num", p: 0, req: 1, min: 100, max: 550, lo: 250, hi: 370, cmin: 220, cmax: 400, cx: 1, vk: ["ارتفاع فلز", "فلز", "متال", "metal"] },
-           // owner (2026-12-19): «قبل از تپ» is one tick at the top of the form, not a column
-           { k: "notes", l: "توضیحات", t: "text", w: 110 }] },
-  { id: "tapping", kind: "table", offAsk: 1, allRows: 1, tapMerge: 1, title: "عملیات Tap", full: "عملیات Tap (کیلوگرم)", cat: "عملیات", icon: "tap", color: "var(--chart-4)", wide: true,
-    desc: "Tap برنامه‌ای و واقعی هر دیگ؛ اختلاف به kg؛ راندمان برنامه‌ای، واقعی و اختلاف آن‌ها.", foot: ["avg", "sum", "eff"], tap: true,
-    cols: [{ k: "planned", l: "تپ برنامه‌ای", u: "kg", t: "num", p: 0, req: 1, min: 0, max: 4200, vk: ["تپ برنامه ای", "تپ برنامه", "برنامه ای"] },
-           { k: "actual", l: "تپ واقعی", u: "kg", t: "num", p: 0, req: 1, min: 1500, max: 4200, lo: 3044, hi: 3298, cmin: 2909, cmax: 3315, cx: 1, vk: ["تپ واقعی", "وزن واقعی", "واقعی"] },
-           { k: "diff", l: "اختلاف", u: "kg", t: "calc", p: 0, signed: true, devPct: 5, calc: function (r) { var a = num(r.actual), b = num(r.planned); return a != null && b != null && !isNaN(a) && !isNaN(b) ? a - b : null; } },
-           { k: "crucible", l: "کروسیبل", t: "text", vx: 1, vk: ["شماره کروسیبل", "کروسیبل", "کروزیبل", "پاتیل"], w: 70, req: 1, re: /^[A-Za-z0-9\-]{1,12}$/, reMsg: "شماره کروسیبل فقط حروف لاتین، عدد و «-» (حداکثر ۱۲ نویسه)." },
-           { k: "notes", l: "توضیحات", t: "text", w: 110 }] },
-  { id: "plan-tap", title: "فرم تپ برنامه‌ای", full: "فرم تپ برنامه‌ای", cat: "عملیات", icon: "tap", color: "var(--chart-4)", kindLabel: "سالن", init: mountPlanTap,
-    desc: "با انتخاب سالن، تپ برنامه‌ای هر دیگ سه سکشن (تپ کمتر از ۲۸۰۰ قرمز)، تیک دو مرحله‌ای و توضیحات هر سکشن؛ میانگین، مجموع و راندمان هر سکشن. میانگین جریان روزانه هر روز پرسیده می‌شود." },
-
-  /* event forms: one record per event */
-  { id: "ramming-redshell", kind: "events", title: "مواد کوبی و رد شل", full: "مواد کوبی و رد شل", cat: "عملیات دیگ", icon: "ram", color: "var(--chart-7)",
-    desc: "دیگ، نوع، ناحیه، میله کاتدی، ساعت و توضیحات.",
-    fields: [{ k: "pot", l: "شماره دیگ", t: "pot", req: 1 },
-             { k: "kind", l: "نوع", t: "seg", req: 1, sum: 1, def: "ramming", opts: [["ramming", "مواد کوبی", ["کوبی"]], ["redshell", "رد شل", ["ردشل", "red shell"]], ["normal", "نرمال", ["عادی", "normal"]]] },
-             { k: "zone", l: "ناحیه", t: "select", req: 1, reqUnless: ["kind", "normal", "whole"], sum: 1, opts: [["long-a", "طولی سمت A"], ["long-b", "طولی سمت B"], ["end-1", "سر ۱"], ["end-2", "سر ۲"], ["corner-a1", "گوشه A-سر ۱"], ["corner-a2", "گوشه A-سر ۲"], ["corner-b1", "گوشه B-سر ۱"], ["corner-b2", "گوشه B-سر ۲"], ["cathode-bar", "میله کاتدی"], ["whole", "کل دیگ"]] },
-             { k: "cathodeSide", l: "سمت میله کاتدی", t: "seg", def: "A", showIf: ["zone", "cathode-bar"], vk: ["سمت میله کاتدی", "سمت میله", "سمت"], opts: [["A", "A"], ["B", "B"]] },
-             { k: "cathodeBar", l: "شماره میله کاتدی", t: "int", showIf: ["zone", "cathode-bar"], vk: ["شماره میله کاتدی", "شماره میله"], min: 1, max: 26, reqIf: ["zone", "cathode-bar", "برای ناحیه «میله کاتدی» شماره میله لازم است."] },
-             { k: "zoneText", l: "توضیح ناحیه", t: "text", vk: ["توضیح ناحیه"] },
-             { k: "time", l: "ساعت", t: "time", req: 1 },
-             { k: "notes", l: "توضیحات", t: "text", wide: 1, vk: ["توضیحات", "یادداشت"] }] },
-  { id: "compressed-air", kind: "events", title: "هوای فشرده", full: "فرم هوای فشرده", cat: "عملیات دیگ", icon: "air", color: "var(--chart-2)",
-    desc: "نوع، ساید، محدوده از/تا (کلکتوربار: یک شماره)، ناحیه، بخش، شانت و وضعیت.",
-    fields: [{ k: "pot", l: "شماره دیگ", t: "pot", req: 1 },
-             { k: "airType", l: "نوع", t: "seg", req: 1, sum: 1, opts: [["potshell", "پات‌شل", ["پات شل", "پاتشل"]], ["collectorBar", "کلکتوربار", ["کلکتور بار", "کلکتور"]], ["tap", "تپ"], ["duct", "داکت"], ["potBottom", "کف دیگ"]] },
-             { k: "potSide", hideIf: ["airType", ["tap", "duct"]], l: "ساید دیگ", t: "seg", vk: ["ساید دیگ", "ساید"], opts: [["A", "A"], ["B", "B"]] },
-             { k: "rangeFrom", hideIf: ["airType", ["tap", "duct", "collectorBar"]], l: "محدوده از", t: "int", req: 1, min: 0, vk: ["محدوده از", "از"] },
-             { k: "rangeTo", hideIf: ["airType", ["tap", "duct", "collectorBar"]], l: "محدوده تا", t: "int", req: 1, min: 0, vk: ["محدوده تا", "تا"] },
-             // owner (2026-12-19): collector bar is one number, not a range
-             { k: "pos", hideIf: ["airType", ["", "tap", "duct", "potshell", "potBottom"]], l: "شماره کلکتوربار", t: "int", req: 1, min: 1, max: 26, vk: ["شماره کلکتور", "شماره"] },
-             { k: "area", l: "ناحیه", t: "seg", req: 1, opts: [["up", "بالا"], ["down", "پایین"]] },
-             { k: "part", l: "بخش", t: "seg", req: 1, opts: "part" },
-             { k: "side", l: "سمت", t: "seg", opts: [["A", "A"], ["B", "B"], ["A&B", "A&B"]] },
-             { k: "shunts", l: "تعداد شانت", t: "int", min: 0, def: "0", vk: ["تعداد شانت", "شانت"] },
-             { k: "status", l: "وضعیت", t: "seg", req: 1, sum: 1, opts: [["open", "باز"], ["closed", "بسته"]] }] },
-  { id: "burnoff-spike", kind: "events", potQueue: true, turns: ["صبح", "عصر", "شب", "روزکار"], title: "برن‌آف / اسپایک", full: "برن‌آف / اسپایک", cat: "آند", icon: "spike", color: "var(--chart-3)",
-    desc: "رخداد آند: دیگ، شماره آند، تاریخ ست، آند جایگزین.",
-    fields: [{ k: "kind", l: "نوع", t: "seg", req: 1, sum: 1, opts: [["burnoff", "برن‌آف", ["برن آف", "برناف", "burn off"]], ["spike", "اسپایک", ["اسپایگ", "spike"]]] },
-             { k: "pot", l: "شماره دیگ", t: "pot", req: 1 },
-             { k: "anodeNo", l: "شماره آند", t: "int", req: 1, min: 1, max: 60, vk: ["شماره آند", "آند"] },
-             { k: "setDate", l: "تاریخ ست", t: "text", ph: "۱۴۰۵/۰۹/۱۵", vk: [], re: /^1[34]\d\d\/(0?[1-9]|1[0-2])\/(0?[1-9]|[12]\d|3[01])$/, reMsg: "تاریخ ست را مثل ۱۴۰۵/۰۹/۱۵ وارد کنید." },
-             { k: "replacedWith", l: "تعویض با نوع آند", t: "text", vk: ["تعویض با نوع آند", "تعویض با", "آند جایگزین", "جایگزین"] },
-             { k: "notes", l: "توضیحات", t: "text", wide: 1, vk: ["توضیحات", "یادداشت"] }] },
-];
+var FORMS = KodnoSchema.forms(num) || []; // the catalogue comes from forms.json (Kodno Form Studio)
 /* هواسوزی and سیاهی are filled inside «گزارش بازرسی دیگ‌ها و درخواست انجام کار» (owner, 2026-12-19); their definitions stay for it */
 var FORMS_ALL = FORMS.slice();
 FORMS = FORMS.filter(function (f) { return ["air-burn", "blackness"].indexOf(f.id) < 0; });
@@ -2633,6 +3480,7 @@ function iosSave(blob, name) {
   else iosOpen(u);
 }
 function saveBlob(blob, name, note) {
+  if (window.KodnoNative && window.KodnoNative.share) { var fr = new FileReader(); fr.onload = function () { try { window.KodnoNative.share(name, blob.type || "application/octet-stream", String(fr.result).split(",")[1] || ""); } catch (e) {} if (note) note(); }; fr.readAsDataURL(blob); return; }
   if (IOS) { iosSave(blob, name); return; }
   var u = URL.createObjectURL(blob), ok = true;
   try { var a = document.createElement("a"); a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove(); } catch (e) { ok = false; }
@@ -2739,7 +3587,7 @@ function outMarkup() {
 }
 function shellMarkup(def, body) {
   return '<div class="page" id="top"><main class="main">' +
-    '<form class="x-form' + (def.kind === "table" || def.kind === "grid" ? " x-wide" : "") + '" id="form" autocomplete="off" onsubmit="return false" style="--acc:' + def.color + '">' +
+    '<form class="x-form' + (def.kind === "table" || def.kind === "grid" ? " x-wide" : "") + '" id="form" autocomplete="off" onsubmit="return false" style="--acc:' + def.color + ';' + (typeof KodnoTheme !== "undefined" ? KodnoTheme.formStyle(def.style) : "") + '">' +
     '<header class="x-head"><div class="x-band"><span class="x-logo" aria-hidden="true">' + icon(def.icon, 26) + "</span><div><h1>" + esc(def.title) + "</h1>" +
     (def.full && def.full !== def.title ? '<p class="x-sub">' + esc(def.full).replace(/\(([^)]*[A-Za-z][^)]*)\)/g, '<bdi dir="ltr">($1)</bdi>') + "</p>" : "") + "</div></div></header>" +
     headerMarkup(def) +
@@ -2781,8 +3629,19 @@ function bodyMarkup(def) {
   return '<div class="x-grid" id="fields"></div><button type="button" class="btn x-add" id="add">' + SV('<path d="M12 5v14M5 12h14"/>') + 'افزودن مورد</button><ul class="x-rows" id="rows"></ul>';
 }
 
+/** Form Studio layout for table/grid forms (forms.json form.layout): density compact|cozy|roomy, card glass|outline, headColor (#rrggbb). Data/keys untouched. */
+function applyTableLayout(def, root) {
+  var L = def.layout; if (!L || (def.kind !== "table" && def.kind !== "grid")) return;
+  var tw = root.querySelectorAll(".x-tw"); if (!tw.length) return;
+  for (var i = 0; i < tw.length; i++) {
+    if (/^(compact|cozy|roomy)$/.test(L.density || "")) tw[i].setAttribute("data-density", L.density);
+    if (/^(glass|outline)$/.test(L.card || "")) tw[i].setAttribute("data-card", L.card);
+    if (/^#[0-9a-fA-F]{6}$/.test(L.headColor || "")) tw[i].style.setProperty("--x-head", L.headColor);
+  }
+}
 function mountStd(def, root) {
   root.innerHTML = shellMarkup(def, bodyMarkup(def));
+  applyTableLayout(def, root);
   var $ = function (id) { return root.querySelector("#" + id); };
   var KEY = "aluma-web-" + def.id + "-v1", HEAD = ["h-name", "h-date", "h-shift", "h-turn", "h-hall", "h-sec"];
   var S = { rows: {}, grid: {}, gpot: "", items: [], ph: [], phc: {}, mrows: [], mseq: 0, allb: {}, who: ["", "", ""], off: {}, why: {}, ask: false, rng: { f: "", t: "" }, mrg: [] }; // phc: «توضیح عکس» per photo id
@@ -3106,7 +3965,7 @@ function mountStd(def, root) {
   /* owner (2026-12-26): efficiency of the planned tap, the actual tap and their difference (percentage points), same rule
      as «فرم تپ برنامه‌ای»: mean tap ÷ (daily mean current kA × 8.053) × 100 */
   function tapCur() { var v = num(S.cur); return v != null && !isNaN(v) && v > 0 ? v : null; }
-  function tapEff(avg) { var I = tapCur(); return avg != null && I ? avg / (I * 8.053) * 100 : null; }
+  function tapEff(avg) { var I = tapCur(); return avg != null && I ? avg / (I * PT_K) * 100 : null; }
   function tapFixed(c, key) {
     if (def.tap && key === "eff") {
       var ps = filledPots(), eP = tapEff(stats(vals(ps, def.cols[0])).avg), eA = tapEff(stats(vals(ps, def.cols[1])).avg);
@@ -3216,19 +4075,81 @@ function mountStd(def, root) {
       if (f.t === "seg") { var o = optsOf(f); return '<div class="x-field' + wide + '"' + attr + ' role="radiogroup" aria-label="' + f.l + '"><span>' + f.l + '</span><div class="x-seg">' + (o.length ? o.map(function (x) { return '<label><input type="radio" data-ev name="f-' + f.k + '" value="' + x[0] + '"' + (f.def === x[0] ? " checked" : "") + ' /><b>' + x[1] + "</b></label>"; }).join("") : '<em class="x-hint">ابتدا سالن را انتخاب کنید</em>') + "</div></div>"; }
       if (f.t === "select") return '<label class="x-field' + wide + '"' + attr + '><span>' + f.l + '</span><select id="f-' + f.k + '" data-ev><option value=""></option>' + f.opts.map(function (x) { return '<option value="' + x[0] + '">' + x[1] + "</option>"; }).join("") + "</select></label>";
       if (f.t === "int") return '<label class="x-field' + wide + '"' + attr + '><span>' + f.l + '</span><input id="f-' + f.k + '" data-ev inputmode="numeric" dir="ltr" data-vx autocomplete="off" enterkeyhint="next" value="' + (f.def || "") + '" /></label>';
+      if (f.t === "date") return '<label class="x-field' + wide + '"' + attr + '><span>' + f.l + '</span><input id="f-' + f.k + '" data-ev type="date" dir="ltr" /></label>';
+      if (f.t === "note") return '<label class="x-field x-field--wide"' + attr + '><span>' + f.l + '</span><textarea id="f-' + f.k + '" data-ev rows="3" dir="auto" placeholder="' + esc(f.ph || "") + '"></textarea></label>';
+      if (f.t === "tick") return '<label class="x-field x-tickf' + wide + '"' + attr + '><span>' + f.l + '</span><input id="f-' + f.k + '" data-ev type="checkbox" value="1" /></label>';
+      if (f.t === "photo") return '<div class="x-field x-field--wide x-media"' + attr + '><span>' + f.l + '</span><input id="f-' + f.k + '" data-ev type="hidden" /><input type="file" accept="image/*" data-pfile="' + f.k + '" /><img alt="" hidden /><button type="button" class="x-mclr" data-mclr="' + f.k + '" hidden>حذف عکس</button></div>';
+      if (f.t === "signature") return '<div class="x-field x-field--wide x-media"' + attr + '><span>' + f.l + '</span><input id="f-' + f.k + '" data-ev type="hidden" /><canvas data-sig="' + f.k + '" width="600" height="200" style="width:100%;max-width:420px;height:140px;border:1px dashed #9aa8b8;border-radius:12px;background:#fff;touch-action:none"></canvas><button type="button" class="x-mclr" data-mclr="' + f.k + '">پاک کردن امضا</button></div>';
       if (f.t === "time") return '<label class="x-field' + wide + '"' + attr + '><span>' + f.l + '</span><input id="f-' + f.k + '" data-ev type="time" dir="ltr" /></label>';
       return '<label class="x-field' + wide + '"' + attr + '><span>' + f.l + '</span><input id="f-' + f.k + '" data-ev dir="auto" autocomplete="off" enterkeyhint="next" placeholder="' + esc(f.ph || "") + '" /></label>';
     }).join("");
     var t = root.querySelector("#f-time"); if (t && !t.value) { var d = new Date(); t.value = pad2(d.getHours()) + ":" + pad2(d.getMinutes()); }
-    applyShow();
+    paintMedia(); applyShow(); applyLayout();
+  }
+  /** photo / signature fields: the value is a data-URL in the hidden #f-k; these paint the preview and take the input */
+  function paintMedia() {
+    def.fields.forEach(function (f) {
+      var el = $("f-" + f.k); if (!el) return;
+      var w = el.parentNode;
+      if (f.t === "photo") { var im = w.querySelector("img"), b = w.querySelector("[data-mclr]"); im.hidden = b.hidden = !el.value; if (el.value) im.src = el.value; }
+      if (f.t === "signature") { var c = w.querySelector("canvas"), x = c.getContext("2d"); x.clearRect(0, 0, c.width, c.height); if (el.value) { var i2 = new Image(); i2.onload = function () { x.drawImage(i2, 0, 0, c.width, c.height); }; i2.src = el.value; } }
+    });
+  }
+  function mediaSet(k, v) { var el = $("f-" + k); if (!el) return; el.value = v; paintMedia(); applyShow(); paintEvent(); }
+  function takePhoto(inp) {
+    var file = inp.files && inp.files[0]; if (!file) return; var k = inp.dataset.pfile, rd = new FileReader();
+    rd.onload = function () { var im = new Image(); im.onload = function () { var m = 900, sc = Math.min(1, m / Math.max(im.width, im.height)), c = document.createElement("canvas"); c.width = Math.round(im.width * sc); c.height = Math.round(im.height * sc); c.getContext("2d").drawImage(im, 0, 0, c.width, c.height); mediaSet(k, c.toDataURL("image/jpeg", 0.72)); }; im.src = rd.result; };
+    rd.readAsDataURL(file); inp.value = "";
+  }
+  root.addEventListener("pointerdown", function (e) {
+    var c = e.target.closest && e.target.closest("canvas[data-sig]"); if (!c) return;
+    e.preventDefault(); var x = c.getContext("2d"), r = c.getBoundingClientRect(), sx = c.width / r.width, sy = c.height / r.height;
+    function pt(ev) { return [(ev.clientX - r.left) * sx, (ev.clientY - r.top) * sy]; }
+    x.lineWidth = 3; x.lineCap = "round"; x.strokeStyle = "#12355b"; var p0 = pt(e); x.beginPath(); x.moveTo(p0[0], p0[1]); x.lineTo(p0[0] + 0.1, p0[1]); x.stroke();
+    function mv(ev) { var p = pt(ev); x.lineTo(p[0], p[1]); x.stroke(); }
+    function up() { document.removeEventListener("pointermove", mv); document.removeEventListener("pointerup", up); mediaSet(c.dataset.sig, c.toDataURL("image/png")); }
+    document.addEventListener("pointermove", mv); document.addEventListener("pointerup", up);
+  });
+  root.addEventListener("click", function (e) { var b = e.target.closest && e.target.closest("[data-mclr]"); if (b) mediaSet(b.dataset.mclr, ""); });
+  root.addEventListener("change", function (e) { if (e.target.dataset && e.target.dataset.pfile) { e.stopImmediatePropagation(); takePhoto(e.target); } }, true);
+  /** Form Studio layout (forms.json form.layout): columns 1–4, per-field span 1–4, order, hidden, card style. Data keys never change. */
+  function applyLayout() {
+    var L = def.layout, g = $("fields"); if (!L || !g) return;
+    var cols = Math.max(1, Math.min(4, +L.columns || 2));
+    g.style.gridTemplateColumns = "repeat(" + cols + ", minmax(0, 1fr))";
+    if (L.card) g.setAttribute("data-card", String(L.card));
+    var ord = L.order || [];
+    def.fields.forEach(function (f) {
+      var w = g.querySelector('[data-fk="' + f.k + '"]'); if (!w) return;
+      var sp = L.span && +L.span[f.k]; if (sp >= 1 && sp <= 4) w.style.gridColumn = "span " + Math.min(sp, cols);
+      var i = ord.indexOf(f.k); if (i >= 0) w.style.order = String(i + 1); else if (ord.length) w.style.order = "1000";
+      if (L.hidden && L.hidden.indexOf(f.k) >= 0) { w.hidden = true; w.setAttribute("data-lhide", "1"); }
+    });
   }
   /** conditional fields (app RammingRedshellRunner: cathode side / bar only for zone «میله کاتدی») */
   function applyShow() {
-    def.fields.forEach(function (f) { if (!f.showIf && !f.hideIf) return; var w = root.querySelector('[data-fk="' + f.k + '"]'); if (w) w.hidden = !shownF(f); });
+    def.fields.forEach(function (f) { if (!f.showIf && !f.hideIf) return; var w = root.querySelector('[data-fk="' + f.k + '"]'); if (w && !w.getAttribute('data-lhide')) w.hidden = !shownF(f); });
   }
   /** a number outside the app's limits / not whole: flagged (orange / red), never rejected */
   function intFlag(f, v) { var n = num(v); if (v === "" || n == null) return ""; if (isNaN(n)) return "x-e"; if ((f.min != null && n < f.min) || (f.max != null && n > f.max) || Math.round(n) !== n) return "x-c"; return ""; }
+  /** Form Studio colour-if rules (forms.json form.layout.colorIf: [{k, op, v, color}]): the field card takes the colour while the rule holds. Never touches data. */
+  function applyColorIf() {
+    var L = def.layout, rules = L && L.colorIf; if (!rules || !rules.length) return;
+    def.fields.forEach(function (f) {
+      var w = root.querySelector('[data-fk="' + f.k + '"]'); if (!w) return;
+      var cur = "", raw = fval(f);
+      rules.forEach(function (r) {
+        if (r.k !== f.k || !/^#[0-9a-fA-F]{6}$/.test(r.color || "")) return;
+        var a = num(raw), b = num(r.v), hit = false;
+        if (r.op === "==" || r.op === "!=") { var eq = (a != null && b != null && !isNaN(a) && !isNaN(b)) ? a === b : String(raw) === String(r.v); hit = r.op === "==" ? eq : !eq; if (raw === "") hit = false; }
+        else if (a != null && b != null && !isNaN(a) && !isNaN(b) && raw !== "") hit = r.op === ">" ? a > b : r.op === "<" ? a < b : r.op === ">=" ? a >= b : r.op === "<=" ? a <= b : false;
+        if (hit) cur = r.color;
+      });
+      if (cur) { w.style.setProperty("--x-ci", cur); w.setAttribute("data-ci", "1"); } else { w.style.removeProperty("--x-ci"); w.removeAttribute("data-ci"); }
+    });
+  }
   function paintEvent() {
+    applyColorIf();
     def.fields.forEach(function (f) { if (f.t !== "int") return; var el = $("f-" + f.k); if (el) { el.classList.remove("x-c", "x-e", "x-w"); var k = intFlag(f, el.value); if (k) el.classList.add(k); } });
     var a = $("f-rangeFrom"), b = $("f-rangeTo");
     if (a && b && a.value && b.value && num(a.value) > num(b.value)) b.classList.add("x-w");
@@ -3236,7 +4157,7 @@ function mountStd(def, root) {
   function fval(f) {
     if (f.t === "pot") return $("f-pot") ? $("f-pot").value : "";
     if (f.t === "seg") { var e = root.querySelector('input[name="f-' + f.k + '"]:checked'); return e ? e.value : ""; }
-    var el = $("f-" + f.k); return el ? el.value.trim() : "";
+    var el = $("f-" + f.k); if (el && f.t === "tick") return el.checked ? "1" : ""; return el ? el.value.trim() : "";
   }
   function fEl(f) { return f.t === "pot" ? $("f-pot") : f.t === "seg" ? (root.querySelector('input[name="f-' + f.k + '"]:checked') || root.querySelector('input[name="f-' + f.k + '"]')) : $("f-" + f.k); }
   /** entry order of the visible fields (one stop per radio group) */
@@ -3267,8 +4188,17 @@ function mountStd(def, root) {
     return { any: any, r: r, warn: warn };
   }
   function labelOf(f, v) { var o = optsOf(f); if (!o) return v; for (var i = 0; i < o.length; i++) if (o[i][0] === v) return o[i][1]; return v; }
+  /** fields removed from the form later: their saved values stay in the text report, Excel and PDF (labels from the original catalogue when known) */
+  var ORPH_META = { hall: 1, sec: 1, flag: 1, potSide: 1, pot: 1 };
+  function orphanFields() {
+    var have = {}, out = [], orig = {};
+    def.fields.forEach(function (f) { have[f.k] = 1; });
+    try { var ef = (KodnoSchema.embedded().forms.filter(function (x) { return x.id === def.id; })[0] || {}).fields || []; ef.forEach(function (f) { orig[f.k] = f.l; }); } catch (e) {}
+    S.items.forEach(function (r) { Object.keys(r).forEach(function (k) { if (!have[k] && !ORPH_META[k] && r[k] !== "" && r[k] != null && typeof r[k] !== "object") { have[k] = 1; out.push({ k: k, l: orig[k] || k, t: "text", orphan: 1 }); } }); });
+    return out;
+  }
   function eventText(r) {
-    return def.fields.filter(function (f) { return f.k !== "pot" && r[f.k] !== "" && r[f.k] != null; }).map(function (f) { return f.l + ": " + labelOf(f, r[f.k]); }).join(" | ");
+    return def.fields.concat(orphanFields()).filter(function (f) { return f.k !== "pot" && r[f.k] !== "" && r[f.k] != null; }).map(function (f) { return f.t === "photo" || f.t === "signature" ? (r[f.k] ? (f.t === "photo" ? "📷 " : "✍ ") + f.l : "") : f.t === "tick" ? (r[f.k] === "1" ? "✓ " + f.l : "") : f.l + ": " + labelOf(f, r[f.k]); }).filter(Boolean).join(" | ");
   }
   function renderRows() {
     $("rows").innerHTML = S.items.map(function (r, i) {
@@ -3426,15 +4356,16 @@ function mountStd(def, root) {
     if (def.id === "compressed-air") {
       // user's column order: date, pot, range (A 1~2 / Tap / Duct), type, branch zone, up/down, branch count, open/closed
       var F = function (k) { return def.fields.filter(function (f) { return f.k === k; })[0]; };
-      var cc = ["تاریخ", "شماره دیگ", "محدوده", "سمت", "ناحیه انشعاب", "بالا / پایین", "تعداد انشعاب", "وضعیت"];
-      return [{ name: def.title, cols: cc, num: [0, 1, 0, 0, 0, 0, 1, 0], rows: S.items.map(function (r) {
+      var CA = { pot: 1, airType: 1, area: 1, part: 1, shunts: 1, status: 1, rangeFrom: 1, rangeTo: 1, pos: 1 }, XF = def.fields.filter(function (f) { return !CA[f.k]; }).concat(orphanFields()); // fields added later / removed later ride along as extra columns
+      var cc = ["تاریخ", "شماره دیگ", "محدوده", "سمت", "ناحیه انشعاب", "بالا / پایین", "تعداد انشعاب", "وضعیت"].concat(XF.map(function (f) { return f.l; }));
+      return [{ name: def.title, cols: cc, num: [0, 1, 0, 0, 0, 0, 1, 0].concat(XF.map(function (f) { return f.t === "int" ? 1 : 0; })), rows: S.items.map(function (r) {
         var tp = r.airType === "tap" || r.airType === "duct", rg = tp ? (r.airType === "tap" ? "Tap" : "Duct")
           : [r.potSide || "", r.airType === "collectorBar" && r.pos ? en(r.pos) : r.rangeFrom !== "" || r.rangeTo !== "" ? en(r.rangeFrom || "") + "~" + en(r.rangeTo || "") : ""].filter(Boolean).join(" ");
-        return [h["h-date"], en(r.pot), rg, labelOf(F("airType"), r.airType), r.part || "", labelOf(F("area"), r.area), en(r.shunts || ""), labelOf(F("status"), r.status)];
+        return [h["h-date"], en(r.pot), rg, labelOf(F("airType"), r.airType), r.part || "", labelOf(F("area"), r.area), en(r.shunts || ""), labelOf(F("status"), r.status)].concat(XF.map(function (f) { return labelOf(f, r[f.k]); }));
       }) }];
     }
-    var ec = ["تاریخ", "شیفت", "نوبت", "سالن", "سکشن"].concat(def.fields.map(function (f) { return f.l; }));
-    return [{ name: def.title, cols: ec, rows: S.items.map(function (r) { return [h["h-date"], h["h-shift"], h["h-turn"], r.hall, r.sec].concat(def.fields.map(function (f) { return labelOf(f, r[f.k]); })); }), num: ec.map(function (c, i) { return i > 4 && ["pot", "int"].indexOf(def.fields[i - 5].t) >= 0; }) }];
+    var AF = def.fields.concat(orphanFields()), ec = ["تاریخ", "شیفت", "نوبت", "سالن", "سکشن"].concat(AF.map(function (f) { return f.l; }));
+    return [{ name: def.title, cols: ec, rows: S.items.map(function (r) { return [h["h-date"], h["h-shift"], h["h-turn"], r.hall, r.sec].concat(AF.map(function (f) { return labelOf(f, r[f.k]); })); }), num: ec.map(function (c, i) { return i > 4 && ["pot", "int"].indexOf(AF[i - 5].t) >= 0; }) }];
   }
   /** counts of every numeric value by status (normal / warning / critical-or-invalid) */
   function levelCounts() {
@@ -3467,7 +4398,7 @@ function mountStd(def, root) {
     if (def.topTick) info.push([esc(def.topTick.l), S.allb[def.topTick.k] ? "بله" : "خیر"]);
     if (partial()) info.push(["بخش تپ‌شده", '<span class="x-ltr" dir="ltr">' + Math.min(+S.rng.f, +S.rng.t) + " – " + Math.max(+S.rng.f, +S.rng.t) + "</span>"]);
     if (def.tapMerge && S.mrg.length) info.push(["تپ‌کنندگان (ادغام فایل‌ها)", esc(S.mrg.map(mrgText).join("، "))]);
-    if (def.tap) info.push(["میانگین جریان روزانه", tapCur() ? fnum(tapCur()) + ' <bdi dir="ltr">kA</bdi> · راندمان = میانگین تپ ÷ (جریان × ۸٫۰۵۳) × ۱۰۰' : "—"]);
+    if (def.tap) info.push(["میانگین جریان روزانه", tapCur() ? fnum(tapCur()) + ' <bdi dir="ltr">kA</bdi> · راندمان = میانگین تپ ÷ (جریان × ' + fnum(PT_K) + ') × ۱۰۰' : "—"]);
     if (def.who) info.push(["اندازه‌گیرها", esc(dash(whoList().join("، ")))]);
     var doc = { wide: def.kind !== "events", kicker: def.cat, title: def.full || def.title, info: info, blocks: [],
       runInfo: fa(dash(h["h-date"])) + " · شیفت " + Ltr(h["h-shift"]) + " · " + esc(dash(h["h-turn"])) };
@@ -3588,8 +4519,8 @@ function mountStd(def, root) {
         doc.stats.push([f.l, t || "—"]);
       });
       var pset = {}; S.items.forEach(function (r) { pset[r.pot] = 1; }); doc.stats.push(["دیگ‌ها", fa(Object.keys(pset).length) + " دیگ"]);
-      var ecols = ["ردیف", "دیگ"].concat(def.fields.filter(function (f) { return f.k !== "pot"; }).map(function (f) { return esc(f.l); }));
-      var erows = S.items.map(function (r, i) { return [{ h: fa(i + 1), c: "n" }, { h: Ltr(r.pot), c: "p" }].concat(def.fields.filter(function (f) { return f.k !== "pot"; }).map(function (f) { var t = labelOf(f, r[f.k]); return { h: f.t === "int" && t ? fa(esc(t)) : /^[A-Za-z0-9&:\-]+$/.test(t || "") ? Ltr(t) : esc(t || "—"), c: f.t === "text" ? "t" : "" }; })); });
+      var ecols = ["ردیف", "دیگ"].concat(def.fields.concat(orphanFields()).filter(function (f) { return f.k !== "pot"; }).map(function (f) { return esc(f.l); }));
+      var erows = S.items.map(function (r, i) { return [{ h: fa(i + 1), c: "n" }, { h: Ltr(r.pot), c: "p" }].concat(def.fields.concat(orphanFields()).filter(function (f) { return f.k !== "pot"; }).map(function (f) { var t = labelOf(f, r[f.k]); return { h: f.t === "int" && t ? fa(esc(t)) : /^[A-Za-z0-9&:\-]+$/.test(t || "") ? Ltr(t) : esc(t || "—"), c: f.t === "text" ? "t" : "" }; })); });
       doc.wide = false; doc.autoWide = true;
       doc.blocks.push(S.items.length ? { table: { lead: sec(1, def.title, fa(S.items.length) + " مورد"), cols: ecols, rows: erows, fit: true } } : { html: sec(1, def.title) + '<div class="x-pempty">موردی ثبت نشده</div>' });
       /* compressed air (owner, 2026-12-19): pots of each section, and the branches of each part (پات‌شل، کلکتوربار، تپ، داکت، کف دیگ) */
@@ -3879,8 +4810,9 @@ function mountStd(def, root) {
     def.fields.forEach(function (f) {
       var v = o[f.k]; if (v == null || v === "" || f.t === "pot") return;
       if (f.t === "seg") { var e = root.querySelector('input[name="f-' + f.k + '"][value="' + v + '"]'); if (e) e.checked = true; }
-      else { var el = $("f-" + f.k); if (el) el.value = v; }
+      else { var el = $("f-" + f.k); if (el && f.t === "tick") el.checked = v === "1"; else if (el) el.value = v; }
     });
+    paintMedia();
   }
   function eventSpec() {
     return {
@@ -6967,11 +7899,11 @@ function mountInspect(def, root) {
 /* ── «فرم تپ برنامه‌ای» (2026-12-19): one hall, its three sections; the planned tap of every pot, and under each
    section its count, mean, sum and efficiency. Efficiency = mean tap ÷ (daily mean current × 8.053) × 100; the daily
    mean current is one number for all six sections and is asked again on each new day. One PDF per hall. ── */
-var PT_K = 8.053, PT_LOW = 2800;
+var PT_K = KodnoSchema.prop("plan-tap", "k", 8.053), PT_LOW = KodnoSchema.prop("plan-tap", "low", 2800); // owner-editable in Form Studio (forms.json props)
 /* owner (2026-12-24): each section has its own colour; a «دو مرحله‌ای» tick column beside every section, which unlocks only
    once the planned tap of every pot of all three sections is entered; a planned tap below 2800 kg is red; a notes box under
    each section; this form asks neither section nor shift. */
-var PT_SC = { "1": ["#1d4ed8", "#dbe7ff", "#eef3ff"], "2": ["#0f766e", "#d3f2ec", "#ecfaf6"], "3": ["#7c3aed", "#e9ddff", "#f5f0ff"] };
+var PT_SC = KodnoSchema.prop("plan-tap", "colors", { "1": ["#1d4ed8", "#dbe7ff", "#eef3ff"], "2": ["#0f766e", "#d3f2ec", "#ecfaf6"], "3": ["#7c3aed", "#e9ddff", "#f5f0ff"] });
 function mountPlanTap(def, root) {
   var TITLE = def.full;
   var SCSS = '<style>' +
@@ -7150,7 +8082,7 @@ function mountPlanTap(def, root) {
       var card = pdfCard(cx, "<b>تپ برنامه‌ای سالن " + Ltr(hl) + "</b><em>" + fa(all) + " دیگ</em>");
       var t9 = table9(hl);
       pdfCardTable(cx, card, PT_CSS, t9.head, t9.rows);
-      card.add(cx.mk(PT_CSS + '<p class="x-ptf">راندمان = میانگین تپ ÷ (میانگین جریان روزانه × ۸٫۰۵۳) × ۱۰۰ · عدد قرمز = تپ کمتر از ' + fa(PT_LOW) + ' <bdi dir="ltr">kg</bdi> · ✓ = دیگ دو مرحله‌ای</p>'));
+      card.add(cx.mk(PT_CSS + '<p class="x-ptf">راندمان = میانگین تپ ÷ (میانگین جریان روزانه × ' + fnum(PT_K) + ') × ۱۰۰ · عدد قرمز = تپ کمتر از ' + fa(PT_LOW) + ' <bdi dir="ltr">kg</bdi> · ✓ = دیگ دو مرحله‌ای</p>'));
       SECTIONS.forEach(function (s) {
         if (!note(hl, s)) return; var C = PT_SC[s];
         card.add(cx.mk(PT_CSS + '<div class="x-ptnp" style="background:' + C[2] + ";border:1px solid " + C[1] + '"><b style="color:' + C[0] + '">توضیحات سکشن ' + fa(s) + "</b>" + esc(note(hl, s)) + "</div>"));
@@ -7273,12 +8205,14 @@ function mountPlanTap(def, root) {
 }
 
 function mountCtrlPots(def, root) {
+  /* owner-editable in Form Studio (forms.json props): iron thresholds of the row colours */
+  var FE_HI = KodnoSchema.prop("ctrl-pots", "feHigh", 0.3), FE_LO = KodnoSchema.prop("ctrl-pots", "feLow", 0.2), FH = fnum(FE_HI), FL = fnum(FE_LO);
   var TITLE = def.full, HALLS2 = ["AB", "CD"];
   var DEL = SV('<path d="M5 7h14M10 7V5h4v2M7 7l1 13h8l1-13"/>');
   var NUMF = [["ns", "تعداد دفعات ارسال نمونه", "numeric"], ["nm", "تعداد اندازه‌گیری‌های پارامتر", "numeric"],
     ["fe1", "آخرین درصد آهن (دیروز)", "decimal"], ["fe2", "آخرین درصد آهن (امروز)", "decimal"],
     ["si1", "آخرین درصد سیلیس (دیروز)", "decimal"], ["si2", "آخرین درصد سیلیس (امروز)", "decimal"]];
-  root.innerHTML = shellMarkup(def, '<p class="x-hint">برای هر سالن، دیگ‌های تحت کنترل را با «افزودن دیگ» اضافه کنید. رنگ هر ردیف بر اساس آخرین درصد آهن امروز است: بیشتر از ۰٫۳ قرمز، بین ۰٫۲ و ۰٫۳ زرد، کمتر از ۰٫۲ سفید.</p><div id="halls"></div>');
+  root.innerHTML = shellMarkup(def, '<p class="x-hint">برای هر سالن، دیگ‌های تحت کنترل را با «افزودن دیگ» اضافه کنید. رنگ هر ردیف بر اساس آخرین درصد آهن امروز است: بیشتر از ' + FH + ' قرمز، بین ' + FL + ' و ' + FH + ' زرد، کمتر از ' + FL + ' سفید.</p><div id="halls"></div>');
   var $ = function (id) { return root.querySelector("#" + id); };
   ["pend"].forEach(function (id) { var e = $(id); if (e) e.parentNode.removeChild(e); });
   ["h-hall", "h-sec"].forEach(function (id) { var e = $(id); if (e) e.parentNode.removeChild(e); });
@@ -7289,7 +8223,7 @@ function mountCtrlPots(def, root) {
   function nv(v) { var x = num(v); return x == null || isNaN(x) ? null : x; }
   var RT = "روتین", RTF = { ns: 1, nm: 1 }; // sample sends / parameter measurements may be «روتین» (owner 2026-12-21)
   function isRt(v) { return String(v || "").trim() === RT; }
-  function lvl(r) { var f = nv(r.fe2); return f == null ? "" : f > 0.3 ? "r" : f >= 0.2 ? "y" : "w"; }
+  function lvl(r) { var f = nv(r.fe2); return f == null ? "" : f > FE_HI ? "r" : f >= FE_LO ? "y" : "w"; }
   function filled(r) { return !!(r.pot || r.prob || r.note || (r.ph || []).length || NUMF.some(function (f) { return String(r[f[0]] || "").trim(); })); }
 
   /* ── header, draft, messages ── */
@@ -7347,7 +8281,7 @@ function mountCtrlPots(def, root) {
   }
   function rowHtml(h, r, i) {
     var L = lvl(r);
-    return '<li class="x-cp' + (L ? " x-cp--" + L : "") + '" data-row="' + r.id + '"><div class="x-cp-h"><b>' + fa(i + 1) + '</b><span>دیگ <bdi dir="ltr">' + esc(r.pot || "—") + '</bdi></span><em class="x-cp-tag">' + (L === "r" ? "آهن بالای ۰٫۳" : L === "y" ? "آهن ۰٫۲ تا ۰٫۳" : L === "w" ? "آهن زیر ۰٫۲" : "") + '</em>' +
+    return '<li class="x-cp' + (L ? " x-cp--" + L : "") + '" data-row="' + r.id + '"><div class="x-cp-h"><b>' + fa(i + 1) + '</b><span>دیگ <bdi dir="ltr">' + esc(r.pot || "—") + '</bdi></span><em class="x-cp-tag">' + (L === "r" ? "آهن بالای " + FH + "" : L === "y" ? "آهن " + FL + " تا " + FH + "" : L === "w" ? "آهن زیر " + FL + "" : "") + '</em>' +
       '<button type="button" class="x-del" data-cdel="' + r.id + '" aria-label="حذف ردیف">' + DEL + "</button></div>" +
       '<div class="x-cp-g"><label class="x-field"><span>شماره دیگ</span><select data-f="pot" data-r="' + r.id + '">' + potOpts(h, r.pot, r.id) + "</select></label>" +
       '<label class="x-field x-cp-wide"><span>مشکل دیگ</span><input type="text" data-f="prob" data-r="' + r.id + '" value="' + esc(r.prob || "") + '" maxlength="200" placeholder="مشکل دیگ" /></label>' +
@@ -7367,7 +8301,7 @@ function mountCtrlPots(def, root) {
   function paint(id) {
     var r = rowOf(id), li = root.querySelector('[data-row="' + id + '"]'); if (!r || !li) return;
     var L = lvl(r); li.className = "x-cp" + (L ? " x-cp--" + L : "");
-    li.querySelector(".x-cp-tag").textContent = L === "r" ? "آهن بالای ۰٫۳" : L === "y" ? "آهن ۰٫۲ تا ۰٫۳" : L === "w" ? "آهن زیر ۰٫۲" : "";
+    li.querySelector(".x-cp-tag").textContent = L === "r" ? "آهن بالای " + FH + "" : L === "y" ? "آهن " + FL + " تا " + FH + "" : L === "w" ? "آهن زیر " + FL + "" : "";
     li.querySelector(".x-cp-h span").innerHTML = 'دیگ <bdi dir="ltr">' + esc(r.pot || "—") + "</bdi>";
   }
 
@@ -7392,7 +8326,7 @@ function mountCtrlPots(def, root) {
         var n = numsOf(r, ps);
         L.push(fa(i + 1) + ") دیگ " + r.pot + (r.prob ? " — " + r.prob : ""));
         L.push(I + "ارسال نمونه: " + vt(r.ns) + " · اندازه‌گیری پارامتر: " + vt(r.nm));
-        L.push(I + "آهن: دیروز " + vt(r.fe1) + " ، امروز " + vt(r.fe2) + (lvl(r) === "r" ? " (بالای ۰٫۳)" : lvl(r) === "y" ? " (۰٫۲ تا ۰٫۳)" : ""));
+        L.push(I + "آهن: دیروز " + vt(r.fe1) + " ، امروز " + vt(r.fe2) + (lvl(r) === "r" ? " (بالای " + FH + ")" : lvl(r) === "y" ? " (" + FL + " تا " + FH + ")" : ""));
         L.push(I + "سیلیس: دیروز " + vt(r.si1) + " ، امروز " + vt(r.si2));
         if (r.note) r.note.split("\n").forEach(function (l, k) { L.push(I + (k ? "" : "توضیحات: ") + l); });
         if (n.length) L.push(I + "تصویر " + n.map(fa).join("، "));
@@ -7445,7 +8379,7 @@ function mountCtrlPots(def, root) {
           if (cx.over()) { tb.removeChild(tb.lastElementChild); cx.page(); var w2 = cx.place(cx.mk(PCSS + tbl)); tb = w2.querySelector("tbody"); tb.insertAdjacentHTML("beforeend", rows[i]); }
         }
       });
-      cx.place(cx.mk(PCSS + '<div class="x-clg"><span><i style="background:#f8c9c4"></i>آهن امروز بیشتر از ۰٫۳</span><span><i style="background:#fbe9a6"></i>آهن امروز بین ۰٫۲ و ۰٫۳</span><span><i style="background:#fff"></i>آهن امروز کمتر از ۰٫۲</span></div>' +
+      cx.place(cx.mk(PCSS + '<div class="x-clg"><span><i style="background:#f8c9c4"></i>آهن امروز بیشتر از ' + FH + '</span><span><i style="background:#fbe9a6"></i>آهن امروز بین ' + FL + ' و ' + FH + '</span><span><i style="background:#fff"></i>آهن امروز کمتر از ' + FL + '</span></div>' +
         '<p style="margin:2px 0 0;font-size:10px;color:#6b7c90">ترتیب ردیف‌ها در هر سالن بر اساس آخرین درصد آهن امروز، از بیشترین به کمترین است.</p>'));
       [].forEach.call(document.querySelectorAll(".x-phost .x-phimg[data-cid]"), function (el) { var im = imgs[el.dataset.cid]; if (im) el._phim = im.im; });
     } });
@@ -7844,6 +8778,8 @@ function mountCtrlPots(def, root) {
   function backbar(def) {
     var n = document.createElement("nav"); n.className = "x-backbar"; n.setAttribute("aria-label", "بازگشت");
     n.innerHTML = '<a class="btn" href="#/">‹ فهرست فرم‌ها</a><span>' + esc(def.title) + "</span>";
+    var sf = def.id && KodnoSchema.current().forms.filter(function (x) { return x.id === def.id; })[0];
+    if (sf && (sf.fields || (sf.kind === "table" && sf.cols) || (sf.kind === "grid" && sf.rows))) n.insertAdjacentHTML("beforeend", '<a class="btn" data-edit-form href="#/studio/' + def.id + '">✎ ویرایش فرم</a>');
     return n;
   }
   function openForm(def) {
@@ -7862,21 +8798,41 @@ function mountCtrlPots(def, root) {
     document.title = def.title;
     try { if (window.alumaRec) alumaRec.mount(def, w); } catch (e) {}
   }
+  /* forms shown on the home page: studio order + hidden list (schema homeOrder / homeHidden) */
+  function homeForms() {
+    var sc = KodnoSchema.current() || {}, hid = sc.homeHidden || [], ord = sc.homeOrder || [];
+    var a = FORMS.filter(function (f) { return hid.indexOf(f.id) < 0; });
+    return a.map(function (f, i) { var p = ord.indexOf(f.id); return { f: f, i: i, p: p < 0 ? 1e6 : p }; })
+      .sort(function (x, y) { return x.p - y.p || x.i - y.i; }).map(function (x) { return x.f; });
+  }
+  function mountStudioHome() {
+    document.body.classList.remove("x-on-home", "x-on-hopper");
+    var w = document.createElement("div"); w.className = "fs-std"; app.appendChild(w);
+    var sty = document.createElement("style"); sty.textContent = KodnoStudioUI.CSS; w.appendChild(sty);
+    var holder = document.createElement("div"); w.appendChild(holder);
+    w.insertBefore(backbar({ title: "مدیریت فرم‌های صفحهٔ اول" }), sty);
+    cur = { def: null, api: null };
+    var sc = KodnoSchema.current();
+    KodnoStudioUI.mountHome(holder, sc, FORMS.map(function (f) { return { id: f.id, title: f.title }; }), { onSave: function (doc) { doc.version = (+doc.version || 0) + 1; doc.updated = new Date().toISOString(); KodnoSchema.keep(doc); } });
+    document.title = "مدیریت فرم‌ها";
+  }
   function home() {
     var w = document.createElement("div"); w.className = "fs-std";
-    var cats = [];
-    FORMS.forEach(function (f) { if (cats.indexOf(f.cat) < 0) cats.push(f.cat); });
+    var cats = [], HF = homeForms();
+    HF.forEach(function (f) { if (cats.indexOf(f.cat) < 0) cats.push(f.cat); });
     var kind = function (f) { return f.kindLabel ? f.kindLabel : f.legacy ? "فرم اصلی" : f.kind === "table" ? "جدول سکشن" : f.kind === "grid" ? "نقطه‌ای" : "ثبت رخداد"; };
     w.innerHTML = '<div class="page" id="top"><main class="main"><div class="x-form" style="max-width:900px">' +
-      '<header class="x-head"><div class="x-band x-home-band"><span class="x-logo" aria-hidden="true">' + icon("pot", 26) + "</span><div><h1>فرم‌های ثبت سالن احیا</h1><p>" + fa(FORMS.length) + " فرم در یک فایل؛ بدون اینترنت. فرم را انتخاب کنید.</p></div></div></header>" +
+      '<header class="x-head"><div class="x-band x-home-band"><span class="x-logo" aria-hidden="true">' + icon("pot", 26) + "</span><div><h1>فرم‌های ثبت سالن احیا</h1><p>" + fa(HF.length) + " فرم در یک فایل؛ بدون اینترنت. فرم را انتخاب کنید.</p></div></div></header>" +
       '<label class="x-search">' +
       '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg>' +
       '<input type="search" id="x-q" aria-label="جست‌وجوی فرم" placeholder="جست‌وجوی فرم (نام، دسته یا توضیح)" autocomplete="off" enterkeyhint="search" /></label>' +
       Voice.modelCard() +
       (window.alumaBackupCard ? alumaBackupCard() : "") +
+      (window.shiftExchangeCard ? shiftExchangeCard() : "") +
       (window.shiftHomeCard ? shiftHomeCard() : "") +
+      '<p style="text-align:center;margin:6px 0"><a href="#/studio-home" data-studio-home>⚙ مدیریت فرم‌ها (نمایش/ترتیب)</a></p>' +
       cats.map(function (c) {
-        return '<section class="x-cat"><h2>' + esc(c) + '</h2><div class="x-cards">' + FORMS.filter(function (f) { return f.cat === c; }).map(function (f) {
+        return '<section class="x-cat"><h2>' + esc(c) + '</h2><div class="x-cards">' + HF.filter(function (f) { return f.cat === c; }).map(function (f) {
           return '<a class="x-card" href="#/f/' + f.id + '" data-q="' + esc([f.title, f.full || "", f.cat, f.desc, kind(f)].join(" ")) + '"><span class="x-cico">' + icon(f.icon, 22) + "</span><span><b>" + esc(f.title) + "</b><small>" + esc(f.desc) + "</small></span><em>" + kind(f) + "</em></a>";
         }).join("") + "</div></section>";
       }).join("") +
@@ -7895,12 +8851,29 @@ function mountCtrlPots(def, root) {
     });
     Voice.wireHome(w);
     try { if (window.alumaBackupWire) alumaBackupWire(w); } catch (e) {}
+    try { if (window.shiftExchangeWire) shiftExchangeWire(w); } catch (e) {}
     cur = { def: null, api: null };
     document.title = "فرم‌های ثبت سالن احیا";
+  }
+  function mountStudio(id) {
+    document.body.classList.remove("x-on-home", "x-on-hopper");
+    var w = document.createElement("div"); w.className = "fs-std"; app.appendChild(w);
+    var sty = document.createElement("style"); sty.textContent = KodnoStudioUI.CSS; w.appendChild(sty);
+    var holder = document.createElement("div"); w.appendChild(holder);
+    var sc = KodnoSchema.current(), f = sc.forms.filter(function (x) { return x.id === id; })[0];
+    w.insertBefore(backbar({ title: "ویرایش فرم: " + (f ? f.title : id) }), sty);
+    cur = { def: null, api: null };
+    if (!f || !(f.fields || (f.kind === "table" && f.cols) || (f.kind === "grid" && f.rows))) { holder.textContent = "این فرم هنوز در استودیو قابل ویرایش نیست."; return; }
+    KodnoStudioUI.mount(holder, sc, id, { onSave: function (doc) { doc.version = (+doc.version || 0) + 1; doc.updated = new Date().toISOString(); KodnoSchema.keep(doc); } });
+    document.title = "ویرایش فرم";
+    window.scrollTo(0, 0);
   }
   function route() {
     unmount();
     var m = /^#\/f\/([\w-]+)/.exec(location.hash), def = m && formById(m[1]);
+    if (/^#\/studio-home/.test(location.hash)) { mountStudioHome(); return; }
+    var st = /^#\/studio\/([\w-]+)/.exec(location.hash);
+    if (st) { mountStudio(st[1]); return; }
     var shift = !def && /^#\/shift/.test(location.hash) && window.mountShiftReport;
     document.body.classList.toggle("x-on-home", !def && !shift);
     document.body.classList.toggle("x-on-hopper", !!(def && def.legacy === "hopper"));
