@@ -2413,23 +2413,60 @@ if (typeof module !== "undefined") module.exports = KodnoStudioUI;
     parts = parts.concat(cen); parts.push(new Uint8Array([0x50, 0x4b, 5, 6].concat(u16(0), u16(0), u16(files.length), u16(files.length), u32(cl), u32(off), u16(0))));
     return new Blob(parts, { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
   }
-  function unzip(buf) { /* -> Promise<{name: Uint8Array}> ; stored or deflate */
+  /* raw DEFLATE decoder (RFC 1951) for phones without DecompressionStream("deflate-raw") (iOS < 16.4, old WebViews):
+     files re-saved by Excel / WPS / LibreOffice are deflate-compressed. */
+  function inflateRaw(src) {
+    var out = new Uint8Array(Math.max(1024, src.length * 4)), op = 0, ip = 0, bb = 0, bc = 0;
+    function need(n) { if (op + n <= out.length) return; var o = new Uint8Array(Math.max(out.length * 2, op + n)); o.set(out); out = o; }
+    function bits(n) { while (bc < n) { if (ip >= src.length) throw new Error("inflate eof"); bb |= src[ip++] << bc; bc += 8; } var v = bb & ((1 << n) - 1); bb >>>= n; bc -= n; return v; }
+    function tree(lens, n) { var cnt = new Uint16Array(16), sym = new Uint16Array(n), offs = new Uint16Array(16), i; for (i = 0; i < n; i++) cnt[lens[i]]++; cnt[0] = 0; for (i = 1; i < 16; i++) offs[i] = offs[i - 1] + cnt[i - 1]; for (i = 0; i < n; i++) if (lens[i]) sym[offs[lens[i]]++] = i; return { c: cnt, s: sym }; }
+    function decode(t) { var code = 0, first = 0, idx = 0; for (var l = 1; l < 16; l++) { code |= bits(1); var c = t.c[l]; if (code - first < c) return t.s[idx + code - first]; idx += c; first = (first + c) << 1; code <<= 1; } throw new Error("inflate code"); }
+    var LB = [3, 4, 5, 6, 7, 8, 9, 10, 11, 13, 15, 17, 19, 23, 27, 31, 35, 43, 51, 59, 67, 83, 99, 115, 131, 163, 195, 227, 258], LE = [0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 4, 4, 4, 4, 5, 5, 5, 5, 0];
+    var DB = [1, 2, 3, 4, 5, 7, 9, 13, 17, 25, 33, 49, 65, 97, 129, 193, 257, 385, 513, 769, 1025, 1537, 2049, 3073, 4097, 6145, 8193, 12289, 16385, 24577], DE = [0, 0, 0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 9, 9, 10, 10, 11, 11, 12, 12, 13, 13];
+    var CO = [16, 17, 18, 0, 8, 7, 9, 6, 10, 5, 11, 4, 12, 3, 13, 2, 14, 1, 15], fixL = null, fixD = null, last = 0;
+    while (!last) {
+      last = bits(1); var type = bits(2), lt, dt, i;
+      if (type === 0) { bb = 0; bc = 0; if (ip + 4 > src.length) throw new Error("inflate eof"); var len = src[ip] | (src[ip + 1] << 8); ip += 4; need(len); out.set(src.subarray(ip, ip + len), op); op += len; ip += len; continue; }
+      if (type === 1) {
+        if (!fixL) { var l = new Uint8Array(288); for (i = 0; i < 144; i++) l[i] = 8; for (; i < 256; i++) l[i] = 9; for (; i < 280; i++) l[i] = 7; for (; i < 288; i++) l[i] = 8; fixL = tree(l, 288); var d = new Uint8Array(30); for (i = 0; i < 30; i++) d[i] = 5; fixD = tree(d, 30); }
+        lt = fixL; dt = fixD;
+      } else if (type === 2) {
+        var hl = bits(5) + 257, hd = bits(5) + 1, hc = bits(4) + 4, cl = new Uint8Array(19); for (i = 0; i < hc; i++) cl[CO[i]] = bits(3);
+        var ct = tree(cl, 19), ls = new Uint8Array(hl + hd), n = 0;
+        while (n < hl + hd) { var s = decode(ct); if (s < 16) ls[n++] = s; else { var r = 0, p = 0; if (s === 16) { if (!n) throw new Error("inflate rep"); p = ls[n - 1]; r = 3 + bits(2); } else if (s === 17) r = 3 + bits(3); else r = 11 + bits(7); while (r--) ls[n++] = p; } }
+        lt = tree(ls.subarray(0, hl), hl); dt = tree(ls.subarray(hl), hd);
+      } else throw new Error("inflate type");
+      for (;;) {
+        var sy = decode(lt); if (sy < 256) { need(1); out[op++] = sy; continue; } if (sy === 256) break;
+        sy -= 257; var ln = LB[sy] + bits(LE[sy]), ds = decode(dt), dist = DB[ds] + bits(DE[ds]); if (dist > op) throw new Error("inflate dist");
+        need(ln); for (var k = 0; k < ln; k++, op++) out[op] = out[op - dist];
+      }
+    }
+    return out.subarray(0, op);
+  }
+  function unzip(buf) { /* -> Promise<{name: Uint8Array}> ; stored or deflate (DecompressionStream when there, else inflateRaw) */
     var u = new Uint8Array(buf), dv = new DataView(buf), e = -1;
     for (var i = u.length - 22; i >= Math.max(0, u.length - 70000); i--) if (dv.getUint32(i, true) === 0x06054b50) { e = i; break; }
     if (e < 0) return Promise.reject(new Error("zip"));
     var n = dv.getUint16(e + 10, true), p = dv.getUint32(e + 16, true), jobs = [], out = {};
     for (var k = 0; k < n; k++) {
-      if (dv.getUint32(p, true) !== 0x02014b50) return Promise.reject(new Error("zip"));
+      if (p + 46 > u.length || dv.getUint32(p, true) !== 0x02014b50) return Promise.reject(new Error("zip"));
       var meth = dv.getUint16(p + 10, true), csz = dv.getUint32(p + 20, true), nl = dv.getUint16(p + 28, true), xl = dv.getUint16(p + 30, true), cl = dv.getUint16(p + 32, true), lo = dv.getUint32(p + 42, true);
       var name = dec(u.subarray(p + 46, p + 46 + nl)); p += 46 + nl + xl + cl;
+      if (lo + 30 > u.length) return Promise.reject(new Error("zip"));
       var ds = lo + 30 + dv.getUint16(lo + 26, true) + dv.getUint16(lo + 28, true), raw = u.subarray(ds, ds + csz);
       (function (name, meth, raw) {
         if (meth === 0) out[name] = raw;
-        else if (meth === 8 && window.DecompressionStream) jobs.push(new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).arrayBuffer().then(function (b) { out[name] = new Uint8Array(b); }));
+        else if (meth === 8) jobs.push(inflate(raw).then(function (b) { out[name] = b; }));
         else jobs.push(Promise.reject(new Error("method")));
       })(name, meth, raw);
     }
     return Promise.all(jobs).then(function () { return out; });
+  }
+  function inflate(raw) {
+    var soft = function () { return inflateRaw(raw); };
+    if (!window.DecompressionStream || window.KODNO_SOFT_INFLATE) return Promise.resolve().then(soft);
+    try { return new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).arrayBuffer().then(function (b) { return new Uint8Array(b); }, soft); } catch (e) { return Promise.resolve().then(soft); }
   }
   /* ---------- xlsx writer ---------- */
   function sheetXml(rows, o) {
@@ -2478,97 +2515,312 @@ if (typeof module !== "undefined") module.exports = KodnoStudioUI;
     var n = Math.round((d1 - d0) / 86400000), m = ((n % 4) + 4) % 4;
     return { due: m === 0, left: m === 0 ? 0 : 4 - m };
   }
+  function chunks(s, n) { /* cells of at most n UTF-16 units, never splitting a surrogate pair (emoji) */
+    var out = [], p = 0; while (p < s.length) { var e = Math.min(s.length, p + n); if (e < s.length && /[\ud800-\udbff]/.test(s.charAt(e - 1))) e--; out.push(s.slice(p, e)); p = e; } return out;
+  }
+  function kodRows(forms, meta) { /* rows of the hidden _kodno sheet: meta, then id | title | key | checksum | json chunks */
+    var kod = [["marker", MARK], ["version", String(VER)], ["date", meta.date || ""], ["shift", meta.shift || ""], ["recorder", meta.recorder || ""], ["created", new Date().toISOString()], ["forms", String(forms.length)], ["checksum", ""], [], ["id", "title", "key", "checksum", "json (chunks →)"]], sums = [];
+    forms.forEach(function (f) { var cs = sum(f.raw); kod.push([f.id, f.title, f.key, cs].concat(chunks(f.raw, 30000))); sums.push(cs); });
+    kod[7][1] = sum(sums.join(","));
+    return kod;
+  }
   function buildExport(ids, meta) {
     var forms = localForms().filter(function (f) { return ids.indexOf(f.id) >= 0; });
     if (!forms.length) return null;
-    var sheets = [], used = {}, kod = [["marker", MARK], ["version", String(VER)], ["date", meta.date], ["shift", meta.shift], ["recorder", meta.recorder], ["created", new Date().toISOString()], ["forms", String(forms.length)], ["checksum", ""], [], ["id", "title", "key", "checksum", "json (chunks →)"]];
-    var sums = [];
+    var sheets = [], used = {}, kod = kodRows(forms, meta);
     forms.forEach(function (f) {
       var obj = JSON.parse(f.raw), rows = [["فیلد", "مقدار"]].concat(flat(obj.h || {}, "", []).map(function (r) { return ["سربرگ: " + r[0], r[1]]; }), flat(obj.d != null ? obj.d : (function () { var c = {}; for (var k in obj) if (k !== "h") c[k] = obj[k]; return c; })(), "", []));
       var nm = f.title.replace(/[\\\/\?\*\[\]:]/g, " ").slice(0, 28), base = nm, i = 2; while (used[nm.toLowerCase()]) nm = base.slice(0, 26) + " " + (i++);
       used[nm.toLowerCase()] = 1; sheets.push({ name: nm, rows: rows, rtl: true, head: 1, widths: [34, 50] });
-      var cs = sum(f.raw), row = [f.id, f.title, f.key, cs]; for (var p = 0; p < f.raw.length; p += 30000) row.push(f.raw.slice(p, p + 30000)); kod.push(row); sums.push(cs);
     });
     var bm = null; forms.forEach(function (f) { if (f.id === "bath-metal") bm = f; });
     var pre = [["سکشن", "شیفت تپ", "برگه"]]; [1, 2, 3].forEach(function (s) { pre.push([String(s), SECTION_SHIFT[s], bm ? "داده ارتفاع بت و فلز در برگه «" + bm.title + "»" : "این فرم در فایل نیست"]); });
     sheets.push({ name: "قبل از تپ", rows: pre.concat([[], ["تاریخ", meta.date, ""], ["شیفت", meta.shift, ""]], bm ? flat(JSON.parse(bm.raw).d || {}, "", []).map(function (r) { return [r[0], r[1], ""]; }) : []), rtl: true, head: 1, widths: [30, 30, 50] });
     sheets.push({ name: "قواعد شیفت", rows: rules(), rtl: true, head: 1, widths: [24, 70] });
-    kod[7][1] = sum(sums.join(","));
     sheets.push({ name: "_kodno", rows: kod, hidden: true });
     return xlsx(sheets);
   }
-  /* ---------- xlsx reader (only the _kodno sheet) ---------- */
-  function parseKodno(buf) {
-    return unzip(buf).then(function (z) {
-      if (!z["xl/workbook.xml"]) throw new Error("fmt");
-      var P = new DOMParser(), wb = P.parseFromString(dec(z["xl/workbook.xml"]), "application/xml"), rel = P.parseFromString(dec(z["xl/_rels/workbook.xml.rels"] || new Uint8Array()), "application/xml"), rid = null;
-      [].forEach.call(wb.getElementsByTagName("sheet"), function (s) { if (s.getAttribute("name") === "_kodno") rid = s.getAttribute("r:id") || s.getAttributeNS("http://schemas.openxmlformats.org/officeDocument/2006/relationships", "id"); });
-      if (!rid) throw new Error("fmt");
-      var tg = null; [].forEach.call(rel.getElementsByTagName("Relationship"), function (r) { if (r.getAttribute("Id") === rid) tg = r.getAttribute("Target"); });
-      var path = tg && ("xl/" + tg.replace(/^\/?(xl\/)?/, "")); if (!path || !z[path]) throw new Error("fmt");
-      var ss = []; if (z["xl/sharedStrings.xml"]) [].forEach.call(P.parseFromString(dec(z["xl/sharedStrings.xml"]), "application/xml").getElementsByTagName("si"), function (si) { ss.push([].map.call(si.getElementsByTagName("t"), function (t) { return t.textContent; }).join("")); });
-      var sh = P.parseFromString(dec(z[path]), "application/xml"), rows = [];
-      [].forEach.call(sh.getElementsByTagName("row"), function (r) {
-        var ri = +r.getAttribute("r") - 1, arr = []; rows[ri] = arr;
-        [].forEach.call(r.getElementsByTagName("c"), function (c) {
-          var ref = c.getAttribute("r") || "", m = /^([A-Z]+)/.exec(ref), ci = 0; if (m) for (var i = 0; i < m[1].length; i++) ci = ci * 26 + m[1].charCodeAt(i) - 64; ci--;
+  /* ---------- reading: any .xlsx (ours, or re-saved by Excel / WPS / LibreOffice / openpyxl) and the SpreadsheetML .xls of
+     each form's «دانلود اکسل». Every sheet is read; the hidden _kodno sheet is preferred, the readable sheets are the fallback. ---------- */
+  var NS_R = "http://schemas.openxmlformats.org/officeDocument/2006/relationships", NS_SS = "urn:schemas-microsoft-com:office:spreadsheet";
+  function byTag(el, tag) { return el.getElementsByTagNameNS("*", tag); }
+  function rid(el) {
+    var v = el.getAttributeNS(NS_R, "id"); if (v) return v;
+    for (var i = 0; i < el.attributes.length; i++) { var a = el.attributes[i]; if (a.localName === "id" && a.name.indexOf(":") > 0) return a.value; }
+    return "";
+  }
+  function fail(kind, text) { var e = new Error(text || kind); e.kind = kind; return e; }
+  function texts(el) { /* text of <t> runs, without phonetic runs */
+    var o = ""; [].forEach.call(byTag(el, "t"), function (t) { var p = t.parentNode; if (!(p && p.localName === "rPh")) o += t.textContent; }); return o;
+  }
+  function readXlsx(z) {
+    var P = new DOMParser(), X = function (n) { return z[n] ? P.parseFromString(dec(z[n]), "application/xml") : null; };
+    var wbPath = "xl/workbook.xml", root = X("_rels/.rels");
+    if (root) [].forEach.call(byTag(root, "Relationship"), function (r) { if (/\/officeDocument$/.test(r.getAttribute("Type") || "") && r.getAttribute("Target")) wbPath = r.getAttribute("Target").replace(/^\//, ""); });
+    var wb = X(wbPath); if (!wb) throw fail("notexcel");
+    var dir = wbPath.replace(/[^\/]*$/, ""), rel = X(dir + "_rels/" + wbPath.slice(dir.length) + ".rels"), tg = {}, ssPath = dir + "sharedStrings.xml";
+    var res = function (t) { t = String(t || "").replace(/\\/g, "/"); if (t.charAt(0) === "/") return t.slice(1); var o = []; (dir + t).split("/").forEach(function (p) { if (p === "..") o.pop(); else if (p && p !== ".") o.push(p); }); return o.join("/"); };
+    if (rel) [].forEach.call(byTag(rel, "Relationship"), function (r) { tg[r.getAttribute("Id")] = r.getAttribute("Target") || ""; if (/\/sharedStrings$/.test(r.getAttribute("Type") || "")) ssPath = res(r.getAttribute("Target")); });
+    var ss = [], sd = X(ssPath); if (sd) [].forEach.call(byTag(sd, "si"), function (si) { ss.push(texts(si)); });
+    var sheets = [];
+    [].forEach.call(byTag(wb, "sheet"), function (s) {
+      var doc = X(res(tg[rid(s)])); if (!doc) return;
+      var rows = [], seq = 0;
+      [].forEach.call(byTag(doc, "row"), function (r) {
+        var ri = +r.getAttribute("r"); ri = ri > 0 ? ri - 1 : seq; seq = ri + 1;
+        var arr = [], next = 0;
+        [].forEach.call(byTag(r, "c"), function (c) {
+          var m = /^([A-Za-z]+)/.exec(c.getAttribute("r") || ""), ci = next;
+          if (m) { ci = 0; var L = m[1].toUpperCase(); for (var i = 0; i < L.length; i++) ci = ci * 26 + L.charCodeAt(i) - 64; ci--; }
+          next = ci + 1;
           var t = c.getAttribute("t"), v = "";
-          if (t === "inlineStr") v = [].map.call(c.getElementsByTagName("t"), function (x) { return x.textContent; }).join("");
-          else { var ve = c.getElementsByTagName("v")[0]; v = ve ? ve.textContent : ""; if (t === "s") v = ss[+v] || ""; }
+          if (t === "inlineStr") { var is = byTag(c, "is")[0]; v = is ? texts(is) : ""; }
+          else { var ve = byTag(c, "v")[0]; v = ve ? ve.textContent : ""; if (t === "s") v = ss[+v] || ""; }
           arr[ci] = v;
         });
+        rows[ri] = arr;
       });
-      return rows;
+      sheets.push({ name: s.getAttribute("name") || "", hidden: /hidden/i.test(s.getAttribute("state") || ""), rows: rows });
+    });
+    return sheets;
+  }
+  function readSml(text) { /* SpreadsheetML 2003 (.xls written as XML by the forms) */
+    var doc = new DOMParser().parseFromString(text.replace(/^\ufeff/, ""), "application/xml");
+    if (byTag(doc, "parsererror").length || !byTag(doc, "Worksheet").length) throw fail("notexcel");
+    var at = function (el, n) { return el.getAttributeNS(NS_SS, n) || el.getAttribute("ss:" + n) || ""; };
+    return [].map.call(byTag(doc, "Worksheet"), function (ws) {
+      var rows = [], ri = 0, vis = byTag(ws, "Visible")[0];
+      [].forEach.call(byTag(ws, "Row"), function (r) {
+        var ix = +at(r, "Index"); if (ix > 0) ri = ix - 1;
+        var arr = [], ci = 0;
+        [].forEach.call(byTag(r, "Cell"), function (c) { var cx = +at(c, "Index"); if (cx > 0) ci = cx - 1; var d = byTag(c, "Data")[0]; arr[ci] = d ? d.textContent : ""; ci += 1 + (+at(c, "MergeAcross") || 0); });
+        rows[ri++] = arr;
+      });
+      return { name: at(ws, "Name"), hidden: !!(vis && /hidden/i.test(vis.textContent)), rows: rows };
     });
   }
-  function readExchange(buf) { /* -> Promise<{meta, forms:[{id,title,key,raw,obj}]}> rejects with Persian message */
-    return parseKodno(buf).catch(function () { throw new Error("این فایل، فایل تبادل شیفت کدنو نیست یا خراب است. فایلی را که از «ارسال به شیفت بعد» ساخته شده انتخاب کنید."); }).then(function (rows) {
-      var g = function (k) { for (var i = 0; i < rows.length; i++) if (rows[i] && rows[i][0] === k) return rows[i][1] || ""; return ""; };
-      if (g("marker") !== MARK) throw new Error("این فایل، فایل تبادل شیفت کدنو نیست.");
-      var v = +g("version"); if (!(v >= 1)) throw new Error("نسخه فایل نامعلوم است.");
-      if (v > VER) throw new Error("این فایل با نسخه جدیدتری از برنامه ساخته شده. برنامه فرم‌ها را به‌روز کنید و دوباره امتحان کنید.");
-      var forms = [], sums = [], start = -1; rows.forEach(function (r, i) { if (r && r[0] === "id" && r[3] === "checksum") start = i; });
-      if (start < 0) throw new Error("فایل ناقص است.");
-      for (var i = start + 1; i < rows.length; i++) {
-        var r = rows[i]; if (!r || !r[0]) continue;
-        var raw = r.slice(4).join(""), obj = null; try { obj = JSON.parse(raw); } catch (e) {}
-        if (!obj || sum(raw) !== r[3]) throw new Error("فایل خراب یا دستکاری شده است (جمع کنترلی فرم «" + (r[1] || r[0]) + "» نمی‌خواند). از شیفت قبل دوباره بخواهید بفرستد.");
-        forms.push({ id: r[0], title: r[1] || r[0], key: r[2], raw: raw, obj: obj }); sums.push(r[3]);
-      }
-      if (!forms.length || sum(sums.join(",")) !== g("checksum")) throw new Error("فایل خراب یا ناقص است (جمع کنترلی کل فایل نمی‌خواند).");
-      return { meta: { date: g("date"), shift: g("shift"), recorder: g("recorder"), created: g("created") }, forms: forms };
+  function readWorkbook(buf) { /* -> Promise<[{name, hidden, rows}]> */
+    var u = new Uint8Array(buf);
+    if (u.length > 4 && u[0] === 0x50 && u[1] === 0x4b) return unzip(buf).then(function (z) { return readXlsx(z); }, function () { throw fail("broken"); });
+    if (u.length > 8 && u[0] === 0xD0 && u[1] === 0xCF && u[2] === 0x11 && u[3] === 0xE0) return Promise.reject(fail("biff"));
+    var head = dec(u.subarray(0, Math.min(u.length, 4000)));
+    if (/<Workbook[\s>]/.test(head) || head.indexOf(NS_SS) >= 0) return Promise.resolve().then(function () { return readSml(dec(u)); });
+    return Promise.reject(fail("notexcel"));
+  }
+  /* ---------- which forms are in the file ---------- */
+  function allDefs() { /* every form of the catalogue, also the ones this edition hides */
+    var out = defs().slice(), have = {}; out.forEach(function (d) { have[d.id] = 1; });
+    try { ((window.KodnoSchema && KodnoSchema.current && KodnoSchema.current()) || {}).forms.forEach(function (d) { if (d && d.id && !have[d.id]) { have[d.id] = 1; out.push({ id: d.id, title: d.title, off: true }); } }); } catch (e) {}
+    return out;
+  }
+  function offList() { try { return (typeof FORMS_OFF !== "undefined" && FORMS_OFF) || []; } catch (e) { return []; } }
+  function norm(s) { return String(s == null ? "" : s).replace(/[\\\/\?\*\[\]:]/g, " ").replace(/ي/g, "ی").replace(/ك/g, "ک").replace(/[\u200c\u200e\u200f]/g, "").replace(/\s+/g, " ").trim().toLowerCase(); }
+  function sheetName(t) { return String(t).replace(/[\\\/\?\*\[\]:]/g, " ").slice(0, 28); } /* as buildExport names a form's sheet */
+  function formOfSheet(name) {
+    var n = norm(name), m = / (\d+)$/.exec(n), hit = null;
+    allDefs().forEach(function (d) { var t = norm(sheetName(d.title || d.id)); if (!hit && (t === n || norm(d.title) === n || norm(d.id) === n)) hit = d; });
+    if (!hit && m) { var b = n.slice(0, -m[0].length); allDefs().forEach(function (d) { if (!hit && norm(sheetName(d.title || d.id).slice(0, 26)) === b) hit = d; }); }
+    return hit;
+  }
+  function kodnoRead(rows) {
+    var g = function (k) { for (var i = 0; i < rows.length; i++) if (rows[i] && rows[i][0] === k) return rows[i][1] || ""; return ""; };
+    if (g("marker") !== MARK) return null;
+    var v = +g("version"); if (v > VER) throw fail("newer", "این فایل با نسخهٔ جدیدتری از برنامه ساخته شده. برنامهٔ فرم‌ها را به‌روز کنید و دوباره امتحان کنید.");
+    var recs = [], start = -1; rows.forEach(function (r, i) { if (r && r[0] === "id" && r[3] === "checksum") start = i; });
+    for (var i = start + 1; start >= 0 && i < rows.length; i++) {
+      var r = rows[i]; if (!r || !r[0]) continue;
+      var raw = r.slice(4).map(function (x) { return x == null ? "" : x; }).join(""), obj = null; try { obj = JSON.parse(raw); } catch (e) {}
+      recs.push({ id: r[0], title: r[1] || r[0], key: r[2], raw: raw, obj: obj && typeof obj === "object" ? obj : null, ok: !!obj && sum(raw) === r[3] });
+    }
+    return { meta: { date: g("date"), shift: g("shift"), recorder: g("recorder"), created: g("created") }, recs: recs };
+  }
+  /* readable sheet («فیلد | مقدار», written by flat()) -> the stored object; types (number / yes-no) follow a template */
+  var STD_TPL = { ask: false, mseq: 0, off: { "*": true }, allb: { "*": true } };
+  function toks(path) { var t = []; String(path).replace(/\[(\d+)\]|([^.\[\]]+)/g, function (_, i, k) { t.push(i != null && i !== "" ? +i - 1 : k); return ""; }); return t; }
+  function tplType(node, ts) {
+    for (var i = 0; i < ts.length; i++) {
+      if (node == null || typeof node !== "object") return undefined;
+      var k = ts[i];
+      if (Array.isArray(node)) { if (node[k] !== undefined) node = node[k]; else { var rest = ts.slice(i + 1), got; for (var j = 0; j < node.length && got === undefined; j++) got = tplType(node[j], rest); return got; } }
+      else node = node[k] !== undefined ? node[k] : node["*"];
+    }
+    return node == null ? undefined : typeof node;
+  }
+  function typed(v, ty) {
+    if (ty === "boolean") return v === "بله" || v === "true" || v === "TRUE" || v === "1";
+    if (ty === "number") { var n = Number(String(v).replace(/[۰-۹]/g, function (d) { return "۰۱۲۳۴۵۶۷۸۹".indexOf(d); })); return isFinite(n) ? n : v; }
+    return String(v);
+  }
+  function unflat(rows, tpl) {
+    var h = {}, d = {}, n = 0;
+    (rows || []).slice(1).forEach(function (r) {
+      if (!r || r[0] == null || r[0] === "" || r[1] == null || r[1] === "") return;
+      var p = String(r[0]), v = String(r[1]), m = /^سربرگ: (.+)$/.exec(p);
+      if (m) { h[m[1]] = v; n++; return; }
+      var ts = toks(p); if (!ts.length) return;
+      var ty = tplType(tpl && tpl.d, ts); if (ty === undefined) ty = tplType(STD_TPL, ts);
+      var o = d;
+      for (var i = 0; i < ts.length - 1; i++) { var k = ts[i]; if (o[k] == null || typeof o[k] !== "object") o[k] = typeof ts[i + 1] === "number" ? [] : {}; o = o[k]; }
+      o[ts[ts.length - 1]] = typed(v, ty); n++;
     });
+    (function fill(x) { if (Array.isArray(x)) for (var i = 0; i < x.length; i++) { if (x[i] === undefined) x[i] = ""; else fill(x[i]); } else if (x && typeof x === "object") for (var k in x) fill(x[k]); })(d);
+    if (!n) return null;
+    if (isObj(tpl) && !("d" in tpl)) { d.h = h; return d; } /* a form stored without «d» (its readable sheet holds the top level) */
+    return { h: h, d: d };
+  }
+  function localObj(key) { try { var r = LS.getItem(key); return r ? JSON.parse(r) : null; } catch (e) { return null; } }
+  function errText(e) {
+    var k = e && e.kind;
+    if (k === "biff") return "این فایل در برنامهٔ اکسل/WPS با قالب قدیمی «xls» ذخیره شده و خوانده نمی‌شود. همان فایل اصلی که برنامه ساخته را بفرستید، یا در اکسل با «Save as» قالب «xlsx» را انتخاب کنید.";
+    if (k === "broken") return "فایل خراب یا ناقص است (احتمالاً کامل دانلود نشده). دوباره از شیفت قبل بخواهید بفرستد.";
+    if (k === "newer" || k === "empty") return e.message;
+    return "این فایل اکسلِ برنامهٔ فرم‌ها نیست. فایلی را انتخاب کنید که خود برنامه ساخته («ارسال به شیفت بعد» یا «دانلود اکسل» داخل هر فرم).";
+  }
+  function readExchange(buf) { /* -> Promise<{meta, forms:[{id,title,key,obj,src,def,off}], notes:[]}>; rejects with a Persian message */
+    return readWorkbook(buf).then(function (sheets) {
+      var kod = null, notes = [], byId = {}, forms = [], meta = { date: "", shift: "", recorder: "" };
+      sheets.forEach(function (s) { if (!kod && s.name === "_kodno") kod = kodnoRead(s.rows); });
+      if (!kod) sheets.forEach(function (s) { if (!kod) kod = kodnoRead(s.rows); }); /* sheet renamed by some app */
+      if (kod) meta = kod.meta;
+      else sheets.forEach(function (s) { if (s.name === "قبل از تپ") s.rows.forEach(function (r) { if (r && r[0] === "تاریخ") meta.date = r[1] || ""; if (r && r[0] === "شیفت") meta.shift = r[1] || ""; }); });
+      var readable = {}; sheets.forEach(function (s) {
+        if (s.name === "_kodno" || s.name === "قبل از تپ" || s.name === "قواعد شیفت") return;
+        var hd = s.rows[0] || []; if (String(hd[0] || "").trim() !== "فیلد" || String(hd[1] || "").trim() !== "مقدار") return;
+        var d = formOfSheet(s.name); if (d && !readable[d.id]) readable[d.id] = s;
+      });
+      var add = function (id, title, obj, src) { if (byId[id]) return; var d = null; allDefs().forEach(function (x) { if (x.id === id) d = x; }); byId[id] = 1; forms.push({ id: id, title: d ? d.title || title : title, key: mainKey(id), obj: obj, src: src, def: d }); };
+      (kod ? kod.recs : []).forEach(function (r) {
+        if (r.ok && r.key === mainKey(r.id)) { add(r.id, r.title, r.obj, "json"); return; }
+        var s = readable[r.id], o = s && unflat(s.rows, r.obj || localObj(mainKey(r.id)));
+        if (o) { add(r.id, r.title, o, "sheet"); notes.push("فرم «" + r.title + "»: بخش پنهان فایل دست خورده بود؛ از برگهٔ خوانای همان فرم پر شد."); }
+        else notes.push("فرم «" + r.title + "»: اطلاعاتش در فایل خراب شده و خوانده نشد.");
+      });
+      Object.keys(readable).forEach(function (id) { if (byId[id]) return; var o = unflat(readable[id].rows, localObj(mainKey(id))); if (o) add(id, readable[id].name, o, "sheet"); });
+      if (!kod && forms.length) notes.push("بخش پنهان فایل (پس از باز و ذخیره شدن در برنامهٔ دیگری) پیدا نشد؛ فرم‌ها از برگه‌های خوانا پر شد.");
+      if (!forms.length) throw fail("empty", notes.length ? notes.join(" ") : "در این فایل اطلاعات هیچ فرمی پیدا نشد. اگر این اکسلِ گزارش یک فرم با نسخهٔ قبلی برنامه است، اطلاعات فرم داخلش ذخیره نشده؛ از «ارسال به شیفت بعد» فایل تازه بسازید.");
+      return { meta: meta, forms: forms, notes: notes };
+    }).catch(function (e) { if (!e || !e.kind) try { console.warn("kodno read", e); } catch (x) {} throw new Error(errText(e)); });
   }
   /* ---------- merge by field id ---------- */
   function same(a, b) { return JSON.stringify(a) === JSON.stringify(b); }
-  function merge(loc, rem, st, keepLocal) { /* returns merged; st.filled / st.conflicts counters */
-    if (empty(loc)) { if (!empty(rem)) st.filled++; return empty(rem) ? loc : rem; }
+  function recKey(x) { return x && typeof x === "object" && !Array.isArray(x) ? (x.id != null ? "id:" + x.id : x.pot != null && x.pot !== "" ? "pot:" + x.pot + "|" + (x.t || x.time || "") : null) : null; }
+  function uniq(list) { var s = {}, ok = true; list.forEach(function (x) { var k = recKey(x); if (k == null || s[k]) ok = false; s[k] = 1; }); return ok; }
+  /* st: filled (cells), added (records), conflicts, rows {pot: 1}; level 0 = top of the stored object, 1 = state scalars (gpot, mseq …) */
+  function merge(loc, rem, st, takeFile, path, lvl) {
+    path = path || []; lvl = lvl || 0;
+    if (empty(loc)) { if (!empty(rem)) fillCount(rem, st, path); return empty(rem) ? loc : rem; }
     if (empty(rem) || same(loc, rem)) return loc;
     if (Array.isArray(loc) && Array.isArray(rem)) {
-      if (loc.some(function (x) { return x && typeof x === "object"; }) || rem.some(function (x) { return x && typeof x === "object"; })) { /* list of records: add the ones that are missing */
-        var out = loc.slice(); rem.forEach(function (x) { if (!out.some(function (y) { return same(x, y); })) { out.push(x); st.filled++; } }); return out;
+      if (loc.some(isObj) || rem.some(isObj)) { /* list of records */
+        var out = loc.slice(), keyed = uniq(loc) && uniq(rem);
+        rem.forEach(function (x) {
+          if (out.some(function (y) { return same(x, y); })) return;
+          var k = keyed && recKey(x), j = -1; if (k) out.forEach(function (y, i) { if (recKey(y) === k) j = i; });
+          if (j >= 0) out[j] = merge(out[j], x, st, takeFile, path.concat(j), lvl + 1); else { out.push(x); st.added++; }
+        });
+        return out;
       }
-      var n = Math.max(loc.length, rem.length), o = []; for (var i = 0; i < n; i++) o[i] = merge(loc[i], rem[i], st, keepLocal); return o;
+      var n = Math.max(loc.length, rem.length), o = []; for (var i = 0; i < n; i++) o[i] = merge(loc[i], rem[i], st, takeFile, path.concat(i), lvl + 1); return o;
     }
-    if (loc && rem && typeof loc === "object" && typeof rem === "object" && !Array.isArray(loc) && !Array.isArray(rem)) {
-      var m = {}, k; for (k in loc) m[k] = loc[k]; for (k in rem) m[k] = merge(loc[k], rem[k], st, keepLocal); return m;
+    if (isObj(loc) && isObj(rem)) { var m = {}, k2; for (k2 in loc) m[k2] = loc[k2]; for (k2 in rem) m[k2] = merge(loc[k2], rem[k2], st, takeFile, path.concat(k2), lvl + 1); return m; }
+    if (lvl <= 2 && path[0] === "d" || lvl <= 1) { /* screen state (current pot, counters, flags): never a question */
+      if (typeof loc === "number" && typeof rem === "number" && /seq$/.test(String(path[path.length - 1]))) return Math.max(loc, rem);
+      return loc;
     }
-    st.conflicts++; return keepLocal ? loc : rem;
+    st.conflicts++; return takeFile ? rem : loc;
   }
-  function plan(x) { /* per form: stats with keepLocal merge */
+  function fillCount(v, st, path) { /* a whole branch arrives on an empty phone: count its cells, pots and records */
+    if (Array.isArray(v) && v.some(isObj)) { v.forEach(function (x) { if (!empty(x)) st.added++; }); return; }
+    if (v && typeof v === "object") { var ks = Array.isArray(v) ? v.map(function (_, i) { return i; }) : Object.keys(v); ks.forEach(function (k) { if (!empty(v[k])) fillCount(v[k], st, path.concat(k)); }); return; }
+    st.filled++; mark(st, path);
+  }
+  function isObj(x) { return !!x && typeof x === "object" && !Array.isArray(x); }
+  function mark(st, path) { if (path[0] === "d" && (path[1] === "rows" || path[1] === "grid") && path[2] != null) st.rows[path[2]] = 1; }
+  function mergeForm(loc, rem, takeFile) { /* header: fill empty fields only (the name, shift and date on this phone stay) */
+    var st = { filled: 0, added: 0, conflicts: 0, rows: {} }, out = {}, k;
+    loc = isObj(loc) ? loc : {}; rem = isObj(rem) ? rem : {};
+    for (k in loc) out[k] = loc[k];
+    if (isObj(rem.h)) { var h = {}; for (k in (loc.h || {})) h[k] = loc.h[k]; for (k in rem.h) if (empty(h[k]) && !empty(rem.h[k])) h[k] = rem.h[k]; out.h = h; }
+    for (k in rem) if (k !== "h") out[k] = merge(loc[k], rem[k], st, takeFile, [k], 0);
+    return { obj: out, st: st };
+  }
+  function plan(x) {
     return x.forms.map(function (f) {
-      var raw = LS.getItem(f.key), st = { filled: 0, conflicts: 0 }, loc = null;
-      if (f.key !== mainKey(f.id)) return { f: f, bad: true, st: st };
-      try { loc = raw ? JSON.parse(raw) : null; } catch (e) { loc = null; }
-      merge(loc == null ? {} : loc, f.obj, st, true);
-      return { f: f, st: st, isNew: loc == null };
+      var off = !f.def || f.def.off || offList().indexOf(f.id) >= 0;
+      if (off) return { f: f, skip: f.def ? "در این نسخهٔ فرم‌ها نیست" : "این فرم در این گوشی نیست (فهرست فرم‌ها را به‌روز کنید)" };
+      var loc = localObj(f.key);
+      return { f: f, st: mergeForm(loc, f.obj, false).st, isNew: loc == null };
     });
   }
   function apply(entry, takeFile) {
-    var st = { filled: 0, conflicts: 0 }, raw = LS.getItem(entry.f.key), loc = null; try { loc = raw ? JSON.parse(raw) : null; } catch (e) {}
-    var m = merge(loc == null ? {} : loc, entry.f.obj, st, !takeFile); LS.setItem(entry.f.key, JSON.stringify(m)); return st;
+    var r = mergeForm(localObj(entry.f.key), entry.f.obj, takeFile); LS.setItem(entry.f.key, JSON.stringify(r.obj)); return r.st;
   }
+  /* ---------- automatic import: detect forms -> fill -> short summary with one undo ---------- */
+  var LAST = "aluma-xchg-last-v1";
+  function line(e, st, takeFile) {
+    var t = e.f.title, pots = Object.keys(st.rows), parts = [];
+    if (pots.length) parts.push(fa(pots.length) + (pots.every(function (p) { return /^\d{3,5}$/.test(en(p)); }) ? " دیگ" : " ردیف") + " پر شد");
+    if (st.added) parts.push(fa(st.added) + " مورد اضافه شد");
+    if (!pots.length && st.filled) parts.push(fa(st.filled) + " خانه پر شد");
+    if (!parts.length) parts.push(e.isNew ? "پر شد" : "چیز تازه‌ای نداشت");
+    if (st.conflicts) parts.push(fa(st.conflicts) + " خانهٔ متفاوت: " + (takeFile ? "عدد فایل جایگزین شد" : "عدد این گوشی ماند"));
+    return "فرم " + t + ": " + parts.join("، ");
+  }
+  function ask(html, buttons) { /* one question, Promise<value> */
+    return new Promise(function (res) {
+      var o = overlay(html + '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">' + buttons.map(function (b, i) { return '<button type="button" class="btn" data-a="' + i + '">' + esc(b[0]) + "</button>"; }).join("") + "</div>");
+      [].forEach.call(o.querySelectorAll("[data-a]"), function (b) { b.onclick = function () { o.remove(); res(buttons[+b.getAttribute("data-a")][1]); }; });
+    });
+  }
+  function tell(text) { return ask("<h3>دریافت فایل اکسل</h3><p>" + esc(text) + "</p>", [["باشه", 1]]); }
+  function runImport(file, st) {
+    var say = function (t) { if (st) st.textContent = t; };
+    if (!file) return Promise.resolve();
+    say("در حال خواندن فایل…");
+    return new Promise(function (res, rej) { var r = new FileReader(); r.onload = function () { res(r.result); }; r.onerror = function () { rej(new Error("فایل خوانده نشد. دوباره انتخاب کنید.")); }; r.readAsArrayBuffer(file); })
+      .then(readExchange).then(function (x) {
+        var flushed = false; try { if (window.kodnoFlushForm) flushed = !!window.kodnoFlushForm(); } catch (e) {} /* the open form saves what was typed, so the merge sees it */
+        var reloadSoon = function () { if (flushed) location.reload(); };
+        var pl = plan(x), go = pl.filter(function (e) { return !e.skip; }), skip = pl.filter(function (e) { return e.skip; });
+        var nc = 0, cf = []; go.forEach(function (e) { nc += e.st.conflicts; if (e.st.conflicts) cf.push(e.f.title); });
+        if (!go.length) { say(""); return tell("فرم‌های این فایل در این نسخه نیستند: " + skip.map(function (e) { return e.f.title; }).join("، ") + ". اطلاعاتی عوض نشد.").then(function () { reloadSoon(); }); }
+        var q = !nc ? Promise.resolve(false) : ask("<h3>دریافت فایل اکسل</h3><p>" + esc("در " + fa(nc) + " خانه (" + cf.join("، ") + ") عدد فایل با عدد این گوشی فرق دارد. بقیهٔ خانه‌های خالی خودکار پر می‌شوند. در خانه‌های متفاوت کدام بماند؟") + "</p>", [["عدد این گوشی بماند", false], ["عدد فایل جایگزین شود", true], ["انصراف", null]]);
+        return q.then(function (takeFile) {
+          if (takeFile === null) { say("دریافت فایل لغو شد؛ چیزی عوض نشد."); reloadSoon(); return; }
+          var undo = {}; go.forEach(function (e) { undo[e.f.key] = LS.getItem(e.f.key); });
+          var lines = go.map(function (e) { return line(e, apply(e, takeFile), takeFile); });
+          skip.forEach(function (e) { lines.push("فرم " + e.f.title + ": " + e.skip + "؛ اطلاعاتش در فایل می‌ماند و چیزی پاک نشد."); });
+          var rec = { at: Date.now(), meta: x.meta, lines: lines, notes: x.notes, undo: undo, show: 1, file: file.name || "" }, kept = false;
+          try { LS.setItem(LAST, JSON.stringify(rec)); kept = true; } catch (e) {}
+          if (!kept) { try { sessionStorage.setItem(LAST, JSON.stringify(rec)); kept = true; } catch (e) {} }
+          if (!kept) { rec.undo = null; try { sessionStorage.setItem(LAST, JSON.stringify(rec)); } catch (e) {} }
+          try { LS.setItem(REC, JSON.stringify({ at: rec.at, meta: x.meta, n: go.length })); } catch (e) {}
+          location.reload();
+        });
+      }).catch(function (e) { try { console.warn("kodno import", e); } catch (x) {} say(e.message); return tell(e.message); });
+  }
+  function lastRec() { var r = null; try { r = JSON.parse(LS.getItem(LAST) || sessionStorage.getItem(LAST) || "null"); } catch (e) {} return r; }
+  function saveRec(r) { try { LS.setItem(LAST, JSON.stringify(r)); } catch (e) { try { LS.removeItem(LAST); sessionStorage.setItem(LAST, JSON.stringify(r)); } catch (x) {} } }
+  function undoLast() {
+    var r = lastRec(); if (!r || !r.undo) return false;
+    Object.keys(r.undo).forEach(function (k) { if (!/^(aluma-|pot-record-draft-v2$)/.test(k)) return; if (r.undo[k] == null) LS.removeItem(k); else LS.setItem(k, r.undo[k]); });
+    try { LS.removeItem(LAST); sessionStorage.removeItem(LAST); sessionStorage.setItem("aluma-xchg-undone", "1"); } catch (e) {}
+    return true;
+  }
+  function showSummary() {
+    try { if (sessionStorage.getItem("aluma-xchg-undone")) { sessionStorage.removeItem("aluma-xchg-undone"); tell("دریافت فایل برگردانده شد؛ فرم‌ها مثل قبل از دریافت هستند."); return; } } catch (e) {}
+    var r = lastRec(); if (!r || !r.show) return;
+    r.show = 0; saveRec(r);
+    var m = r.meta || {}, head = [m.date ? "تاریخ " + fa(m.date) : "", m.shift ? "شیفت " + m.shift : "", m.recorder || ""].filter(Boolean).join(" · ");
+    var o = overlay('<h3>فایل اکسل دریافت شد</h3>' + (head ? "<p>" + esc(head) + "</p>" : "") + '<ul class="x-xsum" style="padding-inline-start:18px;line-height:1.9">' + r.lines.map(function (l) { return "<li>" + esc(l) + "</li>"; }).join("") + "</ul>" +
+      (r.notes && r.notes.length ? '<p style="opacity:.75;font-size:.9em">' + esc(r.notes.join(" ")) + "</p>" : "") +
+      '<div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn" id="xg-done">باشه</button>' + (r.undo ? '<button type="button" class="btn" id="xg-undo">برگرداندن (لغو دریافت)</button>' : "<small>برگرداندن ممکن نیست (حافظهٔ گوشی پر است).</small>") + "</div>");
+    o.querySelector("#xg-done").onclick = function () { o.remove(); };
+    var u = o.querySelector("#xg-undo"); if (u) u.onclick = function () { if (undoLast()) location.reload(); };
+  }
+  if (document.readyState === "complete") setTimeout(showSummary, 0); else window.addEventListener("load", function () { setTimeout(showSummary, 0); });
   /* ---------- UI ---------- */
+  var ACCEPT = ".xlsx,.xls,.xml,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,application/octet-stream";
   function b64(blob) { return new Promise(function (res, rej) { var r = new FileReader(); r.onload = function () { res(String(r.result).split(",")[1] || ""); }; r.onerror = rej; r.readAsDataURL(blob); }); }
   function deliver(blob, name, st) {
     var f = null; try { f = new File([blob], name, { type: blob.type }); } catch (e) {}
@@ -2579,9 +2831,16 @@ if (typeof module !== "undefined") module.exports = KodnoStudioUI;
   function overlay(html) { var o = document.createElement("div"); o.className = "x-xo"; o.setAttribute("role", "dialog"); o.style.cssText = "position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center"; o.innerHTML = '<div style="background:var(--card,#fff);color:inherit;max-width:560px;width:100%;max-height:88vh;overflow:auto;border-radius:18px 18px 0 0;padding:16px" dir="rtl">' + html + "</div>"; document.body.appendChild(o); return o; }
   function stamp() { var d = new Date(); return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2); }
   function curShift() { var h = new Date().getHours(); return h >= 6 && h < 14 ? "صبح" : h >= 14 && h < 22 ? "عصر" : "شب"; }
+  function wireInput(inp, st) { inp.addEventListener("change", function () { var f = inp.files && inp.files[0]; inp.value = ""; runImport(f, st); }); }
+  /* the upload button inside every form (backbar): fills every form found in the file, not only this one */
+  function uploadButton() { return '<label class="btn x-xup" style="white-space:nowrap;flex:none" title="فایل اکسلی که برنامه ساخته را بدهید؛ فرم‌هایش خودکار پر می‌شوند">⤒ بارگذاری اکسل<input type="file" data-xg-up accept="' + ACCEPT + '" hidden /></label>'; }
+  function wireUpload(el) {
+    var crowded = !!el.querySelector("[data-edit-form]"); /* full edition: short label next to «ویرایش فرم» */
+    [].forEach.call(el.querySelectorAll("[data-xg-up]"), function (i) { if (crowded && i.previousSibling) { i.previousSibling.textContent = "⤒ اکسل"; i.parentNode.setAttribute("aria-label", "بارگذاری فایل اکسل"); } wireInput(i, null); });
+  }
   window.shiftExchangeCard = function () {
-    var di = dueInfo(new Date()), line = !LS.getItem(BASE) ? "تاریخ مبنای دمای بت را یک بار در «تنظیمات تبادل» وارد کنید." : (di.due ? "امروز نوبت دمای بت است (هر سکشن در شیفت خودش، قبل از تپ)." : "نوبت بعدی دمای بت: " + fa(di.left) + " روز دیگر.");
-    return '<div class="x-vcard x-xchg"><span class="x-vico">' + icon("layers", 22) + '</span><div class="x-vcopy"><b>تبادل شیفت با اکسل</b><small id="xg-st">آخر شیفت «ارسال به شیفت بعد» را بزنید؛ شیفت بعد «دریافت از شیفت قبل». ' + esc(line) + '</small></div><div style="display:flex;gap:6px;flex-wrap:wrap"><button type="button" class="btn" id="xg-send">ارسال به شیفت بعد</button><label class="btn">دریافت از شیفت قبل<input type="file" id="xg-load" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden /></label><button type="button" class="btn" id="xg-set">تنظیمات تبادل</button></div></div>';
+    var di = dueInfo(new Date()), line0 = !LS.getItem(BASE) ? "تاریخ مبنای دمای بت را یک بار در «تنظیمات تبادل» وارد کنید." : (di.due ? "امروز نوبت دمای بت است (هر سکشن در شیفت خودش، قبل از تپ)." : "نوبت بعدی دمای بت: " + fa(di.left) + " روز دیگر.");
+    return '<div class="x-vcard x-xchg"><span class="x-vico">' + icon("layers", 22) + '</span><div class="x-vcopy"><b>تبادل شیفت با اکسل</b><small id="xg-st">آخر شیفت «ارسال به شیفت بعد» را بزنید؛ شیفت بعد فایل را با «دریافت فایل اکسل» بدهد تا فرم‌ها خودکار پر شوند. ' + esc(line0) + '</small></div><div style="display:flex;gap:6px;flex-wrap:wrap"><button type="button" class="btn" id="xg-send">ارسال به شیفت بعد</button><label class="btn">دریافت فایل اکسل<input type="file" id="xg-load" accept="' + ACCEPT + '" hidden /></label><button type="button" class="btn" id="xg-set">تنظیمات تبادل</button></div></div>';
   };
   window.shiftExchangeWire = function (w) {
     var st = w.querySelector("#xg-st"), sd = w.querySelector("#xg-send"), ld = w.querySelector("#xg-load"), se = w.querySelector("#xg-set"); if (!sd) return;
@@ -2603,29 +2862,18 @@ if (typeof module !== "undefined") module.exports = KodnoStudioUI;
       o.querySelector("#xg-x").onclick = function () { o.remove(); };
       o.querySelector("#xg-ok").onclick = function () { var v = o.querySelector("#xg-base").value; if (/^\d{4}-\d\d-\d\d$/.test(v)) LS.setItem(BASE, v); else LS.removeItem(BASE); o.remove(); location.reload(); };
     });
-    ld.addEventListener("change", function () {
-      var file = ld.files && ld.files[0]; if (!file) return;
-      var r = new FileReader(); r.onerror = function () { st.textContent = "فایل خوانده نشد."; };
-      r.onload = function () {
-        readExchange(r.result).then(function (x) {
-          var pl = plan(x), o = overlay("<h3>دریافت از شیفت قبل</h3><p>" + esc("تاریخ " + x.meta.date + " · شیفت " + x.meta.shift + (x.meta.recorder ? " · " + x.meta.recorder : "")) + "</p>" + pl.map(function (e, i) {
-            var d = e.bad ? "این فرم در این نسخه نیست" : e.isNew ? "فرم خالی بود؛ پر می‌شود" : fa(e.st.filled) + " مورد جدید" + (e.st.conflicts ? "، " + fa(e.st.conflicts) + " مورد با اطلاعات گوشی فرق دارد (می‌ماند)" : "");
-            return '<label style="display:block;padding:6px 0"><input type="checkbox" data-i="' + i + '" ' + (e.bad ? "disabled" : "checked") + "> " + esc(e.f.title) + "<small style=\"display:block;opacity:.7\">" + esc(d) + "</small></label>";
-          }).join("") + '<p><label><input type="checkbox" id="xg-over"> در موارد متفاوت، اطلاعات فایل جایگزین شود</label></p><div style="display:flex;gap:8px"><button class="btn" id="xg-ok">اعمال</button><button class="btn" id="xg-x">انصراف</button></div>');
-          o.querySelector("#xg-x").onclick = function () { o.remove(); ld.value = ""; };
-          o.querySelector("#xg-ok").onclick = function () {
-            var over = o.querySelector("#xg-over").checked, n = 0;
-            if (over && !confirm("اطلاعات متفاوت گوشی با اطلاعات فایل عوض می‌شود. ادامه؟")) return;
-            [].forEach.call(o.querySelectorAll("[data-i]"), function (c) { if (c.checked) { apply(pl[+c.getAttribute("data-i")], over); n++; } });
-            try { LS.setItem(REC, JSON.stringify({ at: Date.now(), meta: x.meta, n: n })); } catch (e) {}
-            o.remove(); alert(fa(n) + " فرم از شیفت قبل پر شد."); location.reload();
-          };
-        }, function (e) { st.textContent = e.message; alert(e.message); ld.value = ""; });
-      };
-      r.readAsArrayBuffer(file);
-    });
+    wireInput(ld, st);
   };
-  window.KodnoXchg = { buildExport: buildExport, readExchange: readExchange, plan: plan, apply: apply, merge: merge, dueInfo: dueInfo, sum: sum, VER: VER };
+  /* hidden _kodno worksheet for the SpreadsheetML .xls of a form's own «دانلود اکسل», so that file fills the form too */
+  function smlSheet() {
+    var id = window.KODNO_FORM_ID; if (!id) return "";
+    var key = mainKey(id), raw = LS.getItem(key), o = null; if (!raw) return "";
+    try { o = JSON.parse(raw); } catch (e) { return ""; }
+    var h = (o && o.h) || {}, rows = kodRows([{ id: id, title: title(id), key: key, raw: raw }], { date: h["h-date"] || "", shift: h["h-shift"] || "", recorder: h["h-name"] || "" });
+    return '<Worksheet ss:Name="_kodno"><Table>' + rows.map(function (r) { return "<Row>" + r.map(function (v) { return '<Cell><Data ss:Type="String">' + xe(v) + "</Data></Cell>"; }).join("") + "</Row>"; }).join("") +
+      '</Table><WorksheetOptions xmlns="urn:schemas-microsoft-com:office:excel"><Visible>SheetHidden</Visible></WorksheetOptions></Worksheet>';
+  }
+  window.KodnoXchg = { buildExport: buildExport, readExchange: readExchange, plan: plan, apply: apply, merge: merge, mergeForm: mergeForm, dueInfo: dueInfo, sum: sum, VER: VER, runImport: runImport, undoLast: undoLast, uploadButton: uploadButton, wireUpload: wireUpload, smlSheet: smlSheet, inflateRaw: inflateRaw, unflat: unflat };
 })();
 
 </script>
@@ -3708,7 +3956,7 @@ function xlsXml(sheets, meta) {
   return '<?xml version="1.0" encoding="UTF-8"?>\n<?mso-application progid="Excel.Sheet"?>\n' +
     '<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet" xmlns:html="http://www.w3.org/TR/REC-html40">' +
     '<ExcelWorkbook xmlns="urn:schemas-microsoft-com:office:excel"><ActiveSheet>0</ActiveSheet></ExcelWorkbook>' +
-    "<Styles>" + styles + "</Styles>" + ws + "</Workbook>";
+    "<Styles>" + styles + "</Styles>" + ws + (window.KodnoXchg && KodnoXchg.smlSheet ? KodnoXchg.smlSheet() : "") + "</Workbook>";
 }
 function tsvText(sheets) {
   return sheets.map(function (s) {
@@ -9002,13 +9250,16 @@ function mountCtrlPots(def, root) {
     try { Voice.detach(); } catch (e) {}
     try { cur.api && cur.api.cleanup && cur.api.cleanup(); } catch (e) {}
     document.body.style.overflow = "";
-    app.innerHTML = ""; cur = null;
+    app.innerHTML = ""; cur = null; window.KODNO_FORM_ID = null;
   }
+  /* the Excel import (shift-exchange.js) saves the open form first, so the merge sees what was just typed */
+  window.kodnoFlushForm = function () { if (cur && cur.def && cur.api && cur.api.cleanup) { cur.api.cleanup(); return true; } return false; };
   function backbar(def) {
     var n = document.createElement("nav"); n.className = "x-backbar"; n.setAttribute("aria-label", "بازگشت");
     n.innerHTML = '<a class="btn" href="#/">‹ فهرست فرم‌ها</a><span>' + esc(def.title) + "</span>";
     var sf = def.id && KodnoSchema.current().forms.filter(function (x) { return x.id === def.id; })[0];
     if (sf && (sf.fields || (sf.kind === "table" && sf.cols) || (sf.kind === "grid" && sf.rows))) n.insertAdjacentHTML("beforeend", '<a class="btn" data-edit-form href="#/studio/' + def.id + '">✎ ویرایش فرم</a>');
+    if (def.id && window.KodnoXchg) { n.insertAdjacentHTML("beforeend", KodnoXchg.uploadButton()); KodnoXchg.wireUpload(n); }
     return n;
   }
   function openForm(def) {
@@ -9022,7 +9273,7 @@ function mountCtrlPots(def, root) {
     else { api = mountStd(def, w); }
     var main = w.querySelector(".main"); main.insertBefore(backbar(def), main.firstChild);
     var form = w.querySelector(".x-form"); if (form && api && !def.legacy) form.insertBefore(main.querySelector(".x-backbar"), form.firstChild);
-    cur = { def: def, api: api };
+    cur = { def: def, api: api }; window.KODNO_FORM_ID = def.id;
     if (api) Voice.attach(api, w);
     document.title = def.title;
     try { if (window.alumaRec) alumaRec.mount(def, w); } catch (e) {}
