@@ -1204,6 +1204,15 @@ input, select, textarea { font-size: 16px; }
 .fs-std .x-bc { min-width: 54px; }
 .fs-std .x-chk { width: 24px; height: 24px; accent-color: var(--fill-system-green); }
 .fs-std .x-fd { display: grid; gap: 3px; justify-items: center; }
+/* owner (2026-12-29): «تایید / عدم تایید» for every feeder + optional «توضیحات» (alumina 6 feeders, fluoride 2) */
+.fs-std .x-fap { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; margin-top: 3px; min-width: 112px; }
+.fs-std .x-fap label { display: flex; align-items: center; justify-content: center; gap: 3px; min-height: 32px; border: 1px solid var(--stroke-secondary); border-radius: 7px; font-size: 12.5px; color: var(--text-secondary); background: #fff; cursor: pointer; padding: 0 3px; white-space: nowrap; }
+.fs-std .x-fap input[type=checkbox] { width: 16px; height: 16px; margin: 0; }
+.fs-std .x-fap.is-y label.y { border-color: #1f9d5b; background: #e8f7ee; color: #0b6b3a; font-weight: 700; }
+.fs-std .x-fap.is-n label.n { border-color: #d1343e; background: #fdecee; color: #a3121f; font-weight: 700; }
+.fs-std .x-fap label.y input { accent-color: #1f9d5b; } .fs-std .x-fap label.n input { accent-color: #d1343e; }
+.fs-std .x-fap .x-apn { grid-column: 1 / -1; width: 100%; box-sizing: border-box; height: 32px; border: 1px solid var(--stroke-secondary); border-radius: 7px; font: inherit; font-size: 13px; padding: 0 6px; background: #fff; }
+.fs-std .x-fap.is-n .x-apn { border-color: #f3a3aa; }
 .fs-std .x-fs, .fs-std .x-fd select.x-cell { width: 100%; min-width: 112px; height: 36px; border-radius: 7px; border: 1px solid var(--stroke-secondary); background: var(--fill-tertiary); color: var(--text-secondary); font: var(--weight-regular) 16px/1 var(--sans); padding: 0 2px; margin-bottom: 3px; text-align: right; }
 .fs-std .x-tbl tfoot th, .fs-std .x-tbl tfoot td { background: #e8ecf1; font: var(--weight-bold) var(--size-meta)/1.2 var(--sans); color: var(--text-primary); padding: 8px 3px; }
 .fs-std .x-tbl tfoot .x-ffirst > * { border-top: 2px solid var(--navy); }
@@ -1286,6 +1295,18 @@ input, select, textarea { font-size: 16px; }
 .fs-hopper .x-pot__num { min-height: var(--tap); border: 0; border-radius: 10px; background: transparent; color: var(--text-primary); font: var(--weight-bold) var(--size-heading)/1 var(--sans); font-variant-numeric: tabular-nums; letter-spacing: 0.02em; cursor: pointer; }
 .fs-hopper .x-pot__num:hover { background: var(--hover-wash); }
 .fs-hopper .x-hops { display: grid; gap: 4px; }
+/* owner (2026-12-29): every controlled hopper gets «تایید» / «عدم تایید» + an optional «توضیحات» */
+.fs-hopper .x-apslot:empty { display: none; }
+.fs-hopper small.x-hs { display: block; font-size: 12px; color: #0b6b3a; } .fs-hopper small.x-hs.n { color: #a3121f; font-weight: 700; } .fs-hopper tr.x-hrej th, .fs-hopper tr.x-hrej td { background: #fff4f5; }
+.fs-hopper .x-apslot { display: grid; gap: 5px; }
+.fs-hopper .x-hap { display: grid; grid-template-columns: minmax(0, 1fr); gap: 3px; padding: 5px; border-radius: 9px; background: #f6f8fb; border: 1px solid var(--stroke-secondary); }
+.fs-hopper .x-hap > b { grid-column: 1 / -1; font-size: 12.5px; color: var(--text-secondary); }
+.fs-hopper .x-hap label { display: flex; align-items: center; justify-content: center; gap: 3px; min-height: 34px; border: 1px solid var(--stroke-secondary); border-radius: 7px; background: #fff; font-size: 12.5px; color: var(--text-secondary); cursor: pointer; white-space: nowrap; padding: 0 2px; }
+.fs-hopper .x-hap label input { width: 16px; height: 16px; margin: 0; }
+.fs-hopper .x-hap label.y input { accent-color: #1f9d5b; } .fs-hopper .x-hap label.n input { accent-color: #d1343e; }
+.fs-hopper .x-hap.is-y { border-color: #9ad4b3; background: #eef9f2; } .fs-hopper .x-hap.is-y label.y { border-color: #1f9d5b; color: #0b6b3a; font-weight: 700; background: #e8f7ee; }
+.fs-hopper .x-hap.is-n { border-color: #f3a3aa; background: #fff4f5; } .fs-hopper .x-hap.is-n label.n { border-color: #d1343e; color: #a3121f; font-weight: 700; background: #fdecee; }
+.fs-hopper .x-hapn { grid-column: 1 / -1; width: 100%; min-width: 0; box-sizing: border-box; height: 34px; border: 1px solid var(--stroke-secondary); border-radius: 7px; font: inherit; font-size: 14px; padding: 0 6px; background: #fff; }
 .fs-hopper .x-hop { display: flex; align-items: center; justify-content: flex-start; gap: 8px; min-height: var(--tap); padding: 0 8px; border-radius: 10px; border: 1px solid var(--stroke-secondary); background: #fff; color: var(--text-primary); font: var(--type-label); white-space: nowrap; cursor: pointer; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
 .fs-hopper .x-hop input { -webkit-appearance: none; appearance: none; display: block; position: static; opacity: 1; flex: none; width: 22px; height: 22px; margin: 0; border-radius: 6px; border: 1.5px solid #8b95a3; background: #fff center / 14px 14px no-repeat; cursor: pointer; transition: background-color var(--dur-quick) ease, border-color var(--dur-quick) ease; }
 .fs-hopper .x-hop input:checked { border-color: var(--x-accent); background-color: var(--x-accent); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E"); }
@@ -3268,9 +3289,9 @@ function pdfCss(W, H) {
     '.x-ptab td.hbc{width:42%;padding-top:1px!important;padding-bottom:1px!important}.x-hb{position:relative;direction:ltr;height:11px;background:#f3f6f9;border-radius:3px;overflow:hidden}' +
     '.x-hb u{position:absolute;top:0;bottom:0;background:#dcf2ea;border-left:1px dashed #2fa58a;border-right:1px dashed #2fa58a}.x-hb s{position:absolute;top:-1px;bottom:-1px;width:0;border-left:1.5px solid #12355b;z-index:2}' +
     '.x-hb b{position:absolute;left:0;top:2px;bottom:2px;border-radius:0 3px 3px 0;background:#1d6fb8;z-index:1}.x-hb b.hw{background:#e08a00!important}.x-hb b.hc{background:#d1343e!important}.x-hb b.hok{background:#1d6fb8!important}' +
-    '.x-hbax{display:flex;justify-content:space-between;direction:ltr;font-weight:400;font-size:.85em;opacity:.85;margin-top:1px}.x-hbl{font-weight:400;font-size:.9em}.x-hbl i{display:inline-block;width:0;height:10px;border-left:1.5px solid #12355b;vertical-align:middle;margin:0 4px}.x-hbl i.b{width:12px;border:1px dashed #2fa58a;background:#dcf2ea}' +
+    '.x-hbax{display:flex;justify-content:space-between;direction:ltr;font-weight:400;font-size:1em;opacity:.85;margin-top:1px}.x-hbl{font-weight:400;font-size:1em}.x-hbl i{display:inline-block;width:0;height:10px;border-left:1.5px solid #12355b;vertical-align:middle;margin:0 4px}.x-hbl i.b{width:12px;border:1px dashed #2fa58a;background:#dcf2ea}' +
     '.x-ptab.k2 td.n,.x-ptab.k3 td.n,.x-ptab.k4 td.n,.x-ptab.k5 td.n{width:22px}' +
-    '.x-ptab td.off{color:#9aa7b4;background:#f1f3f6!important}.x-ptab td.p.off{color:#6b7b8c}.x-ptab td.offs{color:#4b5563;background:#e5e7eb!important;font-weight:700}.x-ptab td.whys{color:#8a4d00;background:#fff7e6!important}' +
+    '.x-ptab .x-apb{display:inline-block;margin-inline-start:3px;font-weight:800;font-size:.95em}.x-ptab .x-apb.y{color:#0b6b3a}.x-ptab .x-apb.n{color:#fff;background:#d1343e;border-radius:4px;padding:0 3px}.x-ptab td.apn{background:#fdecee!important}.x-ptab td.apr{background:#fff1f2!important}.x-ptab td.apst.n{color:#a3121f;font-weight:800}.x-ptab td.apst.y{color:#0b6b3a;font-weight:700}.x-ptab td.off{color:#9aa7b4;background:#f1f3f6!important}.x-ptab td.p.off{color:#6b7b8c}.x-ptab td.offs{color:#4b5563;background:#e5e7eb!important;font-weight:700}.x-ptab td.whys{color:#8a4d00;background:#fff7e6!important}' +
     '.x-ptab .w{color:#8a4d00;background:#fff1d6!important}.x-ptab .c{color:#b01f2b;background:#fde4e7!important;font-weight:700}' +
     '.x-ppot{margin:12px 0 6px;font-size:12.5px;font-weight:700;color:#12355b;padding-right:9px;border-right:3px solid #0f9d8a}' +
     '.x-pempty{border:1px dashed #b6c3d1;border-radius:10px;padding:12px;text-align:center;color:#5f7186;background:#f5f8fb}' +
@@ -3303,9 +3324,9 @@ function chFrame(W, H, sc, P, unit) {
   for (var v = sc.mn; v <= sc.mx + sc.step / 2; v += sc.step) {
     var yy = y(v), lab = fnum(Number(v.toFixed(6)));
     g += '<line x1="' + P.l + '" x2="' + (W - P.r) + '" y1="' + yy.toFixed(1) + '" y2="' + yy.toFixed(1) + '" stroke="' + CH_COL.grid + '" stroke-width="1"/>' +
-      '<text x="' + (P.l - 7) + '" y="' + (yy + 3.5).toFixed(1) + '" font-size="9" fill="' + CH_COL.txt + '" text-anchor="end">' + lab + "</text>";
+      '<text x="' + (P.l - 7) + '" y="' + (yy + 3.5).toFixed(1) + '" font-size="10" fill="' + CH_COL.txt + '" text-anchor="end">' + lab + "</text>";
   }
-  if (unit) g += '<text x="' + (P.l - 7) + '" y="' + (P.t - 10) + '" font-size="9" font-weight="700" fill="' + CH_COL.txt + '" text-anchor="end" direction="ltr">' + esc(unit) + "</text>";
+  if (unit) g += '<text x="' + (P.l - 7) + '" y="' + (P.t - 10) + '" font-size="10" font-weight="700" fill="' + CH_COL.txt + '" text-anchor="end" direction="ltr">' + esc(unit) + "</text>";
   return { y: y, g: g, mn: sc.mn, mx: sc.mx };
 }
 function chBand(fr, W, P, lo, hi) {
@@ -3313,9 +3334,9 @@ function chBand(fr, W, P, lo, hi) {
   var top = hi != null ? Math.max(P.t, fr.y(hi)) : P.t, bot = lo != null ? Math.min(fr.y(lo), fr.y(fr.mn)) : fr.y(fr.mn), g = "";
   g += '<rect x="' + P.l + '" y="' + top.toFixed(1) + '" width="' + (W - P.l - P.r) + '" height="' + Math.max(0, bot - top).toFixed(1) + '" fill="' + CH_COL.band + '" opacity=".85"/>';
   if (hi != null) g += '<line x1="' + P.l + '" x2="' + (W - P.r) + '" y1="' + top.toFixed(1) + '" y2="' + top.toFixed(1) + '" stroke="' + CH_COL.bandLine + '" stroke-width="1.1" stroke-dasharray="5 3"/>' +
-    '<text x="' + (W - P.r + 4) + '" y="' + (top + 3).toFixed(1) + '" font-size="8.5" font-weight="700" fill="' + CH_COL.bandLine + '">' + fnum(hi) + "</text>";
+    '<text x="' + (W - P.r + 4) + '" y="' + (top + 3).toFixed(1) + '" font-size="9.5" font-weight="700" fill="' + CH_COL.bandLine + '">' + fnum(hi) + "</text>";
   if (lo != null) g += '<line x1="' + P.l + '" x2="' + (W - P.r) + '" y1="' + bot.toFixed(1) + '" y2="' + bot.toFixed(1) + '" stroke="' + CH_COL.bandLine + '" stroke-width="1.1" stroke-dasharray="5 3"/>' +
-    '<text x="' + (W - P.r + 4) + '" y="' + (bot + 3).toFixed(1) + '" font-size="8.5" font-weight="700" fill="' + CH_COL.bandLine + '">' + fnum(lo) + "</text>";
+    '<text x="' + (W - P.r + 4) + '" y="' + (bot + 3).toFixed(1) + '" font-size="9.5" font-weight="700" fill="' + CH_COL.bandLine + '">' + fnum(lo) + "</text>";
   return g;
 }
 function chDefs(id) {
@@ -3355,7 +3376,7 @@ function chartBars(o) {
     var my = fr.y(st.avg);
     g += '<line x1="' + P.l + '" x2="' + (W - P.r) + '" y1="' + my.toFixed(1) + '" y2="' + my.toFixed(1) + '" stroke="' + CH_COL.mean + '" stroke-width="1.2" stroke-dasharray="2 2" opacity=".8"/>' +
       '<rect x="' + (W - P.r + 2) + '" y="' + (my - 7).toFixed(1) + '" width="' + (P.r - 3) + '" height="13" rx="4" fill="' + CH_COL.mean + '"/>' +
-      '<text x="' + (W - P.r / 2 + 0.5) + '" y="' + (my + 2.6).toFixed(1) + '" font-size="8.2" font-weight="700" fill="#fff" text-anchor="middle">' + fnum(st.avg, o.p) + "</text>";
+      '<text x="' + (W - P.r / 2 + 0.5) + '" y="' + (my + 2.6).toFixed(1) + '" font-size="9.5" font-weight="700" fill="#fff" text-anchor="middle">' + fnum(st.avg, o.p) + "</text>";
   }
   g += '<line x1="' + P.l + '" x2="' + (W - P.r) + '" y1="' + (H - P.b) + '" y2="' + (H - P.b) + '" stroke="' + CH_COL.axis + '" stroke-width="1.2"/>';
   return chWrap(o, W, H, g, o.xLabel || "شماره دیگ", "", st);
@@ -3367,7 +3388,7 @@ function chartLines(o) {
   if (!all.length) return "";
   var sc = chScale(all, o.lo, o.hi), fr = chFrame(W, H, sc, P, o.unit), n = o.n, dx = (W - P.l - P.r) / Math.max(1, n - 1 || 1);
   var x = function (i) { return n > 1 ? W - P.r - dx * i : (W + P.l - P.r) / 2; }, g = fr.g + chBand(fr, W, P, o.lo, o.hi);
-  for (var i = 0; i < n; i++) g += '<text x="' + x(i).toFixed(1) + '" y="' + (H - P.b + 14) + '" font-size="8.8" font-weight="700" fill="' + CH_COL.txt + '" text-anchor="middle">' + fa(i + 1) + "</text>";
+  for (var i = 0; i < n; i++) g += '<text x="' + x(i).toFixed(1) + '" y="' + (H - P.b + 14) + '" font-size="10" font-weight="700" fill="' + CH_COL.txt + '" text-anchor="middle">' + fa(i + 1) + "</text>";
   o.series.forEach(function (s, si) {
     var col = CH_SERIES[si % CH_SERIES.length], d = "", pen = false;
     s.vals.forEach(function (v, i) { if (v == null) { pen = false; return; } d += (pen ? "L" : "M") + x(i).toFixed(1) + " " + fr.y(v).toFixed(1) + " "; pen = true; });
@@ -3384,7 +3405,7 @@ function chWrap(o, W, H, g, xl, leg, st) {
     '<span class="x-pleg"><span><i class="bd"></i>محدوده نرمال</span><span><i style="background:' + CH_COL.ok + '"></i>نرمال</span><span><i style="background:' + CH_COL.w + '"></i>هشدار</span><span><i style="background:' + CH_COL.c + '"></i>بحرانی</span><span><i class="mn"></i>میانگین</span></span></div>' +
     (kp.length ? '<div class="x-pkpi">' + kp.map(function (x) { return "<span><small>" + x[0] + "</small><b>" + x[1] + "</b></span>"; }).join("") + "</div>" : "") +
     '<svg xmlns="http://www.w3.org/2000/svg" width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + " " + H + '" font-family="VazirPDF, Tahoma, sans-serif" style="display:block;direction:ltr">' + g +
-    '<text x="' + (W - 38) + '" y="' + (H - 6) + '" font-size="9" font-weight="700" fill="' + CH_COL.txt + '" text-anchor="end">' + esc(xl) + " ←</text></svg></div>";
+    '<text x="' + (W - 38) + '" y="' + (H - 6) + '" font-size="10" font-weight="700" fill="' + CH_COL.txt + '" text-anchor="end">' + esc(xl) + " ←</text></svg></div>";
 }
 /** count chart: o = { title, cats:[label], series:[{name, col, vals:[n]}], W, H, unit } — grouped bars, first category on the right */
 function chartCounts(o) {
@@ -3732,7 +3753,7 @@ function Ltr(v) { return '<span class="x-ltr" dir="ltr">' + esc(v == null || v =
 /* owner (2026-12-21): every PDF on A4, as far as possible on ONE page. Each part between hard page breaks
    (newPage without soft) is laid out once on an endless page and measured; when it fits at zoom ≥ PFIT_MIN the part is
    one page, shrunk evenly (soft breaks ignored); otherwise it keeps the normal page-by-page layout. */
-var PFIT_MIN = 0.6;
+var PFIT_MIN = 0.8; // owner (2026-12-29): «هیچ بی‌نظمی …»: never shrink a page below 80 % (text stays readable); a part that does not fit goes on to the next page instead
 function buildPdfPages(doc) {
   var m = buildPdfPages0(doc, { measure: true }), bh = m.H - PBODY_CUT;
   m.host.remove();
@@ -3789,6 +3810,12 @@ function buildPdfPages0(doc, opt) {
     [].forEach.call(pb.children, function (c) { var r = c.getBoundingClientRect(); if (r.height) mx = Math.max(mx, r.bottom - t); });
     heights[grp] = Math.ceil(mx) + 6;
   }
+  /* share of the page body still free below the content (0 … 1) */
+  function roomLeft() {
+    var l = body.lastElementChild, br = body.getBoundingClientRect(); if (!l) return 1;
+    var mb = 0; [].forEach.call(body.children, function (c) { var r = c.getBoundingClientRect(); if (r.height) mb = Math.max(mb, r.bottom); });
+    return Math.max(0, (br.bottom - mb) / (br.height || 1));
+  }
   function place(node) {
     body.appendChild(node);
     if (over() && !fresh) { body.removeChild(node); page(); body.appendChild(node); }
@@ -3796,7 +3823,11 @@ function buildPdfPages0(doc, opt) {
   }
   var cell = function (c) { return typeof c === "object" && c ? "<td" + (c.c ? ' class="' + c.c + '"' : "") + ">" + c.h + "</td>" : "<td>" + c + "</td>"; };
   var hOver = false;
-  function wideCheck(w) { var tb = w.querySelector("table"); if (tb && tb.getBoundingClientRect().width > body.getBoundingClientRect().width + 1) hOver = true; }
+  function wideCheck(w) {
+    var tb = w.querySelector("table"); if (tb && tb.getBoundingClientRect().width > body.getBoundingClientRect().width + 1) hOver = true;
+    /* a value wider than its cell (e.g. 4-digit currents in 24 point columns) would be cut: the sheet goes landscape */
+    if (tb && !hOver) [].some.call(tb.querySelectorAll("td"), function (c) { if (c.textContent.trim() && c.scrollWidth > c.clientWidth + 1) { hOver = true; return true; } return false; });
+  }
   function table(t) {
     var head = "<thead><tr>" + t.cols.map(function (c) { return "<th>" + c + "</th>"; }).join("") + "</tr></thead>";
     var rows = t.rows.map(function (r, i) { var z = t.zebra ? t.zebra[i] : i % 2; var gs = t.zebra && i && t.zebra[i] !== t.zebra[i - 1]; return "<tr" + (z || gs ? ' class="' + (z ? "z" : "") + (gs ? " gs" : "") + '"' : "") + ">" + r.map(cell).join("") + "</tr>"; })
@@ -3827,10 +3858,15 @@ function buildPdfPages0(doc, opt) {
         if (over()) w.style.zoom = (Math.floor(z * 1000) / 1000 - .01).toFixed(3);
         body.removeChild(w); return w;
       };
-      var fitW = tryOn(cands) || zfit(.6); // owner: no dead first page; the sheet stays under the header
-      if (!fitW && !fresh) { page(); fitW = tryOn(cands) || zfit(.6); }
-      if (!fitW) fitW = zfit(0);
-      body.appendChild(fitW); fresh = false; wideCheck(fitW); return;
+      /* the sheet's own zoom never takes the text (with the part's zoom) below the readable floor */
+      var zMin = Math.min(1, (doc.fitMin || PFIT_MIN) / (gz() || 1));
+      var fitW = tryOn(cands) || zfit(zMin); // owner: no dead first page; the sheet stays under the header
+      /* a new page only when little room is left here (else the sheet starts here and goes on over the pages: no page left
+         with just the report head on it) */
+      if (!fitW && !fresh && roomLeft() < 0.3) { page(); fitW = tryOn(cands) || zfit(zMin); }
+      if (fitW) { body.appendChild(fitW); fresh = false; wideCheck(fitW); return; }
+      /* still too long at a readable size: the sheet goes on row by row over the pages, its header repeated (below) */
+      lvl = " k1";
     }
     var tbl = '<table class="x-ptab' + (t.cls ? " " + t.cls : "") + lvl + '">' + head + "<tbody></tbody></table>";
     var w = mk((t.lead || "") + tbl), tb = w.querySelector("tbody");
@@ -3854,7 +3890,7 @@ function buildPdfPages0(doc, opt) {
   (doc.blocks || []).forEach(function (b) {
     if (b.newPage) {
       if (b.soft && (opt.measure || gz())) return; // soft break: only in the page-by-page layout
-      if (b.soft) { if (!fresh) page(); return; }
+      if (b.soft) { if (!fresh && roomLeft() < 0.35) page(); return; } // a soft break never leaves a page more than ~⅓ empty
       measureEnd(); grp++;
       if (fresh) { applyZ(); setCols(); } else page();
       return;
@@ -4470,13 +4506,28 @@ function mountStd(def, root) {
     if (o) a += " data-vo='" + esc(JSON.stringify(o)) + "'";
     return a;
   }
+  /* owner (2026-12-29): each feeder gets «تایید» / «عدم تایید» (two ticks, one at most, empty by default) and an optional
+     «توضیحات»; stored in the row as <k>a ("y" | "n") and <k>n (text) — old records simply have neither */
+  var APL = { y: "تایید", n: "عدم تایید" };
+  function apOf(r, c) { var a = r && r[c.k + "a"]; return a === "y" || a === "n" ? a : ""; }
+  function apNote(r, c) { return String((r && r[c.k + "n"]) || "").trim(); }
+  function apHtml(c, key, r, off) {
+    var a = apOf(r, c), dis = off ? " disabled" : "", nm = esc(P(key) || "—") + " " + esc(c.l);
+    return '<div class="x-fap' + (a ? " is-" + a : "") + '" data-apk="' + c.k + '">' +
+      ["y", "n"].map(function (v) { return '<label class="' + v + '"><input type="checkbox" data-apv="' + v + '"' + (a === v ? " checked" : "") + dis + ' aria-label="دیگ ' + nm + " " + APL[v] + '" />' + APL[v] + "</label>"; }).join("") +
+      '<input class="x-apn" data-k="' + c.k + 'n" dir="auto" autocomplete="off" enterkeyhint="next" placeholder="توضیحات (اختیاری)" aria-label="توضیحات دیگ ' + nm + '" value="' + esc((r && r[c.k + "n"]) || "") + '"' + dis + " /></div>";
+  }
+  function apCount() { var o = { y: 0, n: 0 }; if (def.kind !== "table") return o; filledPots().forEach(function (p) { def.cols.forEach(function (c) { if (c.t === "feeder") { var a = apOf(S.rows[p], c); if (a) o[a]++; } }); }); return o; }
+  function apText(x) { return x.c.l + ": " + (x.a ? APL[x.a] : "بدون تایید") + (x.n ? " — " + x.n : ""); }
+  /* «فیدر ۲: عدم تایید — نشتی» lines of one row (report text, PDF) */
+  function apList(r) { return def.cols.filter(function (c) { return c.t === "feeder" && (apOf(r, c) || apNote(r, c)); }).map(function (c) { return { c: c, a: apOf(r, c), n: apNote(r, c) }; }); }
   function cellHtml(c, key, r, off) {
     var v = r[c.k] == null ? "" : r[c.k], dis = off ? " disabled" : "", lab = ' aria-label="دیگ ' + esc(P(key) || "—") + " " + esc(c.l) + '"';
     if (c.t === "num") return '<td><input class="x-cell" data-k="' + c.k + '"' + vxa(c, "num") + ' inputmode="decimal" dir="ltr" autocomplete="off" enterkeyhint="next"' + lab + ' value="' + esc(v) + '"' + dis + " /></td>";
     if (c.t === "feeder") {
       var st = r[c.k + "s"] || "ok";
       return '<td><div class="x-fd"><select class="x-fs x-cell" data-k="' + c.k + 's"' + vxa(c, "opt", c.k) + ' aria-label="وضعیت ' + esc(c.l) + '"' + dis + ">" + FEEDER_ST.map(function (o) { return '<option value="' + o[0] + '"' + (o[0] === st ? " selected" : "") + ">" + o[1] + (o[0] === "ok" ? " (" + fnum(c.std) + ")" : FAULT[o[0]] ? " (۰)" : "…") + "</option>"; }).join("") + "</select>" +
-        '<input class="x-cell" data-k="' + c.k + '"' + vxa(c, "num") + ' inputmode="decimal" dir="ltr" autocomplete="off" enterkeyhint="next"' + lab + ' placeholder="' + (FAULT[st] ? "۰" : fnum(c.std)) + '" value="' + esc(FAULT[st] ? "" : v) + '"' + (off || FAULT[st] ? " disabled" : "") + " /></div></td>";
+        '<input class="x-cell" data-k="' + c.k + '"' + vxa(c, "num") + ' inputmode="decimal" dir="ltr" autocomplete="off" enterkeyhint="next"' + lab + ' placeholder="' + (FAULT[st] ? "۰" : fnum(c.std)) + '" value="' + esc(FAULT[st] ? "" : v) + '"' + (off || FAULT[st] ? " disabled" : "") + " /></div>" + apHtml(c, key, r, off) + "</td>";
     }
     if (c.t === "select") return '<td><select class="x-cell x-sel" data-k="' + c.k + '"' + vxa(c, "opt") + lab + dis + '><option value="">—</option>' + c.opts.map(function (o) { return '<option value="' + o[0] + '"' + (o[0] === v ? " selected" : "") + ">" + o[1] + "</option>"; }).join("") + "</select></td>";
     if (c.t === "bool") { var allOn = !!(c.all && S.allb && S.allb[c.k]); return '<td class="x-bc"><input type="checkbox" class="x-chk" data-k="' + c.k + '"' + (c.opts && !allOn ? vxa(c, "opt") : "") + lab + (allOn || v === true || v === "true" ? " checked" : "") + (allOn ? " disabled" : dis) + " /></td>"; }
@@ -4559,7 +4610,7 @@ function mountStd(def, root) {
     updateCount();
   }
   function updateCount() {
-    if (def.kind === "table") { var n = filledPots().length; $("t-count").textContent = n ? fa(n) + " دیگ ثبت شده" : ""; }
+    if (def.kind === "table") { var n = filledPots().length, ac = apCount(); $("t-count").textContent = (n ? fa(n) + " دیگ ثبت شده" : "") + (ac.y || ac.n ? " · فیدر: " + fa(ac.y) + " تایید، " + fa(ac.n) + " عدم تایید" : ""); }
   }
   /** a feeder value typed by hand = «مقدار دستی» (the app's only typed state); cleared = back to «سالم» */
   function feederTyped(p, k, inp) {
@@ -4850,6 +4901,7 @@ function mountStd(def, root) {
         var parts = def.cols.map(function (c) { var t = valText(c, r); return t ? c.l + " " + t + (c.u && c.t !== "select" && /[۰-۹]/.test(t) && !/\(/.test(t) ? " " + c.u : "") : ""; }).filter(Boolean);
         var miss = rowMissing(p);
         L.push(fa(i + 1) + ") دیگ " + P(p) + ": " + parts.join(" | ") + (miss.length ? " — ناقص: " + miss.join("، ") : ""));
+        apList(r).forEach(function (x) { L.push("   " + (x.a === "n" ? "✗ " : x.a === "y" ? "✓ " : "• ") + apText(x)); });
       });
       L.push("──────────────");
       tableFoot().forEach(function (fr) {
@@ -4865,6 +4917,7 @@ function mountStd(def, root) {
       }
       var lvT = levelCounts(), incT = pots.filter(function (p) { return rowMissing(p).length; }).length;
       L.push("جمع‌بندی: " + fa(pots.length) + " دیگ — " + levelText(lvT) + (incT ? "، " + fa(incT) + " دیگ ناقص" : ""));
+      var acT = apCount(); if (acT.y || acT.n) L.push("تایید فیدرها: " + fa(acT.y) + " تایید، " + fa(acT.n) + " عدم تایید");
     } else if (def.kind === "grid") {
       var gp = gpots();
       gp.forEach(function (p, i) {
@@ -4892,25 +4945,31 @@ function mountStd(def, root) {
       if (def.who) { base = base.concat(["اندازه‌گیرها"]); b = b.concat([whoList().join("، ")]); }
       var nb = base.length;
       var pots = filledPots(), cols = base.concat(["دیگ"], def.cols.map(function (c) { return c.l + (c.u ? " (" + c.u + ")" : ""); }));
+      /* feeder approval: two columns per feeder after the values («فیدر ۱ — تایید» تایید / عدم تایید, «فیدر ۱ — توضیحات») */
+      var fdC = def.cols.filter(function (c) { return c.t === "feeder"; });
+      var apX = function (r, on) { var o = []; fdC.forEach(function (c) { o.push(on ? (apOf(r, c) ? APL[apOf(r, c)] : "") : "", on ? apNote(r, c) : ""); }); return o; };
+      var apH = []; fdC.forEach(function (c) { apH.push(c.l + " — تایید", c.l + " — توضیحات"); });
       var xv = function (c, r) { var t = valText(c, r); return c.t === "num" || c.t === "calc" || c.t === "feeder" ? en(t).replace("٫", ".").replace("−", "-") : t; };
       if (def.allRows && !def.manual) {
         /* owner (2026-12-19): every pot of the section in pot order; a pot with no data (خاموش, not tapped / not measured,
            or another person's part) has nothing in front of it. The state of the pots without data is the «وضعیت دیگ‌ها» sheet. */
-        var allR = rowKeys().map(function (p) { var on = pots.indexOf(p) >= 0, r = S.rows[p] || {}; return b.concat([P(p)], def.cols.map(function (c) { return on ? xv(c, r) : ""; })); });
-        tableFoot().forEach(function (fr) { allR.push(base.map(function () { return ""; }).concat([fr.label]).concat(fr.cells.map(function (c) { return c == null || c === "—" ? "" : en(c).replace("٫", ".").replace("−", "-"); }))); });
+        var allR = rowKeys().map(function (p) { var on = pots.indexOf(p) >= 0, r = S.rows[p] || {}; return b.concat([P(p)], def.cols.map(function (c) { return on ? xv(c, r) : ""; }), apX(r, on)); });
+        tableFoot().forEach(function (fr) { allR.push(base.map(function () { return ""; }).concat([fr.label]).concat(fr.cells.map(function (c) { return c == null || c === "—" ? "" : en(c).replace("٫", ".").replace("−", "-"); }), apX({}, false))); });
+        cols = cols.concat(apH);
         var out = [{ name: def.title, cols: cols, rows: allR, num: cols.map(function (_, i) { return i === nb || (i > nb && numCols.indexOf(def.cols[i - nb - 1]) >= 0); }), band: xBand(cols, nb), dp: xDp(cols, nb) }];
         var stR = sheetPots().filter(function (x) { return x.st !== "on"; }).map(function (x) { return [x.p, x.st === "off" ? "خاموش" : x.why]; });
         if (stR.length) out.push({ name: "وضعیت دیگ‌ها", cols: ["دیگ", "وضعیت / علت"], num: [1, 0], rows: stR });
         return out;
       }
       var sp = def.offAsk ? sheetPots() : pots.map(function (p) { return { p: p, st: "on" }; }), stc = sp.some(function (x) { return x.st !== "on"; });
+      cols = cols.concat(apH);
       if (stc) cols = cols.concat(["وضعیت دیگ"]);
       var rows = sp.map(function (x) {
         var p = x.p, r = S.rows[p] || {};
-        if (x.st !== "on") return b.concat([P(p)], def.cols.map(function () { return ""; }), [x.st === "off" ? "خاموش" : "بدون داده — علت: " + x.why]);
-        return b.concat([P(p)], def.cols.map(function (c) { var t = valText(c, r); return c.t === "num" || c.t === "calc" || c.t === "feeder" ? en(t).replace("٫", ".").replace("−", "-") : t; }), stc ? [""] : []);
+        if (x.st !== "on") return b.concat([P(p)], def.cols.map(function () { return ""; }), apX(r, false), [x.st === "off" ? "خاموش" : "بدون داده — علت: " + x.why]);
+        return b.concat([P(p)], def.cols.map(function (c) { var t = valText(c, r); return c.t === "num" || c.t === "calc" || c.t === "feeder" ? en(t).replace("٫", ".").replace("−", "-") : t; }), apX(r, true), stc ? [""] : []);
       });
-      tableFoot().forEach(function (fr) { rows.push(base.map(function () { return ""; }).concat([fr.label]).concat(fr.cells.map(function (c) { return c == null || c === "—" ? "" : en(c).replace("٫", ".").replace("−", "-"); }), stc ? [""] : [])); });
+      tableFoot().forEach(function (fr) { rows.push(base.map(function () { return ""; }).concat([fr.label]).concat(fr.cells.map(function (c) { return c == null || c === "—" ? "" : en(c).replace("٫", ".").replace("−", "-"); }), apX({}, false), stc ? [""] : [])); });
       return [{ name: def.title, cols: cols, rows: rows, num: cols.map(function (_, i) { return i === nb || (i > nb && numCols.indexOf(def.cols[i - nb - 1]) >= 0); }), band: xBand(cols, nb), dp: xDp(cols, nb) }];
     }
     if (def.kind === "grid") {
@@ -4986,7 +5045,8 @@ function mountStd(def, root) {
         var r = S.rows[p], miss = rowMissing(p);
         return [{ h: fa(i + 1), c: "n" }, { h: Ltr(P(p)), c: "p" }].concat(def.cols.map(function (c) {
           var t = valText(c, r), v = numCols.indexOf(c) >= 0 ? cellNum(p, c) : null, k = v != null ? (c.t === "calc" ? calcCls(c, r, v) : cls(c, v)) : "";
-          return { h: /^[+−-]/.test(t) ? Ltr(t) : esc(t || "—"), c: (k === "x-w" ? "w" : k ? "c" : "") + (c.t === "text" ? " t" : "") };
+          var apa = c.t === "feeder" ? apOf(r, c) : "";
+          return { h: (/^[+−-]/.test(t) ? Ltr(t) : esc(t || "—")) + (apa ? '<span class="x-apb ' + apa + '">' + (apa === "y" ? "✓" : "✗") + "</span>" : ""), c: (k === "x-w" ? "w" : k ? "c" : "") + (c.t === "text" ? " t" : "") + (apa === "n" ? " apn" : "") };
         }), stCol ? [hasReq ? { h: miss.length ? "ناقص: " + esc(miss.join("، ")) : "کامل", c: miss.length ? "inc t" : "okr" } : { h: "", c: "" }] : []);
       });
       var foot = tableFoot().map(function (fr) { return [{ h: "", c: "" }, { h: fr.label, c: "" }].concat(fr.cells.map(function (c) { return c != null && /^[+−-]/.test(c) ? Ltr(c) : esc(c == null ? "" : c); }), stCol ? [""] : []); });
@@ -5021,6 +5081,16 @@ function mountStd(def, root) {
           foot.forEach(function (r, i) { r.push(i === 0 && mean != null ? { h: '<span class="x-hbl"><i></i>میانگین · <i class="b"></i>محدوده نرمال</span>', c: "hbc" } : ""); });
         });
         doc.blocks.push({ table: { lead: sec(1, def.title, fa(pots.length) + " دیگ" + (nOff ? " · " + fa(nOff) + " خاموش" : "") + (nWhy ? " · " + fa(nWhy) + " بدون داده" : "")), cols: cols, rows: rows, foot: foot, fit: true, tail: legendHtml(bandCols, hasReq) } });
+        /* feeder approval (owner 2026-12-29): every feeder marked «عدم تایید» (red) and every feeder with a note, pot by pot */
+        var secN = 2, apR = [], apC = apCount();
+        pots.forEach(function (p) { apList(S.rows[p]).forEach(function (x) { apR.push({ p: p, x: x }); }); });
+        apR.sort(function (u, v) { return (u.x.a === "n" ? 0 : 1) - (v.x.a === "n" ? 0 : 1) || Number(en(P(u.p))) - Number(en(P(v.p))); });
+        if (apC.y || apC.n) doc.stats.push(["تایید فیدرها", fa(apC.y) + " تایید · " + fa(apC.n) + " عدم تایید"]);
+        if (apR.length) {
+          doc.blocks.push({ table: { lead: sec(secN++, "تایید فیدرها: عدم تایید و توضیحات", fa(apC.n) + " عدم تایید · " + fa(apC.y) + " تایید"), cols: ["ردیف", "دیگ", "فیدر", "دوز (" + esc(feedH[0] ? feedH[0].u : "kg") + ")", "وضعیت", "توضیحات"],
+            rows: apR.map(function (o, i) { var r = S.rows[o.p]; return [{ h: fa(i + 1), c: "n" }, { h: Ltr(P(o.p)), c: "p" }, esc(o.x.c.l), esc(valText(o.x.c, r) || "—"),
+              { h: o.x.a ? (o.x.a === "n" ? "✗ " : "✓ ") + APL[o.x.a] : "—", c: "apst " + (o.x.a || "") }, { h: esc(o.x.n || "—"), c: "t" }].map(function (q) { if (o.x.a !== "n") return q; q = typeof q === "object" ? q : { h: q, c: "" }; return { h: q.h, c: (q.c || "") + " apr" }; }); }) } });
+        }
         /* ── page 2: data analysis — one KPI table, then one full-width chart per banded column ── */
         var feed = numCols.filter(function (c) { return c.t === "feeder"; });
         var kv = function (p, c) { var v = cellNum(p, c); return v == null || isNaN(v) ? null : v; };
@@ -5045,7 +5115,7 @@ function mountStd(def, root) {
         });
         if (anaRows || specs.length) {
           doc.blocks.push({ newPage: true, soft: true });
-          doc.blocks.push({ html: sec(2, "تحلیل آماری و نمودار مقادیر", fa(pots.length) + " دیگ") + (anaRows ? '<table class="x-pan"><thead><tr><th>شاخص</th><th>تعداد</th><th>میانگین</th><th>میانه</th><th>انحراف معیار</th><th>کمینه (دیگ)</th><th>بیشینه (دیگ)</th><th>نرمال / هشدار / بحرانی</th><th>در محدوده نرمال</th></tr></thead><tbody>' + anaRows + "</tbody></table>" : "") });
+          doc.blocks.push({ html: sec(secN, "تحلیل آماری و نمودار مقادیر", fa(pots.length) + " دیگ") + (anaRows ? '<table class="x-pan"><thead><tr><th>شاخص</th><th>تعداد</th><th>میانگین</th><th>میانه</th><th>انحراف معیار</th><th>کمینه (دیگ)</th><th>بیشینه (دیگ)</th><th>نرمال / هشدار / بحرانی</th><th>در محدوده نرمال</th></tr></thead><tbody>' + anaRows + "</tbody></table>" : "") });
           var anaH = anaRows ? 40 + 26 * anaCols.length : 0;
           specs.forEach(function (sp) {
             doc.blocks.push({ lazy: function (w, bh) { var hh = Math.floor((bh - 92 - anaH) / specs.length) - 98; sp.W = w - 26; sp.H = Math.max(specs.length >= 3 ? 130 : 200, Math.min(specs.length === 1 ? 440 : 340, hh)); return chartBars(sp); } });
@@ -5172,6 +5242,14 @@ function mountStd(def, root) {
       if (def.sched && (t.id === "h-date" || t.id === "h-turn")) { schedApply(); save(); renderTable(); return; }
       if (t.id === "h-hall" || t.id === "h-sec") { if (def.kind === "table") renderTable(); else if (def.kind === "grid") { renderGrid(); root.dispatchEvent(new CustomEvent("vx-reset")); } else renderFields(); }
       return;
+    }
+    if (def.kind === "table" && t.dataset && t.dataset.apv && t.closest("#t-body")) {
+      var ap = t.closest(".x-fap"), apr = t.closest("tr").dataset.pot, apk = ap.dataset.apk, av = t.checked ? t.dataset.apv : "";
+      S.rows[apr] = S.rows[apr] || {};
+      if (av) S.rows[apr][apk + "a"] = av; else delete S.rows[apr][apk + "a"];
+      [].forEach.call(ap.querySelectorAll("[data-apv]"), function (x) { x.checked = x.dataset.apv === av; });
+      ap.className = "x-fap" + (av ? " is-" + av : "");
+      paintRow(apr); save(); return;
     }
     if (def.kind === "table" && t.closest("#t-body")) {
       var p = t.closest("tr").dataset.pot, k = t.dataset.k; if (!k || k === "pot") return;
@@ -6197,7 +6275,23 @@ function initHopper(root) {
           control: { grid: "دیگ‌های کنترل‌شده", part: "بخش دوم: دیگ‌های کنترل شده", total: "جمع کنترل" }
         };
         // Ticks per report type: pot number -> bits (1 = hopper 1, 2 = hopper 2).
-        var state = { type: "charge", shift: "", turn: "", hall: "", section: "", ticks: { charge: {}, control: {} }, ftype: {}, curF: "" };
+        var state = { type: "charge", shift: "", turn: "", hall: "", section: "", ticks: { charge: {}, control: {} }, ftype: {}, curF: "", ap: {}, apn: {} };
+        /* approval of every controlled hopper: ap["1104:1"] = "y" | "n", apn["1104:1"] = optional note (owner 2026-12-29) */
+        var HAPL = { y: "تایید", n: "عدم تایید" };
+        function hapOf(p, h) { var a = state.ap[p + ":" + h]; return a === "y" || a === "n" ? a : ""; }
+        function hapNote(p, h) { return String(state.apn[p + ":" + h] || "").trim(); }
+        function hapSlot(p) {
+          var b = state.ticks.control[p] || 0;
+          if (state.type !== "control" || !b) return "";
+          return [1, 2].filter(function (h) { return b & h; }).map(function (h) {
+            var a = hapOf(p, h);
+            return '<div class="x-hap' + (a ? " is-" + a : "") + '" data-hap="' + h + '"><b>هاپر ' + fa(h) + "</b>" +
+              ["y", "n"].map(function (v) { return '<label class="' + v + '"><input type="checkbox" data-hapv="' + v + '"' + (a === v ? " checked" : "") + ' aria-label="دیگ ' + p + " هاپر " + fa(h) + " " + HAPL[v] + '" />' + HAPL[v] + "</label>"; }).join("") +
+              '<input class="x-hapn" data-hapn="' + h + '" dir="auto" autocomplete="off" placeholder="توضیحات (اختیاری)" aria-label="توضیحات دیگ ' + p + " هاپر " + fa(h) + '" value="' + esc(state.apn[p + ":" + h] || "") + '" /></div>';
+          }).join("");
+        }
+        function hapCount() { var o = { y: 0, n: 0 }; Object.keys(state.ticks.control).forEach(function (p) { [1, 2].forEach(function (h) { if (state.ticks.control[p] & h) { var a = hapOf(p, h); if (a) o[a]++; } }); }); return o; }
+        function hapText(p, h) { var a = hapOf(p, h), n = hapNote(p, h); return a || n ? (a ? HAPL[a] : "بدون تایید") + (n ? " — " + n : "") : ""; }
         var FTYPES = ["روسی", "چینی", "اماراتی", "متفرقه"];
         function ftSlot(p) {
           var b = state.ticks.charge[p] || 0;
@@ -6300,7 +6394,7 @@ function initHopper(root) {
               '<div class="x-hops">' +
               '<label class="x-hop"><input type="checkbox" data-h="1"' + (b & 1 ? " checked" : "") + ' aria-label="دیگ ' + p + ' هاپر ۱" /><span>هاپر ۱</span></label>' +
               '<label class="x-hop"><input type="checkbox" data-h="2"' + (b & 2 ? " checked" : "") + ' aria-label="دیگ ' + p + ' هاپر ۲" /><span>هاپر ۲</span></label>' +
-              '</div><div class="x-ftslot">' + ftSlot(p) + "</div></div>";
+              '</div><div class="x-ftslot">' + ftSlot(p) + '</div><div class="x-apslot">' + hapSlot(p) + "</div></div>";
           });
           grid.innerHTML = html;
           update();
@@ -6313,22 +6407,36 @@ function initHopper(root) {
           el.querySelector('[data-h="2"]').checked = !!(b & 2);
           el.classList.toggle("is-on", !!b);
           var sl = el.querySelector(".x-ftslot"); if (sl) sl.innerHTML = ftSlot(p);
+          var sa = el.querySelector(".x-apslot"); if (sa) sa.innerHTML = hapSlot(p);
         }
         function setBits(p, b) {
           if (b) ticks()[p] = b; else delete ticks()[p];
           if (state.type === "charge") { if (!b) delete state.ftype[p]; else if (!state.ftype[p] && state.curF) state.ftype[p] = state.curF; }
+          if (state.type === "control") [1, 2].forEach(function (h) { if (!(b & h)) { delete state.ap[p + ":" + h]; delete state.apn[p + ":" + h]; } }); // a hopper no longer controlled loses its approval
           paint(p);
         }
 
         grid.addEventListener("change", function (e) {
           var inp = e.target;
           if (inp.matches("select[data-ft]")) { var fp = inp.closest(".x-pot").dataset.pot; state.ftype[fp] = inp.value; inp.classList.toggle("is-miss", !inp.value); hideError(); return; }
+          if (inp.matches("input[data-hapv]")) {
+            var hb = inp.closest(".x-hap"), hp = inp.closest(".x-pot").dataset.pot, hk = hp + ":" + hb.dataset.hap, hv = inp.checked ? inp.dataset.hapv : "";
+            if (hv) state.ap[hk] = hv; else delete state.ap[hk];
+            [].forEach.call(hb.querySelectorAll("[data-hapv]"), function (x) { x.checked = x.dataset.hapv === hv; });
+            hb.className = "x-hap" + (hv ? " is-" + hv : ""); update(); return;
+          }
+          if (inp.matches("input[data-hapn]")) return;
           if (!inp.matches("input[data-h]")) return;
           var p = inp.closest(".x-pot").dataset.pot;
           var bit = inp.dataset.h === "1" ? 1 : 2;
           var b = ticks()[p] || 0;
           setBits(p, inp.checked ? b | bit : b & ~bit);
           update();
+        });
+        grid.addEventListener("input", function (e) {
+          var t = e.target; if (!t.matches || !t.matches("input[data-hapn]")) return;
+          var k = t.closest(".x-pot").dataset.pot + ":" + t.dataset.hapn;
+          if (t.value.trim()) state.apn[k] = t.value; else delete state.apn[k];
         });
         grid.addEventListener("click", function (e) {
           var n = e.target.closest(".x-pot__num");
@@ -6387,7 +6495,8 @@ function initHopper(root) {
         }
         function update() {
           var tk = ticks(), all = Object.keys(tk), t = totals(tk, all);
-          $("count").textContent = fa(t.pots) + " دیگ / " + fa(t.hops) + " هاپر انتخاب شده";
+          var hc = hapCount();
+          $("count").textContent = fa(t.pots) + " دیگ / " + fa(t.hops) + " هاپر انتخاب شده" + (state.type === "control" && (hc.y || hc.n) ? " · " + fa(hc.y) + " تایید، " + fa(hc.n) + " عدم تایید" : "");
           var by = groups(tk), parts = [];
           Object.keys(by).forEach(function (k) {
             parts.push(HALL_BY_DIGIT[k[0]] + "-" + fa(k[1]) + ": " + fa(by[k].length));
@@ -6433,6 +6542,7 @@ function initHopper(root) {
               list.forEach(function (p, n) {
                 var hop = tk[p] === 3 ? "هاپر ۱ و ۲" : tk[p] === 1 ? "هاپر ۱" : "هاپر ۲";
                 lines.push(fa(n + 1) + ") دیگ " + p + " – " + hop + (type === "charge" && state.ftype[p] ? " – " + state.ftype[p] : ""));
+                if (type === "control") [1, 2].forEach(function (h) { var x = (tk[p] & h) ? hapText(p, h) : ""; if (x) lines.push("   " + (hapOf(p, h) === "n" ? "✗ " : hapOf(p, h) === "y" ? "✓ " : "• ") + "هاپر " + fa(h) + ": " + x); });
               });
               lines.push("جمع سکشن: " + fa(t.pots) + " دیگ، " + fa(t.hops) + " هاپر");
             });
@@ -6440,13 +6550,15 @@ function initHopper(root) {
             lines.push(SEP);
             lines.push(NAMES[type].total + ": " + fa(g.pots) + " دیگ، " + fa(g.hops) + " هاپر");
             if (type === "charge") { var fs = ftSum(); if (fs) lines.push("به تفکیک نوع فلوراید: " + fs); }
+            else { var hcT = hapCount(); if (hcT.y || hcT.n) lines.push("تایید هاپرها: " + fa(hcT.y) + " تایید، " + fa(hcT.n) + " عدم تایید"); }
           });
           $("out").value = lines.join("\n");
           ["charge", "control"].forEach(function (type) {
             var tk = state.ticks[type], rows = "";
             Object.keys(tk).sort().forEach(function (p) {
-              rows += '<tr><th scope="row">' + p + '</th><td data-label="هاپر ۱">' + (tk[p] & 1 ? "✓" : "–") +
-                '</td><td data-label="هاپر ۲">' + (tk[p] & 2 ? "✓" : "–") + "</td></tr>";
+              var hcell = function (h) { if (!(tk[p] & h)) return "–"; var x = type === "control" ? hapText(p, h) : ""; return "✓" + (x ? '<small class="x-hs' + (hapOf(p, h) === "n" ? " n" : "") + '">' + esc(x) + "</small>" : ""); };
+              rows += '<tr' + (type === "control" && (hapOf(p, 1) === "n" || hapOf(p, 2) === "n") ? ' class="x-hrej"' : "") + '><th scope="row">' + p + '</th><td data-label="هاپر ۱">' + hcell(1) +
+                '</td><td data-label="هاپر ۲">' + hcell(2) + "</td></tr>";
             });
             $("sum-" + type).innerHTML = rows || '<tr><td colspan="3" class="muted">موردی ثبت نشده</td></tr>';
           });
@@ -6476,7 +6588,7 @@ function initHopper(root) {
           $("dlnote").hidden = true;
           state.ticks.charge = {};
           state.ticks.control = {};
-          state.ftype = {};
+          state.ftype = {}; state.ap = {}; state.apn = {};
           $("result").hidden = true;
           renderGrid();
           window.scrollTo({ top: 0, behavior: "smooth" });
@@ -6489,15 +6601,16 @@ function initHopper(root) {
         function hopRows(type) {
           var tk = state.ticks[type];
           return Object.keys(tk).sort(function (a, b) { return Number(a) - Number(b); }).map(function (p) {
-            return { pot: p, hall: HALL_BY_DIGIT[p[0]], sec: p[1], h1: !!(tk[p] & 1), h2: !!(tk[p] & 2), ft: type === "charge" ? state.ftype[p] || "" : "" };
+            return { pot: p, hall: HALL_BY_DIGIT[p[0]], sec: p[1], h1: !!(tk[p] & 1), h2: !!(tk[p] & 2), ft: type === "charge" ? state.ftype[p] || "" : "",
+              a1: type === "control" && tk[p] & 1 ? hapOf(p, 1) : "", a2: type === "control" && tk[p] & 2 ? hapOf(p, 2) : "", n1: type === "control" && tk[p] & 1 ? hapNote(p, 1) : "", n2: type === "control" && tk[p] & 2 ? hapNote(p, 2) : "" };
           });
         }
         function hopSheets() {
           var d = validDate(), name = nameEl.value.trim();
           return ["charge", "control"].map(function (type) {
             var ch = type === "charge";
-            return { name: HOP_NAMES[type], cols: ["تاریخ", "شیفت", "نوبت", "ثبت‌کننده", "سالن", "سکشن", "دیگ", "هاپر ۱", "هاپر ۲"].concat(ch ? ["نوع فلوراید"] : []), num: [0, 0, 0, 0, 0, 0, 1, 0, 0].concat(ch ? [0] : []),
-              rows: hopRows(type).map(function (r) { return [d, state.shift, state.turn, name, r.hall, r.sec, r.pot, r.h1 ? "✓" : "", r.h2 ? "✓" : ""].concat(ch ? [r.ft] : []); }) };
+            return { name: HOP_NAMES[type], cols: ["تاریخ", "شیفت", "نوبت", "ثبت‌کننده", "سالن", "سکشن", "دیگ", "هاپر ۱", "هاپر ۲"].concat(ch ? ["نوع فلوراید"] : ["هاپر ۱ — تایید", "هاپر ۱ — توضیحات", "هاپر ۲ — تایید", "هاپر ۲ — توضیحات"]), num: [0, 0, 0, 0, 0, 0, 1, 0, 0].concat(ch ? [0] : [0, 0, 0, 0]),
+              rows: hopRows(type).map(function (r) { return [d, state.shift, state.turn, name, r.hall, r.sec, r.pot, r.h1 ? "✓" : "", r.h2 ? "✓" : ""].concat(ch ? [r.ft] : [r.a1 ? HAPL[r.a1] : "", r.n1, r.a2 ? HAPL[r.a2] : "", r.n2]); }) };
           });
         }
         function hopDoc() {
@@ -6506,15 +6619,28 @@ function initHopper(root) {
           var info = [["ثبت‌کننده", esc(hopDash(nameEl.value.trim()))], ["تاریخ", esc(hopDash(validDate()))], ["شیفت", Ltr(state.shift)], ["نوبت کار", esc(hopDash(state.turn))],
             ["سالن", Ltr(hs.sort().join("، ") || state.hall)], ["سکشن", fa(esc(hopDash(ss.sort().join("، ") || state.section)))]];
           var st = ["charge", "control"].map(function (type) { var t = totals(state.ticks[type], Object.keys(state.ticks[type])); return [HOP_NAMES[type], fa(t.pots) + " دیگ / " + fa(t.hops) + " هاپر"]; });
-          var blocks = [];
+          var blocks = [], hc = hapCount();
+          if (hc.y || hc.n) st.push(["تایید هاپرها (کنترل)", fa(hc.y) + " تایید · " + fa(hc.n) + " عدم تایید"]);
+          var HPC = '<style>.x-ptab .x-hy{color:#0b6b3a;font-weight:700}.x-ptab .x-hn{color:#fff;background:#d1343e;border-radius:4px;padding:0 4px;font-weight:800}.x-ptab td.hrej{background:#fff1f2!important}.x-psub2{margin:8px 2px 4px;font-size:12px;font-weight:700;color:#12355b}</style>';
+          var hcell = function (r, h) { var on = h === 1 ? r.h1 : r.h2, a = h === 1 ? r.a1 : r.a2; if (!on) return "–"; return a === "y" ? '<span class="x-hy">✓ تایید</span>' : a === "n" ? '<span class="x-hn">✗ عدم تایید</span>' : "✓"; };
           ["charge", "control"].forEach(function (type, i) {
             var rs = hopRows(type), t = totals(state.ticks[type], Object.keys(state.ticks[type]));
             var lead = '<div class="x-psec"><i>' + fa(i + 1) + "</i><h2>" + (i ? "بخش دوم: دیگ‌های کنترل شده" : "بخش اول: دیگ‌های شارژ شده") + "</h2>" + (rs.length ? "<em>" + fa(t.pots) + " دیگ، " + fa(t.hops) + " هاپر</em>" : "") + "</div>";
             if (!rs.length) { blocks.push({ html: lead + '<div class="x-pempty">موردی ثبت نشده</div>' }); return; }
             var ch = type === "charge";
-            if (ch && ftSum()) lead = lead.replace("</div>", "") + "</div>" + '<div class="x-pempty" style="text-align:right">' + esc("به تفکیک نوع فلوراید: " + ftSum()) + "</div>";
-            blocks.push({ table: { lead: lead, cols: ["ردیف", "دیگ", "سالن", "سکشن", "هاپر ۱", "هاپر ۲"].concat(ch ? ["نوع فلوراید"] : []),
-              rows: rs.map(function (r, k) { return [{ h: fa(k + 1), c: "n" }, { h: Ltr(r.pot), c: "p" }, Ltr(r.hall), fa(r.sec), r.h1 ? "✓" : "–", r.h2 ? "✓" : "–"].concat(ch ? [esc(r.ft || "—")] : []); }) } });
+            if (ch && ftSum()) lead += '<div class="x-pempty" style="text-align:right">' + esc("به تفکیک نوع فلوراید: " + ftSum()) + "</div>";
+            /* one table per section (hall · section), the part's band above the first one */
+            var secs = []; rs.forEach(function (r) { var k = r.hall + "|" + r.sec; if (secs.indexOf(k) < 0) secs.push(k); });
+            secs.forEach(function (k, si) {
+              var sr = rs.filter(function (r) { return r.hall + "|" + r.sec === k; }), stt = totals(state.ticks[type], sr.map(function (r) { return r.pot; }));
+              var sub = '<div class="x-psub2">سالن ' + Ltr(k.split("|")[0]) + " · سکشن " + fa(k.split("|")[1]) + " — " + fa(stt.pots) + " دیگ، " + fa(stt.hops) + " هاپر</div>";
+              blocks.push({ table: { lead: (si ? "" : HPC + lead) + sub, cols: ["ردیف", "دیگ", "هاپر ۱", "هاپر ۲"].concat(ch ? ["نوع فلوراید"] : ["توضیحات"]),
+                rows: sr.map(function (r, n) {
+                  var rej = r.a1 === "n" || r.a2 === "n", c = function (h, cl) { return { h: h, c: (cl || "") + (rej ? " hrej" : "") }; };
+                  var nt = [r.h1 && r.n1 ? "هاپر ۱: " + r.n1 : "", r.h2 && r.n2 ? "هاپر ۲: " + r.n2 : ""].filter(Boolean).join("؛ ");
+                  return [c(fa(n + 1), "n"), c(Ltr(r.pot), "p"), c(ch ? (r.h1 ? "✓" : "–") : hcell(r, 1)), c(ch ? (r.h2 ? "✓" : "–") : hcell(r, 2))].concat(ch ? [c(esc(r.ft || "—"))] : [c(esc(nt || "—"), "t")]);
+                }) } });
+            });
           });
           return { wide: false, kicker: "فلوراید", title: "گزارش شارژ و کنترل هاپر فلوراید", info: info, stats: st, blocks: blocks,
             runInfo: fa(hopDash(validDate())) + " · شیفت " + Ltr(state.shift) + " · " + esc(hopDash(state.turn)) };
@@ -6547,7 +6673,7 @@ function initHopper(root) {
         var HKEY = "aluma-web-hopper-v1", hopT = 0;
         function hopSaveNow() {
           try {
-            localStorage.setItem(HKEY, JSON.stringify({ h: { "h-name": nameEl.value.trim(), "h-date": validDate(), "h-shift": state.shift, "h-turn": state.turn, "h-hall": state.hall, "h-sec": state.section }, d: { type: state.type, ticks: state.ticks, ftype: state.ftype, curF: state.curF } }));
+            localStorage.setItem(HKEY, JSON.stringify({ h: { "h-name": nameEl.value.trim(), "h-date": validDate(), "h-shift": state.shift, "h-turn": state.turn, "h-hall": state.hall, "h-sec": state.section }, d: { type: state.type, ticks: state.ticks, ftype: state.ftype, curF: state.curF, ap: state.ap, apn: state.apn } }));
             if (nameEl.value.trim()) localStorage.setItem("aluma-web-name", nameEl.value.trim());
           } catch (e) {}
         }
@@ -6565,6 +6691,7 @@ function initHopper(root) {
             if (s.d) {
               state.ticks = { charge: (s.d.ticks && s.d.ticks.charge) || {}, control: (s.d.ticks && s.d.ticks.control) || {} };
               state.ftype = s.d.ftype || {};
+              state.ap = s.d.ap && typeof s.d.ap === "object" ? s.d.ap : {}; state.apn = s.d.apn && typeof s.d.apn === "object" ? s.d.apn : {}; // records before 2026-12-29 have neither
               if (s.d.curF) { state.curF = s.d.curF; $("ftype").querySelectorAll("button").forEach(function (o) { o.setAttribute("aria-pressed", o.dataset.v === s.d.curF ? "true" : "false"); }); }
               if (s.d.type === "control") { var tb = $("type").querySelector('button[data-v="control"]'); if (tb) tb.click(); }
             }
@@ -8301,7 +8428,7 @@ function mountInspect(def, root) {
       r.parts.forEach(function (q, k) { rows.push("<tr" + z + ">" + pot(!k) + "<td>" + Ltr(q.k) + "</td><td>" + (q.what ? (q.k === "Duct" ? esc(q.what) : "آند " + Ltr(q.num)) : "—") + '</td><td class="t">' + multiline(q.note) + "</td><td>" + tagTxt(q.ph) + "</td></tr>"); });
       if (r.note || !r.parts.length) rows.push("<tr" + z + ">" + pot(!r.parts.length) + '<td>کلی</td><td>—</td><td class="t">' + multiline(r.note) + "</td><td>—</td></tr>");
     });
-    return { head: colHead(hl, s), count: fa(its.length) + " دیگ", color: pscColor(s), ths: ["دیگ", "بخش", "آند / داکت", "توضیحات", "تصویر"], widths: ["17%", "12%", "21%", "", "12%"], rows: rows, empty: "دیگی ثبت نشده" };
+    return { head: colHead(hl, s), count: fa(its.length) + " دیگ", color: pscColor(s), ths: ["دیگ", "بخش", "آند / داکت", "توضیحات", "تصویر"], widths: ["19%", "12%", "18%", "", "14%"], rows: rows, empty: "دیگی ثبت نشده" };
   }
   function selCol(c, label) {
     return function (hl, s) {
