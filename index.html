@@ -952,6 +952,7 @@ input, select, textarea { font-size: 16px; }
 .fs-std .x-band { position: relative; display: flex; align-items: center; gap: 14px; padding: 18px 18px 17px; background: var(--navy); color: #fff; border-bottom: 4px solid #8aa1b8; }
 .fs-std .x-logo { flex: none; width: 48px; height: 48px; display: grid; place-items: center; border-radius: var(--r-s); background: rgba(255, 255, 255, 0.12); border: 1px solid rgba(255, 255, 255, 0.22); color: #fff; }
 .fs-std .x-head h1 { font: var(--weight-bold) var(--size-heading)/1.35 var(--sans); margin: 0; color: #fff; }
+.fs-std .x-form[style*="--hcolor"] .x-head h1 { color: var(--hcolor) !important; }
 .fs-std .x-sub { margin: 3px 0 0; font: var(--type-caption); color: #c8d3e0; }
 
 /* ── filter row: name + one compact row of selects ── */
@@ -1660,6 +1661,7 @@ var AVoice=(()=>{var W=Object.defineProperty;var ae=Object.getOwnPropertyDescrip
     try { sessionStorage.setItem("kodno-admin", "1"); } catch (e) {}
     return true;
   }
+  window.KodnoAdmin = { ok: ok }; // the assistant (assist-ui.js) asks the same password
   function guard() { if (/^#\/studio/.test(location.hash) && !ok()) location.replace("#/"); }
   window.addEventListener("hashchange", guard);
   guard();
@@ -1950,6 +1952,185 @@ if (typeof module !== "undefined") module.exports = { KodnoTheme: KodnoTheme };
 
 </script>
 <script>
+/* Kodno F4 (minimal) — per-form report / PDF settings (schema doc.reports[formId]).
+   The PDF engine (genPdf / buildPdfPages0) reads them; no settings (or an empty object) = the report exactly as before.
+   Settings: orientation auto|portrait|landscape, fontScale 0.7–1.6, title, subtitle, logo (small image data URL),
+   headColor (title band), hideCols / colOrder / colWidth (PDF tables, matched by column title), sectionFirst / pageBreak
+   (sections matched by heading text), charts on|off|start|end, warnColor / critColor (out-of-range cells). */
+"use strict";
+var KodnoReport = (function () {
+  var KEYS = ["orientation", "fontScale", "title", "subtitle", "logo", "headColor", "hideCols", "colOrder", "colWidth", "sectionFirst", "pageBreak", "charts", "warnColor", "critColor"];
+  var ORIENT = ["auto", "portrait", "landscape"], CHARTS = ["on", "off", "start", "end"];
+  var LOGO_MAX = 400000; // characters of the data URL (the logo is downscaled before it is stored)
+  var override = null; // {formId: settings} — the assistant's preview of proposed settings
+  function norm(s) {
+    return String(s == null ? "" : s).replace(/<[^>]*>/g, " ").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/ي/g, "ی").replace(/ك/g, "ک").replace(/[\u200c\u200f\u200e]/g, " ")
+      .replace(/[۰-۹]/g, function (d) { return "۰۱۲۳۴۵۶۷۸۹".indexOf(d); }).replace(/[٠-٩]/g, function (d) { return "٠١٢٣٤٥٦٧٨٩".indexOf(d); })
+      .replace(/\s+/g, " ").trim().toLowerCase();
+  }
+  function color(v) { v = String(v || "").trim().toLowerCase(); return /^#[0-9a-f]{6}$/.test(v) ? v : /^#[0-9a-f]{3}$/.test(v) ? "#" + v[1] + v[1] + v[2] + v[2] + v[3] + v[3] : null; }
+  function strList(v, what) {
+    if (!Array.isArray(v)) throw new Error("فهرست نامعتبر برای " + what);
+    var o = v.map(function (x) { var t = String(x == null ? "" : x).trim(); if (!t || t.length > 80) throw new Error("نام نامعتبر در " + what); return t; });
+    if (o.length > 40) throw new Error("فهرست " + what + " بیش از اندازه بلند است");
+    return o;
+  }
+  /** validated copy of a settings object; throws a Persian message on anything invalid. {} = defaults */
+  function validate(s) {
+    if (s == null) return {};
+    if (typeof s !== "object" || Array.isArray(s)) throw new Error("تنظیمات گزارش نامعتبر است");
+    var o = {};
+    Object.keys(s).forEach(function (k) {
+      var v = s[k];
+      if (KEYS.indexOf(k) < 0) throw new Error("تنظیم ناشناخته برای گزارش: " + k);
+      if (v === null || v === undefined) return;
+      if (k === "orientation") { if (ORIENT.indexOf(v) < 0) throw new Error("جهت صفحه نامعتبر: " + v); if (v !== "auto") o[k] = v; }
+      else if (k === "charts") { if (CHARTS.indexOf(v) < 0) throw new Error("حالت نمودار نامعتبر: " + v); if (v !== "on") o[k] = v; }
+      else if (k === "fontScale") { var n = +v; if (!isFinite(n) || n < 0.7 || n > 1.6) throw new Error("اندازهٔ فونت PDF باید بین ۰٫۷ و ۱٫۶ برابر باشد"); n = Math.round(n * 100) / 100; if (n !== 1) o[k] = n; }
+      else if (k === "title" || k === "subtitle") { var t = String(v).trim(); if (t.length > 120) throw new Error("متن عنوان بیش از اندازه بلند است"); if (/[<>]/.test(t)) throw new Error("عنوان نباید < یا > داشته باشد"); if (t) o[k] = t; }
+      else if (k === "logo") { var u = String(v); if (!/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+\/=]+$/.test(u)) throw new Error("لوگو باید یک تصویر PNG یا JPEG باشد"); if (u.length > LOGO_MAX) throw new Error("فایل لوگو بیش از اندازه بزرگ است"); o[k] = u; }
+      else if (k === "headColor" || k === "warnColor" || k === "critColor") { var c = color(v); if (!c) throw new Error("رنگ نامعتبر: " + v); o[k] = c; }
+      else if (k === "hideCols" || k === "colOrder" || k === "sectionFirst" || k === "pageBreak") { var l = strList(v, k); if (l.length) o[k] = l; }
+      else if (k === "colWidth") {
+        if (typeof v !== "object" || Array.isArray(v)) throw new Error("پهنای ستون نامعتبر است");
+        var w = {}; Object.keys(v).forEach(function (c) { var p = +v[c]; if (!c.trim() || !isFinite(p) || p < 3 || p > 70) throw new Error("پهنای ستون باید بین ۳ و ۷۰ درصد باشد"); w[c.trim()] = Math.round(p); });
+        if (Object.keys(w).length) o[k] = w;
+      }
+    });
+    return o;
+  }
+  function empty(s) { return !s || !Object.keys(s).length; }
+  /** settings in force for a form: the assistant's preview override, else the schema's (invalid stored settings are ignored) */
+  function get(formId) {
+    if (!formId) return null;
+    if (override && Object.prototype.hasOwnProperty.call(override, formId)) { var ov = override[formId]; return empty(ov) ? null : ov; }
+    try {
+      var s = typeof KodnoSchema !== "undefined" && KodnoSchema.current(), r = s && s.reports && s.reports[formId];
+      if (!r) return null; r = validate(r); return empty(r) ? null : r;
+    } catch (e) { return null; }
+  }
+  function setOverride(o) { override = o || null; }
+  /* ── the PDF engine's hooks ── */
+  function headingOf(h) {
+    var m = /class="x-psec"><i>[^<]*<\/i><h2>([^<]*)<\/h2>/.exec(h || "") || /class="x-ipart"><b>([^<]*)<\/b>/.exec(h || "");
+    return m ? m[1] : null;
+  }
+  function blockHead(b) {
+    if (b.html) return headingOf(b.html);
+    if (b.table) return headingOf(b.table.lead);
+    if (b.lazy) { try { return headingOf(b.lazy(700, 900)); } catch (e) { return null; } }
+    if (b.phgroups) return "پیوست تصاویر";
+    return null;
+  }
+  function matches(head, want) { var h = norm(head), w = norm(want); return !!(h && w && h.indexOf(w) >= 0); }
+  /** sections: [{head, blocks}] — the blocks before the first heading form a section with head null */
+  function sections(blocks) {
+    var out = [], cur = { head: null, blocks: [] }, pendBreak = [];
+    blocks.forEach(function (b) {
+      if (b.newPage) { pendBreak.push(b); return; }
+      var h = blockHead(b);
+      if (h != null && (cur.blocks.length || cur.head != null)) { out.push(cur); cur = { head: h, blocks: pendBreak.concat([b]) }; pendBreak = []; return; }
+      if (h != null) cur.head = h;
+      cur.blocks = cur.blocks.concat(pendBreak, [b]); pendBreak = [];
+    });
+    cur.blocks = cur.blocks.concat(pendBreak);
+    if (cur.blocks.length) out.push(cur);
+    return out;
+  }
+  function renumber(blocks) {
+    var n = 0, fa = function (x) { return String(x).replace(/\d/g, function (d) { return "۰۱۲۳۴۵۶۷۸۹"[d]; }); };
+    var re = /(class="x-psec"><i>)[^<]*(<\/i>)/g;
+    blocks.forEach(function (b) {
+      if (b.html && re.test(b.html)) { re.lastIndex = 0; b.html = b.html.replace(re, function (m, a, c) { return a + fa(++n) + c; }); }
+      else if (b.table && b.table.lead && /class="x-psec"><i>/.test(b.table.lead)) { re.lastIndex = 0; b.table = Object.assign({}, b.table, { lead: b.table.lead.replace(re, function (m, a, c) { return a + fa(++n) + c; }) }); }
+      else if (b.lazy) { var probe = ""; try { probe = b.lazy(700, 900) || ""; } catch (e) {} if (/class="x-psec"><i>/.test(probe)) { var k = ++n, f0 = b.lazy; b.lazy = function (w, h) { var r = f0(w, h); return r ? r.replace(re, function (m, a, c) { return a + fa(k) + c; }) : r; }; } }
+      re.lastIndex = 0;
+    });
+  }
+  /** applies the settings to a report document before it is laid out (orientation, texts, block order) */
+  function applyDoc(doc, rs) {
+    if (!rs || doc._rs) return doc;
+    doc._rs = rs;
+    if (rs.orientation === "portrait") { doc.wide = false; doc.autoWide = false; }
+    else if (rs.orientation === "landscape") { doc.wide = true; doc.autoWide = false; }
+    if (rs.title) doc.title = rs.title;
+    if (rs.subtitle) doc.kicker = rs.subtitle;
+    var bl = (doc.blocks || []).slice(), moved = false;
+    if (rs.charts === "off") bl = bl.filter(function (b) { return !b.lazy; });
+    else if (rs.charts === "start" || rs.charts === "end") {
+      var ch = bl.filter(function (b) { return b.lazy; });
+      if (ch.length) {
+        var rest = bl.filter(function (b) { return !b.lazy; });
+        while (rest.length && rest[rest.length - 1].newPage) rest.pop();
+        if (rs.charts === "start") bl = ch.concat([{ newPage: true, soft: true }], rest.filter(function (b, i) { return !(i === 0 && b.newPage); }));
+        else { var ph = rest.filter(function (b) { return b.phgroups; }), np = rest.filter(function (b) { return !b.phgroups; }); bl = np.concat([{ newPage: true, soft: true }], ch, ph); }
+        moved = true;
+      }
+    }
+    if (rs.sectionFirst || rs.pageBreak) {
+      var secs = sections(bl);
+      if (rs.sectionFirst) {
+        var first = [], others = [];
+        secs.forEach(function (s) { (s.head != null && rs.sectionFirst.some(function (w) { return matches(s.head, w); }) ? first : others).push(s); });
+        if (first.length) {
+          first.forEach(function (s) { while (s.blocks.length && s.blocks[0].newPage) s.blocks.shift(); });
+          var lead = others.length && others[0].head == null && !others[0].blocks.some(function (b) { return b.table || b.lazy || b.fn; }) ? [others.shift()] : [];
+          secs = lead.concat(first, others.length ? [{ head: null, blocks: [{ newPage: true, soft: true }] }] : [], others);
+          moved = true;
+        }
+      }
+      if (rs.pageBreak) secs.forEach(function (s, i) {
+        if (!i || s.head == null || !rs.pageBreak.some(function (w) { return matches(s.head, w); })) return;
+        s.blocks = s.blocks.filter(function (b) { return !b.newPage; }); s.blocks.unshift({ newPage: true });
+      });
+      bl = []; secs.forEach(function (s) { bl = bl.concat(s.blocks); });
+    }
+    if (moved) renumber(bl);
+    doc.blocks = bl;
+    return doc;
+  }
+  /** the page CSS with the settings: font scale, colours, logo */
+  function css(CSS, rs) {
+    if (!rs) return CSS;
+    var out = CSS;
+    if (rs.fontScale && rs.fontScale !== 1) out = out.replace(/font-size:\s*([\d.]+)px/g, function (m, v) { return "font-size:" + (Math.round(+v * rs.fontScale * 100) / 100) + "px"; });
+    if (rs.headColor) out += ".x-pband{background:" + rs.headColor + "!important}";
+    if (rs.warnColor) out += ".x-ptab td.w,.x-ptab .w{background:" + rs.warnColor + "!important}";
+    if (rs.critColor) out += ".x-ptab td.c,.x-ptab .c{background:" + rs.critColor + "!important}";
+    if (rs.logo) out += ".x-pband .x-plogo{flex:none;position:relative;background:#fff;border-radius:8px;overflow:hidden}.x-pband .x-plogo img{display:block;width:100%;height:100%;object-fit:contain}";
+    return out;
+  }
+  /** a PDF table with the column settings (hide / order / width), matched by column title; the table is left as it is when
+      its rows do not have one cell per column (merged cells), so no report is ever misaligned */
+  function table(t, rs) {
+    if (!rs || !(rs.hideCols || rs.colOrder || rs.colWidth) || !t || !t.cols) return t;
+    var n = t.cols.length, all = (t.rows || []).concat(t.foot || []);
+    if (all.some(function (r) { return r.length !== n; })) return t;
+    var heads = t.cols.map(function (c) { return norm(c); });
+    var find = function (want) {
+      var w = norm(want), i = heads.indexOf(w); if (i >= 0) return i;
+      for (i = 0; i < n; i++) if (heads[i].indexOf(w + " ") === 0 || heads[i].indexOf(w + "(") === 0) return i;
+      for (i = 0; i < n; i++) if (heads[i].indexOf(w) >= 0) return i;
+      return -1;
+    };
+    var idx = []; for (var i = 0; i < n; i++) idx.push(i);
+    if (rs.colOrder) { var pre = []; rs.colOrder.forEach(function (w) { var j = find(w); if (j >= 0 && pre.indexOf(j) < 0) pre.push(j); }); idx = pre.concat(idx.filter(function (j) { return pre.indexOf(j) < 0; })); }
+    if (rs.hideCols) { var hid = rs.hideCols.map(find).filter(function (j) { return j >= 0; }); var keep = idx.filter(function (j) { return hid.indexOf(j) < 0; }); if (keep.length) idx = keep; }
+    var pick = function (r) { return idx.map(function (j) { return r[j]; }); };
+    var o = Object.assign({}, t, { cols: pick(t.cols), rows: (t.rows || []).map(pick), foot: t.foot ? t.foot.map(pick) : t.foot });
+    if (rs.colWidth) { var cw = idx.map(function () { return 0; }); Object.keys(rs.colWidth).forEach(function (w) { var j = find(w), p = idx.indexOf(j); if (p >= 0) cw[p] = rs.colWidth[w]; }); if (cw.some(Boolean)) o.colW = cw; }
+    return o;
+  }
+  /** the logo markup for the title band (the image itself is set on the element by the engine: el._phim) */
+  function logoHtml(rs) { return rs && rs.logo ? '<div class="x-plogo x-phimg" style="width:96px;height:52px"><img alt="" src="' + rs.logo + '" /></div>' : ""; }
+  /** a short Persian description of the settings (for the assistant's summary) */
+  var NAMES = { orientation: "جهت صفحهٔ PDF", fontScale: "اندازهٔ نوشتهٔ PDF", title: "عنوان PDF", subtitle: "زیرعنوان PDF", logo: "لوگو", headColor: "رنگ نوار عنوان PDF", hideCols: "ستون‌های پنهان در PDF", colOrder: "ترتیب ستون‌های PDF", colWidth: "پهنای ستون‌های PDF", sectionFirst: "بخش‌های اول PDF", pageBreak: "صفحهٔ جدید پیش از بخش", charts: "نمودارهای PDF", warnColor: "رنگ خانه‌های هشدار", critColor: "رنگ خانه‌های بحرانی" };
+  return { KEYS: KEYS, NAMES: NAMES, validate: validate, empty: empty, get: get, setOverride: setOverride, applyDoc: applyDoc, css: css, table: table, logoHtml: logoHtml, sections: sections, norm: norm, color: color };
+})();
+if (typeof module !== "undefined") module.exports = KodnoReport;
+
+</script>
+<script>
 /* Kodno Form Studio — editor state model: edits the forms.json document with undo/redo (100 steps).
    Pure logic, no DOM. Operations work on events-form fields (form.fields[]); every change is one history step.
    Field ids (k) are never changed by editing, so saved records keep matching their fields. */
@@ -2173,6 +2354,29 @@ var KodnoStudio = (function () {
     });
     var nx = Object.assign({}, cur, patch);
     this._do(function () { var f = self.form(id); if (nx.font === "default" && nx.head === "default" && nx.scale === 1) delete f.style; else f.style = nx; });
+  };
+  /* form title / heading colour (form.headColor, std forms) and per-form report settings (doc.reports[id], KodnoReport) */
+  var KR = typeof KodnoReport !== "undefined" ? KodnoReport : (typeof require === "function" ? require("./report-settings.js") : null);
+  P.setFormTitle = function (id, title) {
+    var self = this, f = this.form(id); title = String(title || "").trim();
+    if (!title || title.length > 80 || /[<>]/.test(title)) throw new Error("عنوان فرم نامعتبر است");
+    this._do(function () { f.title = title; if (f.full) f.full = title; });
+  };
+  P.setFormColor = function (id, color) {
+    var self = this, f = this.form(id);
+    if (f.kind !== "table" && f.kind !== "grid" && f.kind !== "events") throw new Error("رنگ عنوان برای این فرم (فرم ویژه) قابل تغییر نیست");
+    var c = color == null ? null : KR.color(color); if (color != null && !c) throw new Error("رنگ نامعتبر: " + color);
+    this._do(function () { if (c) f.headColor = c; else delete f.headColor; });
+  };
+  P.report = function (id) { this.form(id); var r = this.doc.reports && this.doc.reports[id]; return KR.validate(r || {}); };
+  /* patch: keys of KodnoReport settings; null removes a key (back to the default) */
+  P.setReport = function (id, patch) {
+    var self = this; this.form(id);
+    if (!patch || typeof patch !== "object" || Array.isArray(patch)) throw new Error("تغییر گزارش نامعتبر است");
+    var nx = this.report(id);
+    Object.keys(patch).forEach(function (k) { if (KR.KEYS.indexOf(k) < 0) throw new Error("تنظیم ناشناخته برای گزارش: " + k); if (patch[k] === null) delete nx[k]; else nx[k] = patch[k]; });
+    nx = KR.validate(nx);
+    this._do(function () { var r = self.doc.reports || {}; if (KR.empty(nx)) delete r[id]; else r[id] = nx; if (Object.keys(r).length) self.doc.reports = r; else delete self.doc.reports; });
   };
   /* named version snapshots (kept apart from undo history); restoring is itself undoable */
   P.saveVersion = function (name, now) {
@@ -3078,6 +3282,776 @@ var KodnoPublish = (function () {
 
 </script>
 <script>
+/* Kodno F6 — «بگو چه تغییری کجا»: the admin's assistant. Pure logic (no DOM): a Persian command becomes a small list of
+   operations (a JSON patch in the assistant's own vocabulary), every operation is validated and applied through the
+   studio's editor model (KodnoStudio.Store), so a bad patch never reaches the schema and each change is one undo step.
+   Two ways to understand a command: the offline rule-based parser (parse) and an AI provider with the owner's own key
+   (prompt / readAnswer / request). Unknown commands get an honest answer: «نیاز به برنامه‌نویس دارد». */
+"use strict";
+var KodnoAssist = (function () {
+  var KR = typeof KodnoReport !== "undefined" ? KodnoReport : require("./report-settings.js");
+  var KS = typeof KodnoStudio !== "undefined" ? KodnoStudio : require("./studio-core.js");
+  var NEEDS_DEV = "این تغییر از دست دستیار برنمی‌آید؛ نیاز به برنامه‌نویس دارد";
+  function fa(x) { return String(x).replace(/\d/g, function (d) { return "۰۱۲۳۴۵۶۷۸۹"[d]; }); }
+  function N(s) { return KR.norm(s).replace(/[«»"'“”،؛,!؟?:]/g, " ").replace(/\s+/g, " ").trim(); }
+  function clone(o) { return JSON.parse(JSON.stringify(o)); }
+
+  /* ── the operations ── */
+  var OPS = {
+    addField: ["form", "type", "label", "at"], removeField: ["form", "field"], showField: ["form", "field"],
+    renameField: ["form", "field", "label"], moveField: ["form", "field", "to"], setField: ["form", "field", "required", "type", "unit", "decimals"],
+    formTitle: ["form", "title"], titleColor: ["form", "color"], formStyle: ["form", "font", "scale"], theme: ["palette", "radius", "density", "shadow", "font"],
+    report: ["form", "set"]
+  };
+  var TYPE_FA = { text: "متن", number: "عدد اعشاری", int: "عدد صحیح", select: "لیست کشویی", seg: "انتخاب سریع", multi: "چندانتخابی", tick: "تیک", date: "تاریخ", time: "ساعت", note: "یادداشت", photo: "عکس", signature: "امضا", pot: "شماره دیگ", num: "عددی" };
+  function kindOf(f) { return f.kind === "table" && f.cols ? "table" : f.kind === "grid" && f.rows ? "grid" : f.kind === "events" && f.fields ? "events" : "custom"; }
+  /** the editable items of a form: table columns, events fields or grid rows */
+  function items(store, fid) {
+    var f = store.form(fid), k = kindOf(f);
+    if (k === "table") return f.cols.map(function (c) { return { k: c.k, l: c.l, t: c.t, hidden: !!c.hidden, req: !!c.req, unit: c.u || "", p: c.p }; });
+    if (k === "events") return f.fields.map(function (c) { return { k: c.k, l: c.l, t: c.t, req: !!c.req, unit: c.unit || "" }; });
+    if (k === "grid") return f.rows.map(function (r) { return { k: r.id, l: r.l, t: "row" }; });
+    return [];
+  }
+  function word(k) { return k === "table" ? "ستون" : k === "grid" ? "ردیف" : "فیلد"; }
+  function findItem(store, fid, ref) {
+    var all = items(store, fid), f = store.form(fid), w = word(kindOf(f));
+    if (ref == null || String(ref).trim() === "") throw new Error("نام " + w + " مشخص نیست");
+    var r = String(ref), byK = all.filter(function (x) { return x.k === r; });
+    if (byK.length) return byK[0];
+    var n = N(r), eq = all.filter(function (x) { return N(x.l) === n; });
+    if (eq.length === 1) return eq[0];
+    var part = all.filter(function (x) { return N(x.l).indexOf(n) >= 0; });
+    if (part.length === 1) return part[0];
+    if (part.length > 1) throw new Error("چند " + w + " با نام «" + r + "» هست: " + part.map(function (x) { return x.l; }).join("، ") + ". نام کامل را بگویید.");
+    throw new Error(w + " «" + r + "» در فرم «" + f.title + "» پیدا نشد");
+  }
+  function posIndex(store, fid, to, len, selfK) {
+    if (to === "first") return 0;
+    if (to === "last" || to == null) return len - 1;
+    if (typeof to === "number" && isFinite(to) && Math.floor(to) === to) return Math.max(0, Math.min(len - 1, to));
+    if (to && typeof to === "object" && (to.after || to.before)) {
+      var ref = findItem(store, fid, to.after || to.before), all = items(store, fid).map(function (x) { return x.k; });
+      var i = all.indexOf(ref.k), from = all.indexOf(selfK);
+      if (ref.k === selfK) throw new Error("یک " + word(kindOf(store.form(fid))) + " را نمی‌شود کنار خودش برد");
+      var t = to.after ? i + 1 : i; if (from >= 0 && from < t) t--;
+      return Math.max(0, Math.min(len - 1, t));
+    }
+    throw new Error("جای نامعتبر: " + JSON.stringify(to));
+  }
+  function fmt(k, v) {
+    if (v == null) return "پیش‌فرض";
+    if (k === "orientation") return { portrait: "عمودی", landscape: "افقی" }[v] || v;
+    if (k === "charts") return { off: "بدون نمودار", start: "اول گزارش", end: "آخر گزارش" }[v] || v;
+    if (k === "fontScale") return fa(Math.round(v * 100)) + "٪";
+    if (k === "logo") return "تصویر انتخاب‌شده";
+    if (/Color$/.test(k)) return v;
+    if (Array.isArray(v)) return v.map(function (x) { return "«" + x + "»"; }).join("، ");
+    if (typeof v === "object") return Object.keys(v).map(function (x) { return "«" + x + "» " + fa(v[x]) + "٪"; }).join("، ");
+    return "«" + v + "»";
+  }
+  function checkKeys(op) {
+    if (!op || typeof op !== "object" || Array.isArray(op)) throw new Error("تغییر نامعتبر است");
+    var allow = OPS[op.op]; if (!allow) throw new Error("نوع تغییر ناشناخته: " + op.op);
+    Object.keys(op).forEach(function (k) { if (k !== "op" && allow.indexOf(k) < 0) throw new Error("ویژگی ناشناخته در تغییر " + op.op + ": " + k); });
+    if (allow.indexOf("form") >= 0 && typeof op.form !== "string") throw new Error("فرم تغییر مشخص نیست");
+  }
+  var EV_TYPES = KS.TYPES;
+  /** applies one operation to the store; returns a short Persian line describing it. Throws on anything invalid. */
+  function applyOp(store, op) {
+    checkKeys(op);
+    var f = op.form ? store.form(op.form) : null, k = f ? kindOf(f) : null, w = k ? word(k) : "";
+    var ft = f ? "«" + f.title + "»" : "";
+    switch (op.op) {
+      case "addField": {
+        var lab = String(op.label || "").trim(); if (!lab || lab.length > 60 || /[<>]/.test(lab)) throw new Error("نام " + (w || "فیلد") + " جدید نامعتبر است");
+        var nk;
+        if (k === "table") {
+          var ct = op.type === "num" || op.type === "number" || op.type === "int" ? "num" : op.type === "text" || op.type === "date" || op.type === "time" || op.type === "note" || op.type == null ? "text" : null;
+          if (!ct) throw new Error("در فرم‌های جدولی فقط ستون عددی یا متنی اضافه می‌شود");
+          nk = store.addCol(op.form, ct, lab);
+          if (op.at != null && op.at !== "last") store.moveCol(op.form, nk, posIndex(store, op.form, op.at, store.cols(op.form).length, nk));
+          return "ستون " + (ct === "num" ? "عددی" : "متنی") + " «" + lab + "» به فرم " + ft + " اضافه شد";
+        }
+        if (k === "events") {
+          var et = op.type || "text"; if (et === "num") et = "number"; if (EV_TYPES.indexOf(et) < 0) throw new Error("نوع فیلد ناشناخته: " + op.type);
+          nk = store.addField(op.form, et, lab);
+          if (op.at != null && op.at !== "last") store.moveField(op.form, nk, posIndex(store, op.form, op.at, store.fields(op.form).length, nk));
+          return "فیلد «" + lab + "» (" + TYPE_FA[et] + ") به فرم " + ft + " اضافه شد";
+        }
+        if (k === "grid") { nk = store.addGridRow(op.form, lab); if (op.at != null && op.at !== "last") store.moveGridRow(op.form, nk, posIndex(store, op.form, op.at, store.gridRows(op.form).length, nk)); return "ردیف «" + lab + "» به فرم " + ft + " اضافه شد"; }
+        throw new Error("فرم " + ft + " فرم ویژه است و فیلدش با دستیار عوض نمی‌شود");
+      }
+      case "removeField": {
+        var it = findItem(store, op.form, op.field);
+        if (k === "table") { store.setColHidden(op.form, it.k, true); return "ستون «" + it.l + "» از فرم " + ft + " برداشته شد (داده‌های قبلی‌اش می‌ماند)"; }
+        if (k === "events") { if (it.t === "pot") throw new Error("فیلد شمارهٔ دیگ حذف‌شدنی نیست"); store.removeField(op.form, it.k); return "فیلد «" + it.l + "» از فرم " + ft + " حذف شد (داده‌های قبلی‌اش می‌ماند)"; }
+        throw new Error("ردیف‌های فرم نقطه‌ای حذف نمی‌شوند تا داده‌ها بمانند");
+      }
+      case "showField": {
+        var is = findItem(store, op.form, op.field);
+        if (k !== "table") throw new Error("فقط ستون‌های پنهان فرم جدولی دوباره نمایش داده می‌شوند");
+        if (!is.hidden) throw new Error("ستون «" + is.l + "» پنهان نیست");
+        store.setColHidden(op.form, is.k, false); return "ستون «" + is.l + "» دوباره در فرم " + ft + " نمایش داده می‌شود";
+      }
+      case "renameField": {
+        var ir = findItem(store, op.form, op.field), nl = String(op.label || "").trim();
+        if (!nl || nl.length > 60 || /[<>]/.test(nl)) throw new Error("نام تازه نامعتبر است");
+        if (k === "table") store.updateCol(op.form, ir.k, { l: nl }); else if (k === "events") store.updateField(op.form, ir.k, { l: nl }); else store.renameGridRow(op.form, ir.k, nl);
+        return w + " «" + ir.l + "» در فرم " + ft + " شد «" + nl + "»";
+      }
+      case "moveField": {
+        var im = findItem(store, op.form, op.field), len = items(store, op.form).length, to = posIndex(store, op.form, op.to, len, im.k);
+        if (k === "table") store.moveCol(op.form, im.k, to); else if (k === "events") store.moveField(op.form, im.k, to); else store.moveGridRow(op.form, im.k, to);
+        return w + " «" + im.l + "» در فرم " + ft + " به " + (to === 0 ? "اول" : to === len - 1 ? "آخر" : "جای " + fa(to + 1)) + " رفت";
+      }
+      case "setField": {
+        var ix = findItem(store, op.form, op.field), patch = {}, said = [];
+        if (k === "grid") throw new Error("ردیف فرم نقطه‌ای ویژگی جدا ندارد");
+        if ("required" in op) { if (typeof op.required !== "boolean") throw new Error("اجباری باید بله یا خیر باشد"); patch.req = op.required ? 1 : null; said.push(op.required ? "اجباری" : "اختیاری"); }
+        if ("type" in op) {
+          if (k === "table") throw new Error("نوع ستون بعد از ساخت قابل تغییر نیست (داده‌های ثبت‌شده به هم می‌ریزد)");
+          var nt = op.type === "num" ? "number" : op.type; if (EV_TYPES.indexOf(nt) < 0) throw new Error("نوع فیلد ناشناخته: " + op.type);
+          if (ix.t === "pot") throw new Error("نوع فیلد شمارهٔ دیگ عوض نمی‌شود");
+          patch.t = nt; if ((nt === "select" || nt === "seg" || nt === "multi") && !store.form(op.form).fields.filter(function (x) { return x.k === ix.k; })[0].opts) patch.opts = [["a", "گزینه ۱"], ["b", "گزینه ۲"]];
+          said.push("نوع: " + TYPE_FA[nt]);
+        }
+        if ("unit" in op) { var u = String(op.unit == null ? "" : op.unit).trim(); if (u.length > 20 || /[<>]/.test(u)) throw new Error("واحد نامعتبر است"); if (k === "table") { if (ix.t !== "num") throw new Error("فقط ستون عددی واحد دارد"); patch.u = u || null; } else patch.unit = u || null; said.push("واحد: " + (u || "بدون واحد")); }
+        if ("decimals" in op) { var d = +op.decimals; if (k !== "table" || ix.t !== "num") throw new Error("رقم اعشار فقط برای ستون عددی است"); if (!isFinite(d) || d < 0 || d > 6 || Math.floor(d) !== d) throw new Error("رقم اعشار باید ۰ تا ۶ باشد"); patch.p = d; said.push("اعشار: " + fa(d)); }
+        if (!said.length) throw new Error("تغییری برای " + w + " گفته نشده");
+        if (k === "table") store.updateCol(op.form, ix.k, patch); else store.updateField(op.form, ix.k, patch);
+        return w + " «" + ix.l + "» در فرم " + ft + ": " + said.join("، ");
+      }
+      case "formTitle": store.setFormTitle(op.form, op.title); return "عنوان فرم " + ft + " شد «" + String(op.title).trim() + "»";
+      case "titleColor": store.setFormColor(op.form, op.color); return op.color == null ? "رنگ عنوان فرم " + ft + " به حالت اول برگشت" : "رنگ عنوان فرم " + ft + " عوض شد";
+      case "formStyle": {
+        var sp = {}; if (op.font != null) sp.font = op.font; if (op.scale != null) sp.scale = op.scale;
+        if (!Object.keys(sp).length) throw new Error("تغییری برای ظاهر فرم گفته نشده");
+        store.setFormStyle(op.form, sp); return "ظاهر فرم " + ft + " عوض شد" + (sp.scale ? " (اندازهٔ نوشته " + fa(Math.round(store.formStyle(op.form).scale * 100)) + "٪)" : "") + (sp.font ? " (فونت)" : "");
+      }
+      case "theme": { var tp = {}; ["palette", "radius", "density", "shadow", "font"].forEach(function (x) { if (op[x] != null) tp[x] = op[x]; }); if (!Object.keys(tp).length) throw new Error("تغییری برای ظاهر گفته نشده"); store.setTheme(tp); return "ظاهر کل برنامه عوض شد"; }
+      case "report": {
+        if (!op.set || typeof op.set !== "object") throw new Error("تنظیم گزارش نامعتبر است");
+        store.setReport(op.form, op.set);
+        return "PDF فرم " + ft + ": " + Object.keys(op.set).map(function (x) { return (KR.NAMES[x] || x) + " ← " + fmt(x, store.report(op.form)[x]); }).join("، ");
+      }
+    }
+    throw new Error("نوع تغییر ناشناخته: " + op.op);
+  }
+  /** a whole patch, all or nothing: → {doc, lines} or throws (the schema given is never touched) */
+  function applyPatch(doc, ops) {
+    if (!Array.isArray(ops) || !ops.length) throw new Error("هیچ تغییری پیشنهاد نشده");
+    if (ops.length > 20) throw new Error("تغییرها بیش از اندازه زیاد است؛ دستور را کوتاه‌تر بگویید");
+    var st = new KS.Store(doc), lines = [];
+    ops.forEach(function (op) { lines.push(applyOp(st, op)); });
+    if (JSON.stringify(st.doc) === JSON.stringify(doc)) throw new Error("این دستور چیزی را عوض نمی‌کند (همین الان همین‌طور است)");
+    return { doc: st.doc, lines: lines };
+  }
+
+  /* ── the offline Persian parser ── */
+  var COLORS = [["قرمز", "#dc2626"], ["سرخ", "#dc2626"], ["آبی", "#2563eb"], ["سبز", "#16a34a"], ["زرد", "#eab308"], ["نارنجی", "#ea580c"], ["بنفش", "#7c3aed"], ["مشکی", "#111827"], ["سیاه", "#111827"], ["سفید", "#ffffff"], ["خاکستری", "#6b7280"], ["طوسی", "#6b7280"], ["صورتی", "#db2777"], ["قهوه ای", "#92400e"], ["سرمه ای", "#1e3a8a"], ["فیروزه ای", "#0d9488"], ["طلایی", "#ca8a04"]];
+  var PALETTE = [["سرمه ای", "navy"], ["سبز", "forest"], ["نارنجی", "ember"], ["کوره", "ember"], ["بنفش", "plum"], ["خاکستری", "graphite"], ["طوسی", "graphite"], ["گرافیت", "graphite"], ["آبی", "ocean"], ["اقیانوس", "ocean"]];
+  var FONTS = [["وزیر", "vazirmatn"], ["استعداد", "estedad"], ["شبنم", "shabnam"], ["ساحل", "sahel"], ["صمیم", "samim"], ["پیش فرض", "default"]];
+  var TYPES = [["تاریخ", "date"], ["ساعت", "time"], ["زمان", "time"], ["عدد صحیح", "int"], ["عددی", "number"], ["عدد", "number"], ["متنی", "text"], ["متن", "text"], ["تیک", "tick"], ["چک باکس", "tick"], ["عکس", "photo"], ["تصویر", "photo"], ["امضا", "signature"], ["لیست", "select"], ["کشویی", "select"], ["چند انتخابی", "multi"], ["یادداشت", "note"]];
+  function has(t, re) { return re.test(t); }
+  function colorIn(t) {
+    var m = /#[0-9a-f]{6}\b|#[0-9a-f]{3}\b/.exec(t); if (m) return KR.color(m[0]);
+    for (var i = 0; i < COLORS.length; i++) if (t.indexOf(COLORS[i][0]) >= 0) return COLORS[i][1];
+    return null;
+  }
+  function quoted(raw) { var m = /[«"“]([^»"”]{1,80})[»"”]/.exec(raw); return m ? m[1].trim() : null; }
+  function pct(t) { var m = /(\d+(?:\.\d+)?)\s*(?:درصد|٪|%)/.exec(t); return m ? +m[1] : null; }
+  var VERB = "(?:کن|بکن|بشه|شود|بشود|بذار|بگذار|باشه|باشد|بده|کنید|بشن)";
+  /** which form the command is about: {id, rest (text without the form's name)} | {ask} */
+  function findForm(t, ctx) {
+    var forms = ctx.forms || [], best = null;
+    forms.forEach(function (f) {
+      [f.title, f.full, String(f.title || "").replace(/\s*\([^)]*\)\s*/g, " ")].forEach(function (nm) {
+        var n = N(nm || ""); if (n.length < 3) return;
+        var i = t.indexOf(n); if (i >= 0 && (!best || n.length > best.n.length)) best = { id: f.id, n: n };
+      });
+    });
+    if (best && ctx.formId && best.id !== ctx.formId && ctx.doc) {
+      /* «افت کلمپ آند اول» is a column of the open form, not the form «افت کلمپ» */
+      try { var cs = new KS.Store(ctx.doc); if (items(cs, ctx.formId).some(function (x) { var l = N(x.l); return l.indexOf(best.n) >= 0 && t.indexOf(l) >= 0; })) return { id: ctx.formId, rest: t }; } catch (e) {}
+    }
+    if (best) return { id: best.id, rest: t.replace(new RegExp("(?:فرم\\s+)?" + best.n.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")), " ").replace(/\s+/g, " ").trim() };
+    var m = /فرم\s+(\S+(?:\s+\S+)?)/.exec(t);
+    if (m) {
+      var w1 = m[1].split(" ")[0], two = m[1], c = forms.filter(function (f) { return N(f.title).indexOf(two) >= 0; });
+      if (!c.length) c = forms.filter(function (f) { return N(f.title).indexOf(w1) >= 0; });
+      if (c.length === 1) return { id: c[0].id, rest: t.replace(m[0], " ").replace(/\s+/g, " ").trim() };
+      if (c.length > 1) {
+        if (ctx.formId && c.some(function (f) { return f.id === ctx.formId; })) return { id: ctx.formId, rest: t.replace("فرم " + w1, " ").replace(/\s+/g, " ").trim() };
+        return { ask: "منظور کدام فرم است: " + c.map(function (f) { return "«" + f.title + "»"; }).join(" یا ") + "؟ نام کامل فرم را در دستور بگویید." };
+      }
+    }
+    if (ctx.formId) return { id: ctx.formId, rest: t };
+    return { id: null, rest: t };
+  }
+  /** an item named in the text: {item} | {ask} | {} */
+  function findNamed(store, fid, t) {
+    if (!fid) return {};
+    var all = items(store, fid), hits = all.filter(function (x) { var n = N(x.l); return n.length >= 2 && new RegExp("(^|\\s)" + n.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "(\\s|$)").test(t); });
+    if (hits.length) { hits.sort(function (a, b) { return N(b.l).length - N(a.l).length; }); return { item: hits[0], hits: hits }; }
+    var m = /(?:فیلد|ستون|ردیف|خانه|قسمت)\s+(\S+)/.exec(t);
+    if (m && !/^(جدید|تازه|رو|را|اول|آخر)$/.test(m[1])) {
+      var w = m[1], c = all.filter(function (x) { return N(x.l).indexOf(w) >= 0; });
+      if (c.length === 1) return { item: c[0], word: w };
+      if (c.length > 1) return { ask: "چند " + word(kindOf(store.form(fid))) + " با «" + w + "» هست: " + c.map(function (x) { return "«" + x.l + "»"; }).join("، ") + ". کدام؟ نام کامل را بگویید.", word: w };
+      return { word: w };
+    }
+    return {};
+  }
+  function position(t, store, fid, self) {
+    var m = /(بعد|پس|قبل|پیش)\s+از\s+(?:فیلد\s+|ستون\s+|ردیف\s+)?(.+?)(?:\s+(?:بیار|ببر|بذار|بره|بیاد|اضافه|قرار|منتقل|باشه)|$)/.exec(t);
+    if (m && store && fid) {
+      var all = items(store, fid).filter(function (x) { return !self || x.k !== self.k; }), w = m[2].trim();
+      var c = all.filter(function (x) { return w.indexOf(N(x.l)) >= 0; }).sort(function (a, b) { return N(b.l).length - N(a.l).length; });
+      if (!c.length) c = all.filter(function (x) { return N(x.l).indexOf(w.split(" ")[0]) >= 0; });
+      if (c.length) return /بعد|پس/.test(m[1]) ? { after: c[0].k } : { before: c[0].k };
+    }
+    if (/(اول|ابتدا|اولین|ابتدای|سر|بالای همه|اولش)(\s|$)/.test(t) && !/صفحه اول/.test(t)) return "first";
+    if (/(آخر|انتها|ته|پایین|آخرین|آخرش)(\s|$)/.test(t)) return "last";
+    return null;
+  }
+  var PDF_RE = /(pdf|پی دی اف|پی دی\s?اف|گزارش|خروجی|چاپی|چاپ)/;
+  /** text → {ops, source:"offline"} | {ask} | {needImage} | {unsupported} */
+  function parse(raw, ctx) {
+    ctx = ctx || {};
+    var t0 = N(raw); if (!t0) return { ask: "دستور خالی است. بگویید چه تغییری، در کدام فرم." };
+    var store = new KS.Store(ctx.doc), fm = findForm(t0, ctx);
+    if (fm.ask) return { ask: fm.ask };
+    var fid = fm.id, t = fm.rest, f = fid ? store.form(fid) : null, k = f ? kindOf(f) : null;
+    var needForm = function () { return { ask: "این تغییر برای کدام فرم است؟ نام فرم را هم بگویید یا دستیار را داخل همان فرم باز کنید." }; };
+    var col = colorIn(t), isPdf = PDF_RE.test(t), q = quoted(raw);
+    var out = function (ops) { return { ops: ops, source: "offline" }; };
+    /* whole app look */
+    if (/(رنگ|تم|ظاهر)\s+(کل|همه|برنامه|اپ|صفحه ها|همه فرم ها|کلی)/.test(t) && !isPdf) {
+      for (var i = 0; i < PALETTE.length; i++) if (t.indexOf(PALETTE[i][0]) >= 0) return out([{ op: "theme", palette: PALETTE[i][1] }]);
+      return { ask: "رنگ‌های آماده: سرمه‌ای، سبز، نارنجی، بنفش، خاکستری، آبی. کدام؟" };
+    }
+    if (/گوشه/.test(t) && /(گرد|تیز)/.test(t) && !isPdf) return out([{ op: "theme", radius: /گرد/.test(t) ? "round" : "sharp" }]);
+    if (isPdf) {
+      if (!fid) return needForm();
+      var R = store.report(fid), set = null;
+      var nm = findNamed(store, fid, t);
+      if (/(افقی|landscape|خوابیده)/.test(t)) set = { orientation: "landscape" };
+      else if (/(عمودی|portrait|ایستاده)/.test(t)) set = { orientation: "portrait" };
+      else if (/جهت/.test(t) && /خودکار/.test(t)) set = { orientation: null };
+      else if (/(لوگو|آرم|لگو)/.test(t)) {
+        if (/(حذف|بردار|نباشه|پاک)/.test(t)) set = { logo: null };
+        else if (ctx.logo) set = { logo: ctx.logo };
+        else return { needImage: true, ask: "تصویر لوگو را انتخاب کنید (PNG یا JPEG)." };
+      }
+      else if (/نمودار/.test(t)) {
+        if (/(حذف|نباشه|برداشته|بردار|خاموش|نمی خوام|نذار|نیاد|پنهان|نشون نده)/.test(t)) set = { charts: "off" };
+        else if (/(آخر|انتها|پایان|ته|بعد از جدول)/.test(t)) set = { charts: "end" };
+        else if (/(اول|ابتدا|شروع|بالا|قبل از جدول)/.test(t)) set = { charts: "start" };
+        else if (/(برگرد|بیار|روشن|باشه|نشون|نمایش)/.test(t)) set = { charts: null };
+      }
+      else if (/(خارج از (محدوده|رنج|حد)|بحرانی|هشدار|غیر ?مجاز)/.test(t) && /رنگ/.test(t) || (/(خارج از (محدوده|رنج|حد)|بحرانی|هشدار)/.test(t) && col)) {
+        if (!col) return { ask: "چه رنگی؟ مثلاً «خانه‌های خارج از محدوده در PDF قرمز»." };
+        var light = { "#dc2626": "#fecaca", "#2563eb": "#bfdbfe", "#16a34a": "#bbf7d0", "#eab308": "#fef08a", "#ea580c": "#fed7aa", "#7c3aed": "#ddd6fe", "#db2777": "#fbcfe8", "#6b7280": "#e5e7eb" }[col] || col;
+        set = /هشدار/.test(t) && !/بحرانی|خارج/.test(t) ? { warnColor: light } : { critColor: light };
+      }
+      else if (/(رنگ)/.test(t) && /(عنوان|سربرگ|نوار|بالا|سر)/.test(t)) { if (!col) return { ask: "چه رنگی؟" }; set = { headColor: col }; }
+      else if (/(جدول|بخش|قسمت)\s+.+?\s+(بره|بیاد|بیار|ببر|باشه|قرار|بذار|بشه|شروع)/.test(t) && /(صفحه اول|اول|ابتدا|بالا|صفحه جدید|صفحه بعد|صفحه ی جدید|صفحه تازه)/.test(t) && !(nm.item && /ستون/.test(t))) {
+        var sm = /(?:جدول|بخش|قسمت)\s+(.+?)\s+(?:رو|را|در|از|بره|بیاد|بیار|ببر|باشه|قرار|بذار|بشه|شروع)/.exec(t), sec = sm ? sm[1].replace(/^(ی|های)\s+/, "").trim() : "";
+        if (!sec) return { ask: "نام بخش (عنوانش در PDF) را بگویید." };
+        if (/(صفحه جدید|صفحه بعد|صفحه ی جدید|صفحه تازه)/.test(t)) set = { pageBreak: (R.pageBreak || []).filter(function (x) { return x !== sec; }).concat([sec]) };
+        else set = { sectionFirst: [sec].concat((R.sectionFirst || []).filter(function (x) { return x !== sec; })) };
+      }
+      else if (/(عنوان|تیتر)/.test(t) && !/(ستون|فیلد)/.test(t)) {
+        var nt2 = q || (function () { var m = new RegExp("(?:عنوان|تیتر)\\s+(?:pdf\\s+|گزارش\\s+|خروجی\\s+)?(?:رو|را)?\\s*(?:به\\s+)?(.+?)\\s+" + VERB + "$").exec(t); return m ? m[1].replace(/^(pdf|گزارش)\s+/, "").replace(/^(رو|را)\s+/, "").replace(/^به\s+/, "") : null; })();
+        if (/(زیر ?عنوان)/.test(t)) { if (!nt2) return { ask: "متن زیرعنوان را داخل «» بگویید." }; set = { subtitle: nt2 }; }
+        else { if (/(پیش ?فرض|حالت اول|برگرد)/.test(t)) set = { title: null }; else { if (!nt2) return { ask: "متن عنوان تازه را داخل «» بگویید، مثلاً: عنوان PDF «گزارش روزانه» بشه." }; set = { title: nt2 }; } }
+      }
+      else if (/(فونت|قلم|نوشته|متن|خط|حروف|اندازه)/.test(t) && !(nm.item && /ستون/.test(t))) {
+        var p0 = pct(t), cur = R.fontScale || 1;
+        if (p0) set = { fontScale: Math.max(0.7, Math.min(1.6, p0 / 100)) };
+        else if (/(بزرگ|درشت|بیشتر)/.test(t)) set = { fontScale: Math.min(1.6, Math.round(cur * 1.15 * 100) / 100) };
+        else if (/(کوچک|ریز|کمتر)/.test(t)) set = { fontScale: Math.max(0.7, Math.round(cur / 1.15 * 100) / 100) };
+        else if (/(عادی|پیش ?فرض|معمولی)/.test(t)) set = { fontScale: null };
+        if (set && set.fontScale === 1) set.fontScale = null;
+      }
+      else if (/ستون/.test(t) || nm.item) {
+        if (nm.ask && !nm.item) return { ask: nm.ask };
+        var lab = nm.item ? nm.item.l : nm.word;
+        if (!lab) return { ask: "نام ستون را بگویید." };
+        var ps0 = position(t.replace(N(lab), " "));
+        if (ps0 === "first" && /(بیار|بیاد|ببر|بره|بذار|باشه|بشه|قرار)/.test(t)) set = { colOrder: [lab].concat((R.colOrder || []).filter(function (x) { return N(x) !== N(lab); })) };
+        else if (/(نشون بده|نمایش بده|برگرد|بیاد|ظاهر)/.test(t) && !/نشون نده|نمایش نده/.test(t)) set = { hideCols: (R.hideCols || []).filter(function (x) { return N(x) !== N(lab); }) };
+        else if (/(پنهان|حذف|نباشه|نمایش نده|برداشته|بردار|نشون نده|نیاد|مخفی)/.test(t)) set = { hideCols: (R.hideCols || []).filter(function (x) { return N(x) !== N(lab); }).concat([lab]) };
+        else if (/(پهن|عریض|گشاد|باریک|عرض|پهنا)/.test(t)) { var p1 = pct(t); set = { colWidth: Object.assign({}, R.colWidth || {}) }; set.colWidth[lab] = p1 ? p1 : /(باریک|کم)/.test(t) ? 8 : 25; }
+        else { var ps = position(t); if (ps === "first") set = { colOrder: [lab].concat((R.colOrder || []).filter(function (x) { return N(x) !== N(lab); })) }; else if (ps === "last") return { unsupported: true, msg: "در PDF فقط می‌شود ستونی را «اول» آورد یا پنهان کرد؛ برای بردن به آخر، ترتیب ستون‌های خود فرم را عوض کنید (بدون کلمهٔ PDF)." }; }
+        if (set && set.hideCols && !set.hideCols.length) set.hideCols = null;
+      }
+      if (set) return out([{ op: "report", form: fid, set: set }]);
+      return { unsupported: true, msg: NEEDS_DEV };
+    }
+    /* the form on screen */
+    if (/(رنگ)/.test(t) && /(عنوان|تیتر|سربرگ)/.test(t)) {
+      if (!fid) return needForm();
+      if (/(پیش ?فرض|حالت اول|برگرد|عادی)/.test(t)) return out([{ op: "titleColor", form: fid, color: null }]);
+      if (!col) return { ask: "چه رنگی؟ (قرمز، آبی، سبز، زرد، نارنجی، بنفش، مشکی…)" };
+      return out([{ op: "titleColor", form: fid, color: col }]);
+    }
+    if (/(عنوان|اسم|نام)\s+(این\s+)?فرم/.test(t) || (/^(عنوان|تیتر)\s/.test(t) && !/(فیلد|ستون|ردیف)/.test(t))) {
+      if (!fid) return needForm();
+      var nt = q || (function () { var m = new RegExp("(?:رو|را)?\\s*(?:به\\s+)?(.+?)\\s+" + VERB + "$").exec(t.replace(/^(?:عنوان|اسم|نام|تیتر)\s+(?:این\s+)?(?:فرم\s+)?/, "")); return m ? m[1].replace(/^(رو|را)\s+/, "").replace(/^به\s+/, "") : null; })();
+      if (!nt) return { ask: "عنوان تازهٔ فرم را داخل «» بگویید." };
+      return out([{ op: "formTitle", form: fid, title: nt }]);
+    }
+    if (/(فونت|قلم|نوشته|متن|حروف)/.test(t) && !/(فیلد|ستون|ردیف)/.test(t) && /(بزرگ|درشت|کوچک|ریز|عادی|وزیر|استعداد|شبنم|ساحل|صمیم|پیش ?فرض|درصد)/.test(t)) {
+      if (!fid) return needForm();
+      for (var j = 0; j < FONTS.length; j++) if (t.indexOf(FONTS[j][0]) >= 0 && /(فونت|قلم)/.test(t)) return out([{ op: "formStyle", form: fid, font: FONTS[j][1] }]);
+      var sc = store.formStyle(fid).scale, p2 = pct(t);
+      var ns = p2 ? p2 / 100 : /(بزرگ|درشت)/.test(t) ? sc + 0.1 : /(کوچک|ریز)/.test(t) ? sc - 0.1 : 1;
+      ns = Math.round(Math.max(0.8, Math.min(1.4, ns)) * 100) / 100;
+      return out([{ op: "formStyle", form: fid, scale: ns }]);
+    }
+    if (!fid) {
+      if (/(فیلد|ستون|ردیف|اجباری|اضافه|حذف)/.test(t)) return needForm();
+      return { unsupported: true, msg: NEEDS_DEV };
+    }
+    if (k === "custom") return { unsupported: true, msg: "فرم «" + f.title + "» فرم ویژه است؛ ساختارش با دستیار عوض نمی‌شود (فقط تنظیمات PDF، عنوان و رنگ‌ها). " + NEEDS_DEV };
+    var W = word(k);
+    /* add */
+    if (/(اضافه|بساز|درست کن|جدید|تازه|یه .+ بذار|یک .+ بذار)/.test(t) && /(فیلد|ستون|ردیف|خانه)/.test(t) && !/(اسم|نام)\s+(فیلد|ستون|ردیف)/.test(t)) {
+      var ty = null, tyW = null;
+      for (var a = 0; a < TYPES.length; a++) if (new RegExp("(فیلد|ستون|ردیف|خانه)\\s+(?:ی\\s+)?(?:جدید\\s+)?" + TYPES[a][0]).test(t)) { ty = TYPES[a][1]; tyW = TYPES[a][0]; break; }
+      var lab2 = q || (function () { var m = /(?:به\s+(?:اسم|نام)|با\s+(?:اسم|نام|عنوان)|به\s+عنوان)\s+(.+?)(?:\s+(?:اضافه|بساز|بذار|درست)|\s+(?:بعد|قبل)\s+از|\s+(?:اول|آخر)|$)/.exec(t); return m ? m[1].replace(/\s+(رو|را)$/, "") : null; })();
+      if (!lab2 && !ty) { var m2 = /(?:فیلد|ستون|ردیف)\s+(?:جدید\s+)?(?!جدید|تازه|اضافه|به|با)(\S+(?:\s+\S+)?)\s+(?:اضافه|بساز|بذار)/.exec(t); if (m2) lab2 = m2[1].replace(/\s+(رو|را)$/, ""); }
+      if (!lab2) lab2 = tyW ? { "عددی": "مقدار", "عدد": "مقدار", "عدد صحیح": "مقدار", "متنی": "متن", "متن": "متن", "لیست": "انتخاب", "کشویی": "انتخاب", "چند انتخابی": "انتخاب", "چک باکس": "تیک", "زمان": "ساعت" }[tyW] || tyW : null;
+      if (!lab2) return { ask: "نام " + W + " جدید چیست؟ مثلاً: یک " + W + " عددی به اسم «فشار» اضافه کن." };
+      var op = { op: "addField", form: fid, type: ty || (k === "table" ? "text" : "text"), label: lab2 };
+      var at = position(t.replace(lab2, " "), store, fid); if (at) op.at = at;
+      return out([op]);
+    }
+    var nmd = findNamed(store, fid, t);
+    if (nmd.ask) return { ask: nmd.ask };
+    var it = nmd.item;
+    /* rename */
+    if (/(تغییر نام|اسم|نام|عنوان)/.test(t) && (it || nmd.word)) {
+      if (!it) return { ask: W + " «" + nmd.word + "» پیدا نشد." };
+      var nn = q || (function () { var r = t.replace(N(it.l), " ").replace(/\s+/g, " "); var m = new RegExp("(?:به|رو|را)\\s+(.+?)\\s+(?:تغییر بده|تغییر کنه|" + VERB + ")$").exec(r) || /(?:بده|بکن|کن|بذار)\s+به\s+(.+)$/.exec(r) || /(?:رو|را)\s+(?:بکن|کن|بذار|بزار)\s+(.+)$/.exec(r) || /(?:^|\s)به\s+(.+)$/.exec(r); return m ? m[1].replace(/^(فیلد|ستون|ردیف)\s+/, "").replace(/^(رو|را|به)\s+/, "").trim() : null; })();
+      if (!nn || nn === N(it.l)) return { ask: "نام تازه را داخل «» بگویید، مثلاً: اسم " + W + " «" + it.l + "» بشه «نام تازه»." };
+      return out([{ op: "renameField", form: fid, field: it.k, label: nn }]);
+    }
+    if (!it) {
+      if (nmd.word) return { ask: W + " «" + nmd.word + "» در فرم «" + f.title + "» پیدا نشد." };
+      return { unsupported: true, msg: NEEDS_DEV };
+    }
+    if (/(اختیاری|غیر ?اجباری|غیر ?الزامی|نه اجباری|اجباری نباشه|اجباری نباشد)/.test(t)) return out([{ op: "setField", form: fid, field: it.k, required: false }]);
+    if (/(اجباری|الزامی|ضروری|حتما پر)/.test(t)) return out([{ op: "setField", form: fid, field: it.k, required: true }]);
+    if (/(نشون بده|نمایش بده|برگردون|برگرد|ظاهر کن)/.test(t) && !/نشون نده|نمایش نده/.test(t) && k === "table") return out([{ op: "showField", form: fid, field: it.k }]);
+    if (/(حذف|پاک|بردار|نباشه|پنهان|مخفی|نمایش نده|نشون نده)/.test(t)) return out([{ op: "removeField", form: fid, field: it.k }]);
+    if (/واحد/.test(t)) { var um = /واحد\s+(?:\S+\s+)?(?:رو|را)?\s*(.+?)\s+(?:کن|بکن|بشه|بذار|باشه)$/.exec(t.replace(N(it.l), " ").replace(/\s+/g, " ")); var uv = q || (um ? um[1].replace(/^(رو|را|به)\s+/, "") : null); if (/(بدون واحد|واحد نداشته)/.test(t)) uv = ""; if (uv == null) return { ask: "واحد تازه را داخل «» بگویید." }; return out([{ op: "setField", form: fid, field: it.k, unit: uv }]); }
+    if (/اعشار/.test(t)) { var dm = /(\d)\s*رقم/.exec(t) || /(\d)/.exec(t); if (!dm) return { ask: "چند رقم اعشار؟" }; return out([{ op: "setField", form: fid, field: it.k, decimals: +dm[1] }]); }
+    if (/(نوع|تایپ)/.test(t) || /(عددی|متنی|تاریخ|ساعت|تیک|لیست|کشویی)\s+(بشه|کن|باشه)/.test(t)) {
+      for (var b = 0; b < TYPES.length; b++) if (t.replace(N(it.l), " ").indexOf(TYPES[b][0]) >= 0) return out([{ op: "setField", form: fid, field: it.k, type: TYPES[b][1] }]);
+      return { ask: "چه نوعی؟ (متن، عدد، تاریخ، ساعت، تیک، لیست…)" };
+    }
+    var pos = position(t.replace(N(it.l), " ").replace(/\s+/g, " "), store, fid, it);
+    if (pos && /(بیار|ببر|بذار|بره|بیاد|منتقل|جابجا|جابه جا|قرار|باشه|بشه|کن)/.test(t)) return out([{ op: "moveField", form: fid, field: it.k, to: pos }]);
+    return { unsupported: true, msg: NEEDS_DEV };
+  }
+
+  /* ── AI provider (the owner's own key) ── */
+  var PROVIDERS = {
+    gemini: { name: "Google Gemini", base: "https://generativelanguage.googleapis.com/v1beta/openai", model: "gemini-2.5-flash", key: true, note: "از ایران معمولاً VPN لازم است." },
+    openrouter: { name: "OpenRouter", base: "https://openrouter.ai/api/v1", model: "meta-llama/llama-3.3-70b-instruct:free", key: true, note: "از ایران معمولاً VPN لازم است." },
+    groq: { name: "Groq", base: "https://api.groq.com/openai/v1", model: "llama-3.3-70b-versatile", key: true, note: "از ایران معمولاً VPN لازم است." },
+    deepseek: { name: "DeepSeek", base: "https://api.deepseek.com/v1", model: "deepseek-chat", key: true, note: "کلید با اعتبار خریداری‌شده." },
+    kilo: { name: "Kilo Gateway (رایگان، بدون کلید)", base: "https://api.kilo.ai/api/gateway", model: "kilo-auto/free", key: false, note: "گزارش شده که از ایران بدون VPN کار می‌کند؛ متن دستورها ممکن است برای آموزش مدل استفاده شود." },
+    custom: { name: "سرویس سازگار با OpenAI (آدرس دلخواه)", base: "", model: "", key: false, note: "آدرس پایه (مثلاً https://…/v1) و نام مدل را وارد کنید." }
+  };
+  function formBrief(store, fid) {
+    var f = store.form(fid), k = kindOf(f);
+    return { id: fid, title: f.title, kind: k, items: items(store, fid).map(function (x) { var o = { id: x.k, label: x.l, type: x.t }; if (x.req) o.required = true; if (x.hidden) o.hidden = true; if (x.unit) o.unit = x.unit; return o; }), headColor: f.headColor || null, style: store.formStyle(fid), report: store.report(fid) };
+  }
+  /** the messages sent to the model */
+  function prompt(text, ctx) {
+    var store = new KS.Store(ctx.doc), forms = (ctx.forms || []).map(function (f) { return { id: f.id, title: f.title }; });
+    var sys = [
+      "You turn a Persian command from the admin of a shift-forms web app into a JSON patch. Answer with ONE JSON object only, no prose, no code fences.",
+      'Shape: {"ops":[...]} or {"unsupported":"short Persian reason"} or {"ask":"short Persian question"}.',
+      "Allowed ops (field = item id or exact label; form = form id; at/to = \"first\" | \"last\" | index | {\"after\":field} | {\"before\":field}):",
+      '{"op":"addField","form","type","label","at"?}  type: table forms "num"|"text"; events forms text|number|int|select|seg|multi|tick|date|time|note|photo|signature; grid forms add a row (type ignored).',
+      '{"op":"removeField","form","field"} {"op":"showField","form","field"} {"op":"renameField","form","field","label"} {"op":"moveField","form","field","to"}',
+      '{"op":"setField","form","field","required"?:bool,"type"?,"unit"?,"decimals"?:0-6}  (table columns cannot change type)',
+      '{"op":"formTitle","form","title"} {"op":"titleColor","form","color":"#rrggbb"|null}  (screen heading colour of the form)',
+      '{"op":"formStyle","form","font"?:default|vazirmatn|estedad|shabnam|sahel|samim,"scale"?:0.8-1.4}',
+      '{"op":"theme","palette"?:navy|forest|ember|plum|graphite|ocean,"radius"?:sharp|normal|round,"density"?:compact|normal|roomy,"shadow"?:none|soft|strong}',
+      '{"op":"report","form","set":{...}} PDF/report settings of a form; null resets a key: orientation auto|portrait|landscape; fontScale 0.7-1.6 (multiplier, current value given); title; subtitle; headColor "#rrggbb" (PDF title band); hideCols [column titles]; colOrder [column titles shown first]; colWidth {title: percent 3-70}; sectionFirst [section heading words]; pageBreak [section heading words]; charts on|off|start|end; warnColor/critColor "#rrggbb" (light background of out-of-range cells). Lists replace the old list, so include old entries you keep. A logo cannot be set by you: answer ask "تصویر لوگو را انتخاب کنید".',
+      "Words like PDF / گزارش / خروجی / چاپ mean the report op. Without them, change the form on screen.",
+      "Anything else (new calculations, new engine behaviour, sending messages, data changes) → unsupported with the reason «نیاز به برنامه‌نویس دارد».",
+      "Never invent fields; use the ids given. Keep ops minimal."
+    ].join("\n");
+    var context = { currentForm: ctx.formId ? formBrief(store, ctx.formId) : null, forms: forms };
+    return [{ role: "system", content: sys }, { role: "user", content: "Context:\n" + JSON.stringify(context) + "\n\nCommand (Persian):\n" + String(text) }];
+  }
+  /** the model's answer text → {ops, source:"ai"} | {ask} | {unsupported, msg} | throws «پاسخ نامعتبر» */
+  function readAnswer(txt) {
+    var s = String(txt || "").replace(/^\s*```(?:json)?/i, "").replace(/```\s*$/, "").trim();
+    var a = s.indexOf("{"), b = s.lastIndexOf("}");
+    if (a < 0 || b < a) throw new Error("پاسخ هوش مصنوعی قابل فهم نبود (JSON نداشت). دستور را ساده‌تر بگویید.");
+    var j; try { j = JSON.parse(s.slice(a, b + 1)); } catch (e) { throw new Error("پاسخ هوش مصنوعی قابل فهم نبود (JSON خراب). دوباره امتحان کنید."); }
+    if (j.unsupported) return { unsupported: true, msg: NEEDS_DEV + (typeof j.unsupported === "string" ? " (" + j.unsupported.slice(0, 200) + ")" : "") };
+    if (j.ask && !j.ops) return { ask: String(j.ask).slice(0, 300), needImage: /لوگو|تصویر/.test(String(j.ask)) };
+    if (!Array.isArray(j.ops)) throw new Error("پاسخ هوش مصنوعی شکل درستی نداشت (ops نبود).");
+    j.ops.forEach(checkKeys);
+    return { ops: j.ops, source: "ai" };
+  }
+  function why(st, body) {
+    if (st === 0) return "اینترنت وصل نیست یا سرویس هوش مصنوعی در دسترس نیست (برای بعضی سرویس‌ها از ایران VPN لازم است). دستورهای ساده بدون اینترنت هم کار می‌کنند.";
+    if (st === 401 || st === 403) return "کلید هوش مصنوعی درست نیست یا اجازه ندارد. در «کلید هوش مصنوعی» کلید تازه بگذارید.";
+    if (st === 404) return "مدل یا آدرس سرویس پیدا نشد. نام مدل را در «کلید هوش مصنوعی» بررسی کنید.";
+    if (st === 429) return "سهمیهٔ این سرویس فعلاً تمام شده؛ کمی بعد دوباره امتحان کنید.";
+    if (st === 408) return "سرویس هوش مصنوعی جواب نداد (بیش از ۴۵ ثانیه). دوباره امتحان کنید.";
+    return "سرویس هوش مصنوعی خطا داد (کد " + st + ")." + (body ? "" : "");
+  }
+  /** cfg = {provider, key, model, base}; fetchFn(url, init) → Promise<Response>. → Promise<parsed answer> (rejects with a Persian Error) */
+  function request(text, ctx, cfg, fetchFn) {
+    var p = PROVIDERS[cfg && cfg.provider];
+    if (!p) return Promise.reject(new Error("سرویس هوش مصنوعی انتخاب نشده است. در «کلید هوش مصنوعی» یکی را انتخاب کنید."));
+    var base = String(cfg.base || p.base || "").trim().replace(/\/+$/, ""), model = String(cfg.model || p.model || "").trim(), key = String(cfg.key || "").trim();
+    if (p.key && !key) return Promise.reject(new Error("کلید هوش مصنوعی وارد نشده است. در «کلید هوش مصنوعی» کلید " + p.name + " را بچسبانید، یا سرویس بدون کلید را انتخاب کنید."));
+    if (!/^https:\/\/[^\s]+$/.test(base)) return Promise.reject(new Error("آدرس سرویس هوش مصنوعی درست نیست (باید با https:// شروع شود)."));
+    if (!model) return Promise.reject(new Error("نام مدل هوش مصنوعی خالی است."));
+    var h = { "Content-Type": "application/json" }; if (key) h.Authorization = "Bearer " + key;
+    if (cfg.provider === "openrouter") h["X-Title"] = "Kodno forms";
+    var body = JSON.stringify({ model: model, messages: prompt(text, ctx), temperature: 0.1, max_tokens: 1500 });
+    var timer, to = new Promise(function (res) { timer = setTimeout(function () { res({ status: 408 }); }, 45000); });
+    var net = Promise.resolve().then(function () { return fetchFn(base + "/chat/completions", { method: "POST", headers: h, body: body }); })
+      .then(function (r) { return r.text().then(function (t) { return { status: r.status, text: t }; }); }, function () { return { status: 0 }; });
+    return Promise.race([net, to]).then(function (r) {
+      clearTimeout(timer);
+      if (r.status !== 200) throw new Error(why(r.status, r.text));
+      var j; try { j = JSON.parse(r.text); } catch (e) { throw new Error("پاسخ سرویس هوش مصنوعی خراب بود."); }
+      var c = j && j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content;
+      if (Array.isArray(c)) c = c.map(function (x) { return x && x.text || ""; }).join("");
+      if (!c) throw new Error("سرویس هوش مصنوعی پاسخ خالی داد. دوباره امتحان کنید.");
+      return readAnswer(c);
+    });
+  }
+  return { NEEDS_DEV: NEEDS_DEV, OPS: OPS, PROVIDERS: PROVIDERS, items: items, kindOf: kindOf, applyOp: applyOp, applyPatch: applyPatch, parse: parse, prompt: prompt, readAnswer: readAnswer, request: request, norm: N };
+})();
+if (typeof module !== "undefined") module.exports = KodnoAssist;
+
+</script>
+<script>
+/* Kodno F6 — the assistant's panel «بگو چه تغییری کجا» (full edition, admin only; the no-measure edition has none).
+   Command (typed or spoken) → offline parser, else the owner's AI provider → validated patch → before/after preview
+   (screen, and a rendered PDF preview for report changes inside a form) → «اعمال» / «لغو». Applied changes are a draft
+   on this device (KodnoSchema.keep) until «انتشار برای همه»; each apply saves a version «پیش از دستیار» in the studio's
+   version history and can be taken back with «برگرداندن آخرین تغییر». */
+"use strict";
+var KodnoAssistUI = (function () {
+  var NO = typeof KODNO_NO_STUDIO !== "undefined" && KODNO_NO_STUDIO;
+  var CFG = "kodno-ai-cfg", KEY = "kodno-ai-key", UNDO = "kodno-ai-undo", VK = "aluma-studio-versions", DONE = "kodno-ai-done";
+  var LABEL = "🪄 بگو چه تغییری کجا";
+  var EX = ["ستون توضیحات رو بیار اول", "فیلد دما رو اجباری کن", "رنگ عنوان قرمز", "PDF افقی بشه", "فونت PDF بزرگ‌تر", "ستون توضیحات در PDF نباشه", "نمودارهای PDF برن آخر", "لوگو بالای PDF", "یک ستون تاریخ اضافه کن", "در PDF جدول آمار بره صفحه اول"];
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function fa(x) { return String(x).replace(/\d/g, function (d) { return "۰۱۲۳۴۵۶۷۸۹"[d]; }); }
+  function clone(o) { return JSON.parse(JSON.stringify(o)); }
+  function ls(k, v) { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); return true; } catch (e) { return v === undefined ? null : false; } }
+  function cfg() { var c = {}; try { c = JSON.parse(ls(CFG) || "{}") || {}; } catch (e) {} c.key = ls(KEY) || ""; return c; }
+  function aiReady(c) { var p = KodnoAssist.PROVIDERS[c.provider]; return !!(p && (!p.key || c.key) && (c.provider !== "custom" || (c.base && c.model))); }
+  function formsList() {
+    var sc = KodnoSchema.current() || { forms: [] }, vis = typeof FORMS !== "undefined" ? FORMS.map(function (f) { return f.id; }) : null;
+    return sc.forms.filter(function (f) { return !vis || vis.indexOf(f.id) >= 0; }).map(function (f) { return { id: f.id, title: f.title, full: f.full }; });
+  }
+  function titleOf(id) { var f = (KodnoSchema.current().forms || []).filter(function (x) { return x.id === id; })[0]; return f ? f.title : id; }
+  function ctxForm() { var m = /^#\/(?:f|studio)\/([\w-]+)/.exec(location.hash || ""); return m && titleOf(m[1]) !== m[1] ? m[1] : null; }
+  /* ── entry points ── */
+  function button(fid) { return NO ? "" : '<button type="button" class="btn x-ai-open" data-ai-open="' + esc(fid || "") + '" title="' + LABEL.slice(3) + '">🪄 دستیار</button>'; }
+  function homeCard() { if (!NO) css(); return NO ? "" : '<div class="x-ai-home"><button type="button" class="x-ai-open" data-ai-open="">' + LABEL + "</button><small>دستیار تغییر فرم‌ها و PDF (فقط مدیر)</small></div>"; }
+  var CSS = ".x-ai-home{display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;margin:6px auto 10px}.x-ai-home button{padding:10px 16px;border-radius:12px;border:1px solid #7c3aed;background:#7c3aed;color:#fff;font:inherit;font-weight:700;cursor:pointer}.x-ai-home small{opacity:.75}" +
+    ".ai-ov{position:fixed;inset:0;z-index:9999;background:rgba(15,23,42,.45);display:flex;justify-content:center;align-items:flex-start;overflow:auto;-webkit-overflow-scrolling:touch;direction:rtl}" +
+    ".ai-pn{background:#fff;color:#0f172a;width:min(980px,100%);min-height:100%;padding:14px 14px 40px;box-sizing:border-box;font-size:15px;line-height:1.8}@media(min-width:760px){.ai-pn{min-height:auto;margin:20px;border-radius:18px}}" +
+    ".ai-hd{display:flex;align-items:center;gap:10px}.ai-hd h2{flex:1;margin:0;font-size:18px}.ai-ctx{font-size:13px;color:#475569;margin:2px 0 8px}" +
+    ".ai-pn textarea{width:100%;box-sizing:border-box;min-height:74px;font:inherit;font-size:16px;padding:10px;border-radius:12px;border:1px solid #cbd5e1}" +
+    ".ai-pn button{font:inherit;padding:9px 14px;border-radius:11px;border:1px solid #cbd5e1;background:#f8fafc;cursor:pointer;min-height:42px}.ai-pn button.ai-main{background:#7c3aed;border-color:#7c3aed;color:#fff;font-weight:700}.ai-pn button.ai-ok{background:#047857;border-color:#047857;color:#fff;font-weight:700}.ai-pn button:disabled{opacity:.5}" +
+    ".ai-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}.ai-ex{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 8px}.ai-ex button{min-height:32px;padding:3px 10px;font-size:13px;border-radius:20px;background:#f5f3ff;border-color:#ddd6fe}" +
+    ".ai-msg{font-weight:700;margin:6px 0;white-space:pre-wrap}.ai-msg.bad{color:#b91c1c}.ai-msg.ok{color:#047857}.ai-msg.ask{color:#92400e}" +
+    ".ai-prop{border:2px solid #7c3aed;border-radius:14px;padding:10px;margin:10px 0}.ai-prop ul{margin:4px 0;padding-right:20px}.ai-src{font-size:12px;color:#6d28d9;background:#f5f3ff;border-radius:10px;padding:1px 8px}" +
+    ".ai-cmp{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0}.ai-cmp h4{margin:0 0 4px;font-size:14px}.ai-box{border:1px solid #e2e8f0;border-radius:12px;padding:8px;background:#f8fafc;min-width:0}" +
+    ".ai-it{display:flex;gap:6px;align-items:center;padding:3px 6px;border-radius:8px;margin:2px 0;background:#fff;border:1px solid #e2e8f0;font-size:13px}.ai-it span{flex:1}.ai-it i{font-style:normal;font-size:11px;color:#64748b}.ai-it b{font-weight:400;font-size:11px;border-radius:6px;padding:0 5px;background:#fee2e2;color:#991b1b}" +
+    ".ai-it.new{background:#dcfce7;border-color:#22c55e}.ai-it.chg{background:#fef9c3;border-color:#eab308}.ai-it.gone{background:#fee2e2;text-decoration:line-through;opacity:.8}.ai-it.off{opacity:.55}" +
+    ".ai-band{border-radius:10px;padding:8px 10px;background:#1f3a5f;color:#fff;font-weight:700;margin-bottom:6px}" +
+    ".ai-kv{width:100%;border-collapse:collapse;font-size:13px}.ai-kv td{border-top:1px solid #e2e8f0;padding:3px 4px;vertical-align:top}.ai-kv td.d{background:#fef9c3}" +
+    ".ai-pdf{display:flex;gap:6px;flex-wrap:wrap}.ai-pdf img{width:calc(50% - 4px);max-width:220px;border:1px solid #cbd5e1;border-radius:6px;box-shadow:0 1px 4px rgba(0,0,0,.12);background:#fff}.ai-pdf small{width:100%}" +
+    ".ai-pn details{margin-top:14px;border:1px solid #e2e8f0;border-radius:12px;padding:8px}.ai-pn summary{font-weight:700;cursor:pointer}.ai-pn label{display:block;margin:6px 0}.ai-pn input,.ai-pn select{font:inherit;font-size:16px;padding:7px;border-radius:10px;border:1px solid #cbd5e1;width:100%;box-sizing:border-box}.ai-pn input[type=password],.ai-pn input[data-ai-base],.ai-pn input[data-ai-model]{direction:ltr}" +
+    ".ai-warn{color:#92400e;font-size:13px}.ai-toast{position:fixed;left:10px;right:10px;bottom:10px;z-index:9998;background:#064e3b;color:#fff;border-radius:14px;padding:10px 14px;direction:rtl;font-size:14px;line-height:1.8;box-shadow:0 6px 20px rgba(0,0,0,.25)}.ai-toast button,.ai-toast a{font:inherit;margin-inline-start:6px;padding:4px 10px;border-radius:9px;border:0;background:#fff;color:#064e3b;cursor:pointer;text-decoration:none;display:inline-block}" +
+    "@media(max-width:560px){.ai-cmp{grid-template-columns:1fr}}";
+  function css() { if (document.getElementById("x-ai-css")) return; var s = document.createElement("style"); s.id = "x-ai-css"; s.textContent = CSS; document.head.appendChild(s); }
+  /* ── the panel ── */
+  var ov = null, fid = null, prop = null, logo = null, busy = false;
+  function open(formId) {
+    if (NO) return;
+    if (window.KodnoAdmin && !KodnoAdmin.ok()) return;
+    css(); close();
+    fid = formId || ctxForm() || null; prop = null; logo = null;
+    ov = document.createElement("div"); ov.className = "ai-ov"; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-label", "دستیار تغییر");
+    var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    ov.innerHTML = '<div class="ai-pn" data-ai-panel><div class="ai-hd"><h2>' + LABEL + '</h2><button type="button" data-ai-close aria-label="بستن">✕</button></div>' +
+      '<div class="ai-ctx">' + (fid ? "فرم: <b>" + esc(titleOf(fid)) + "</b> — دستور دربارهٔ همین فرم است مگر نام فرم دیگری را بگویید." : "نام فرم را در دستور بگویید (یا دستیار را داخل همان فرم باز کنید).") + "</div>" +
+      '<textarea data-ai-text aria-label="دستور" placeholder="مثلاً: ستون توضیحات رو بیار اول — یا: PDF افقی بشه"></textarea>' +
+      '<div class="ai-row"><button type="button" class="ai-main" data-ai-go>بررسی و پیش‌نمایش</button>' + (SR ? '<button type="button" data-ai-mic>🎤 گفتن</button>' : "") +
+      '<label style="display:none;margin:0" data-ai-logo-l><input type="file" accept="image/png,image/jpeg,image/webp" data-ai-logo style="width:auto"></label></div>' +
+      '<div class="ai-ex">' + EX.map(function (e) { return '<button type="button" data-ai-ex>' + esc(e) + "</button>"; }).join("") + "</div>" +
+      '<div class="ai-msg" data-ai-msg role="status"></div><div data-ai-prop></div><div data-ai-undo-box></div>' + setupHtml() + "</div>";
+    document.body.appendChild(ov); document.body.style.overflow = "hidden";
+    undoBox(); wire();
+    try { ov.querySelector("[data-ai-text]").focus(); } catch (e) {}
+  }
+  function close() { if (ov) { ov.remove(); ov = null; document.body.style.overflow = ""; } prop = null; try { KodnoReport.setOverride(null); } catch (e) {} }
+  function msg(t, cls) { var m = ov && ov.querySelector("[data-ai-msg]"); if (m) { m.textContent = t || ""; m.className = "ai-msg" + (cls ? " " + cls : ""); } }
+  function setupHtml() {
+    var c = cfg(), P = KodnoAssist.PROVIDERS, cur = P[c.provider] ? c.provider : "";
+    return '<details data-ai-setup' + (cur ? "" : "") + '><summary>کلید هوش مصنوعی ' + (aiReady(c) ? "(تنظیم شده: " + esc(P[c.provider].name) + ")" : "(تنظیم نشده — دستورهای ساده بدون آن هم کار می‌کنند)") + "</summary>" +
+      '<label>سرویس<select data-ai-prov><option value="">— انتخاب کنید —</option>' + Object.keys(P).map(function (k) { return '<option value="' + k + '"' + (k === cur ? " selected" : "") + ">" + esc(P[k].name) + "</option>"; }).join("") + "</select></label>" +
+      '<p class="ai-warn" data-ai-pnote>' + (cur ? esc(P[cur].note) : "") + "</p>" +
+      '<label>کلید (API key)<input type="password" data-ai-key autocomplete="off" placeholder="' + (c.key ? "•••••• (ذخیره شده)" : "کلید را اینجا بچسبانید") + '"></label>' +
+      '<label>مدل (اختیاری)<input data-ai-model value="' + esc(c.model || "") + '" placeholder="' + esc(cur ? P[cur].model : "") + '"></label>' +
+      '<label>آدرس پایه (فقط برای سرویس دلخواه)<input data-ai-base value="' + esc(c.base || "") + '" placeholder="https://…/v1"></label>' +
+      '<div class="ai-row"><button type="button" data-ai-save>ذخیرهٔ تنظیمات</button><button type="button" data-ai-test>آزمایش اتصال</button>' + (c.key ? '<button type="button" data-ai-clear>حذف کلید از این دستگاه</button>' : "") + "</div>" +
+      '<div class="ai-msg" data-ai-smsg></div>' +
+      '<p class="ai-warn">هشدار: کلید فقط در حافظهٔ همین مرورگر/برنامه (localStorage) و بدون رمزگذاری نگه داشته می‌شود و به هیچ جای دیگری جز همان سرویس فرستاده نمی‌شود. فقط روی دستگاه شخصی خودتان ذخیره کنید. در برنامهٔ اندروید هم فعلاً همین‌طور است (هنوز در Keystore نیست). متن دستور و فهرست فیلدهای فرم برای سرویس فرستاده می‌شود، نه داده‌های ثبت‌شده.</p></details>';
+  }
+  function smsg(t, cls) { var m = ov && ov.querySelector("[data-ai-smsg]"); if (m) { m.textContent = t; m.className = "ai-msg" + (cls ? " " + cls : ""); } }
+  function readSetup() {
+    var g = function (s) { var e = ov.querySelector(s); return e ? e.value.trim() : ""; };
+    return { provider: g("[data-ai-prov]"), model: g("[data-ai-model]"), base: g("[data-ai-base]"), key: g("[data-ai-key]") };
+  }
+  function saveSetup() {
+    var s = readSetup(), P = KodnoAssist.PROVIDERS;
+    if (!s.provider) { smsg("یک سرویس انتخاب کنید.", "bad"); return false; }
+    if (s.provider === "custom" && (!/^https:\/\/\S+$/.test(s.base) || !s.model)) { smsg("برای سرویس دلخواه آدرس پایه (https://…) و نام مدل لازم است.", "bad"); return false; }
+    if (s.base && !/^https:\/\/\S+$/.test(s.base)) { smsg("آدرس پایه باید با https:// شروع شود.", "bad"); return false; }
+    if (s.key && !/^[\x21-\x7e]{8,300}$/.test(s.key)) { smsg("کلید معتبر نیست (متن کامل کلید را بچسبانید).", "bad"); return false; }
+    ls(CFG, JSON.stringify({ provider: s.provider, model: s.model, base: s.base }));
+    if (s.key) ls(KEY, s.key);
+    if (P[s.provider].key && !cfg().key) { smsg("تنظیمات ذخیره شد، ولی این سرویس کلید می‌خواهد؛ کلید را هم بچسبانید.", "ask"); return true; }
+    var d = ov.querySelector("[data-ai-setup]"), op = d && d.open; d.outerHTML = setupHtml(); var d2 = ov.querySelector("[data-ai-setup]"); if (d2) d2.open = op;
+    smsg("ذخیره شد.", "ok"); return true;
+  }
+  function undoStack() { try { var a = JSON.parse(ls(UNDO) || "[]"); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
+  function undoBox() {
+    var b = ov && ov.querySelector("[data-ai-undo-box]"); if (!b) return;
+    var u = undoStack(), last = u[u.length - 1];
+    b.innerHTML = last ? '<div class="ai-row"><button type="button" data-ai-undo>↶ برگرداندن آخرین تغییر دستیار</button><small>«' + esc(last.text) + "» — " + esc(new Date(last.at).toLocaleString("fa-IR")) + "</small></div>" : "";
+  }
+  function sig(d) { return JSON.stringify(d); }
+  /* ── run a command ── */
+  function go() {
+    if (busy) return;
+    var text = ov.querySelector("[data-ai-text]").value.trim(), pb = ov.querySelector("[data-ai-prop]");
+    pb.innerHTML = ""; prop = null;
+    if (!text) { msg("دستور را بنویسید یا بگویید.", "ask"); return; }
+    if (window.kodnoStudioDirty && kodnoStudioDirty()) { msg("در ویرایشگر تغییر ذخیره‌نشده دارید. اول «ذخیره» را بزنید، بعد از دستیار استفاده کنید.", "bad"); return; }
+    var doc = KodnoSchema.current(), ctx = { doc: doc, forms: formsList(), formId: fid, logo: logo };
+    var r; try { r = KodnoAssist.parse(text, ctx); } catch (e) { r = { unsupported: true, msg: KodnoAssist.NEEDS_DEV }; }
+    if (r.ops) return propose(r, text, doc);
+    if (r.needImage) { showLogo(); msg(r.ask, "ask"); return; }
+    if (r.ask) { msg(r.ask, "ask"); return; }
+    var c = cfg();
+    if (!aiReady(c)) { msg(r.msg + "\n(دستیار بدون اینترنت این دستور را نشناخت. اگر «کلید هوش مصنوعی» را تنظیم کنید، دستورهای پیچیده‌تر را هم امتحان می‌کنم.)", "bad"); return; }
+    busy = true; msg("در حال پرسیدن از هوش مصنوعی (" + KodnoAssist.PROVIDERS[c.provider].name + ")…", "");
+    KodnoAssist.request(text, ctx, c, function (u, i) { return fetch(u, i); }).then(function (a) {
+      busy = false; if (!ov) return;
+      if (a.ops) return propose(a, text, doc);
+      if (a.needImage) { showLogo(); msg(a.ask, "ask"); return; }
+      msg(a.ask || a.msg, a.ask ? "ask" : "bad");
+    }, function (e) { busy = false; msg(String(e && e.message || e) + "\n" + r.msg, "bad"); });
+  }
+  function showLogo() { var l = ov.querySelector("[data-ai-logo-l]"); if (l) l.style.display = ""; }
+  function loadLogo(file) {
+    return new Promise(function (res, rej) {
+      var u = URL.createObjectURL(file), im = new Image();
+      im.onload = function () {
+        try {
+          var k = Math.min(1, 480 / im.naturalWidth, 240 / im.naturalHeight), c = document.createElement("canvas");
+          c.width = Math.max(1, Math.round(im.naturalWidth * k)); c.height = Math.max(1, Math.round(im.naturalHeight * k));
+          c.getContext("2d").drawImage(im, 0, 0, c.width, c.height);
+          var d = c.toDataURL("image/png"); if (d.length > 380000) d = c.toDataURL("image/jpeg", 0.85);
+          URL.revokeObjectURL(u); res(d);
+        } catch (e) { rej(e); }
+      };
+      im.onerror = function () { URL.revokeObjectURL(u); rej(new Error("img")); };
+      im.src = u;
+    });
+  }
+  function propose(r, text, doc) {
+    var pb = ov.querySelector("[data-ai-prop]"), res;
+    try { res = KodnoAssist.applyPatch(doc, r.ops); }
+    catch (e) { msg("این تغییر پذیرفته نشد: " + (e.message || e), "bad"); return; }
+    prop = { text: text, ops: r.ops, doc: res.doc, before: doc, sig: sig(doc), lines: res.lines };
+    msg("پیش‌نمایش آماده است. اگر درست است «اعمال» را بزنید.", "ok");
+    var ids = []; r.ops.forEach(function (o) { if (o.form && ids.indexOf(o.form) < 0) ids.push(o.form); });
+    var h = '<div class="ai-prop" data-ai-proposal><div class="ai-row" style="margin:0"><b style="flex:1">تغییرهای پیشنهادی</b><span class="ai-src">' + (r.source === "ai" ? "با هوش مصنوعی" : "بدون اینترنت") + "</span></div><ul>" +
+      res.lines.map(function (l) { return "<li>" + esc(l) + "</li>"; }).join("") + "</ul>";
+    ids.forEach(function (id) { h += screenCmp(doc, res.doc, id); });
+    if (r.ops.some(function (o) { return o.op === "theme"; })) h += themeCmp(doc, res.doc);
+    var rep = ids.filter(function (id) { return JSON.stringify((doc.reports || {})[id] || {}) !== JSON.stringify((res.doc.reports || {})[id] || {}); });
+    rep.forEach(function (id) { h += reportCmp(doc, res.doc, id); });
+    h += '<div class="ai-row"><button type="button" class="ai-ok" data-ai-apply>اعمال</button><button type="button" data-ai-cancel>لغو</button></div>' +
+      '<small>بعد از «اعمال»، تغییر فقط روی همین دستگاه است (پیش‌نویس). برای رسیدن به گوشی همه: «⚙ مدیریت فرم‌ها … و انتشار برای همه».</small></div>';
+    pb.innerHTML = h;
+    rep.forEach(function (id) { pdfPreview(id, (doc.reports || {})[id] || {}, (res.doc.reports || {})[id] || {}); });
+    try { pb.scrollIntoView({ block: "start" }); } catch (e) {}
+  }
+  function badge(x) { return '<i>' + esc(({ num: "عدد", text: "متن", select: "لیست", calc: "محاسبه", feeder: "هاپر", row: "ردیف" })[x.t] || KodnoStudioUI.NAMES[x.t] || x.t || "") + "</i>" + (x.req ? "<b>اجباری</b>" : "") + (x.hidden ? "<b>پنهان</b>" : ""); }
+  function screenCmp(a, b, id) {
+    var sa = new KodnoStudio.Store(a), sb = new KodnoStudio.Store(b), fa0 = sa.form(id), fb = sb.form(id);
+    var ia = KodnoAssist.items(sa, id), ib = KodnoAssist.items(sb, id);
+    var sameF = JSON.stringify(fa0) === JSON.stringify(fb); if (sameF) return "";
+    var byA = {}; ia.forEach(function (x, i) { byA[x.k] = { x: x, i: i }; });
+    var inB = {}; ib.forEach(function (x) { inB[x.k] = 1; });
+    var band = function (f) { return '<div class="ai-band"' + (f.headColor ? ' style="color:' + esc(f.headColor) + '"' : "") + ">" + esc(f.title) + "</div>"; };
+    var L = function (arr, side) {
+      return arr.map(function (x, i) {
+        var c = "";
+        if (side === "a" && !inB[x.k]) c = "gone";
+        if (side === "b") { var o = byA[x.k]; c = !o ? "new" : JSON.stringify(o.x) !== JSON.stringify(x) || o.i !== i ? "chg" : ""; }
+        if (x.hidden && !c) c = "off";
+        return '<div class="ai-it ' + c + '"><span>' + esc(x.l) + "</span>" + badge(x) + "</div>";
+      }).join("");
+    };
+    return '<div class="ai-cmp" data-ai-screen="' + esc(id) + '"><div class="ai-box"><h4>صفحهٔ فرم — پیش از تغییر</h4>' + band(fa0) + L(ia, "a") + '</div><div class="ai-box"><h4>صفحهٔ فرم — بعد از تغییر</h4>' + band(fb) + L(ib, "b") + "</div></div>";
+  }
+  function themeCmp(a, b) {
+    var sw = function (d) { var t = KodnoTheme.norm(d.theme), p = KodnoTheme.PALETTES[t.palette]; return '<div class="ai-band" style="background:' + p.main + ";border-radius:" + KodnoTheme.RADIUS[t.radius][1] + 'px">' + esc(p.name) + "</div>"; };
+    return '<div class="ai-cmp"><div class="ai-box"><h4>ظاهر — پیش از تغییر</h4>' + sw(a) + '</div><div class="ai-box"><h4>ظاهر — بعد از تغییر</h4>' + sw(b) + "</div></div>";
+  }
+  function val(k, v) {
+    if (v == null) return "پیش‌فرض";
+    if (k === "orientation") return { portrait: "عمودی", landscape: "افقی", auto: "خودکار" }[v] || v;
+    if (k === "charts") return { off: "بدون نمودار", start: "اول گزارش", end: "آخر گزارش", on: "عادی" }[v] || v;
+    if (k === "fontScale") return fa(Math.round(v * 100)) + "٪";
+    if (k === "logo") return "دارد";
+    if (Array.isArray(v)) return v.join("، ");
+    if (typeof v === "object") return Object.keys(v).map(function (x) { return x + ": " + fa(v[x]) + "٪"; }).join("، ");
+    return String(v);
+  }
+  function reportCmp(a, b, id) {
+    var ra = (a.reports || {})[id] || {}, rb = (b.reports || {})[id] || {}, keys = KodnoReport.KEYS.filter(function (k) { return k in ra || k in rb; });
+    return '<div class="ai-box" style="margin:8px 0"><h4>تنظیمات PDF فرم «' + esc(titleOf(id)) + '»</h4><table class="ai-kv"><tr><td></td><td><b>پیش از تغییر</b></td><td><b>بعد از تغییر</b></td></tr>' +
+      keys.map(function (k) { var d = JSON.stringify(ra[k]) !== JSON.stringify(rb[k]); return "<tr><td>" + esc(KodnoReport.NAMES[k]) + "</td><td>" + esc(val(k, ra[k])) + '</td><td class="' + (d ? "d" : "") + '">' + esc(val(k, rb[k])) + (k === "logo" && rb.logo ? '<br><img alt="لوگو" src="' + rb.logo + '" style="max-height:40px;max-width:120px">' : "") + "</td></tr>"; }).join("") +
+      '</table><div class="ai-cmp" data-ai-pdf="' + esc(id) + '"><div class="ai-box"><h4>PDF — پیش از تغییر</h4><div class="ai-pdf" data-ai-pdf-a><small>…</small></div></div><div class="ai-box"><h4>PDF — بعد از تغییر</h4><div class="ai-pdf" data-ai-pdf-b><small>…</small></div></div></div></div>';
+  }
+  /* rendered PDF preview of the open form, built by the form's own report engine with its current data */
+  var pdfSeq = 0;
+  function pdfPreview(id, ra, rb) {
+    var box = ov.querySelector('[data-ai-pdf="' + id + '"]'); if (!box) return;
+    var A = box.querySelector("[data-ai-pdf-a]"), B = box.querySelector("[data-ai-pdf-b]");
+    var api = window.kodnoCurApi && kodnoCurApi();
+    if (!api || !api.pdfBlob || window.KODNO_FORM_ID !== id) {
+      var t = "<small>پیش‌نمایش PDF وقتی ساخته می‌شود که دستیار را داخل همین فرم باز کنید (با داده‌های همان فرم). بعد از «اعمال»، گزارش و PDF خود فرم را بسازید و ببینید.</small>";
+      A.innerHTML = B.innerHTML = t; return;
+    }
+    var my = ++pdfSeq, o = {}, set = function (el, urls, n) { el.innerHTML = urls.slice(0, 4).map(function (u, i) { return '<img alt="صفحهٔ ' + fa(i + 1) + '" src="' + u + '">'; }).join("") + "<small>" + fa(n) + " صفحه" + (n > 4 ? " (۴ صفحهٔ اول)" : "") + "</small>"; };
+    A.innerHTML = B.innerHTML = "<small>در حال ساخت پیش‌نمایش PDF…</small>";
+    var build = function (rs) {
+      o[id] = rs; KodnoReport.setOverride(o);
+      return api.pdfBlob().then(function () { var pg = (window.genPdf && genPdf.last) || []; return pg.map(function (p) { return URL.createObjectURL(new Blob([p.bytes], { type: "image/jpeg" })); }); })
+        .then(function (u) { KodnoReport.setOverride(null); return u; }, function (e) { KodnoReport.setOverride(null); throw e; });
+    };
+    build(ra).then(function (ua) { if (my !== pdfSeq || !ov) return; set(A, ua, ua.length); return build(rb).then(function (ub) { if (my !== pdfSeq || !ov) return; set(B, ub, ub.length); box.setAttribute("data-ai-pdf-done", fa(ua.length) + "|" + fa(ub.length)); }); })
+      .catch(function () { if (my === pdfSeq && ov) { A.innerHTML = B.innerHTML = "<small>ساخت پیش‌نمایش PDF در این مرورگر ممکن نشد؛ تغییر را می‌شود اعمال کرد و PDF خود فرم را ساخت.</small>"; } });
+  }
+  /* ── apply / undo ── */
+  function persistDoc(nd, before, text, lines, isUndo) {
+    var cur = KodnoSchema.current();
+    nd.version = (+cur.version || 0) + 1; nd.updated = new Date().toISOString();
+    if (!isUndo) {
+      try { var vs = new KodnoStudio.Store(before); vs.importVersions(JSON.parse(ls(VK) || "[]")); vs.saveVersion("پیش از دستیار: " + text.slice(0, 40)); ls(VK, JSON.stringify(vs.exportVersions())); } catch (e) {}
+      var u = undoStack(); u.push({ at: new Date().toISOString(), text: text, before: before }); while (u.length > 10) u.shift();
+      while (!ls(UNDO, JSON.stringify(u)) && u.length > 1) u.shift();
+    }
+    if (!KodnoSchema.keep(nd)) return false;
+    try { sessionStorage.setItem(DONE, JSON.stringify({ text: text, lines: lines, undo: !!isUndo })); } catch (e) {}
+    try { if (window.kodnoFlushForm) kodnoFlushForm(); } catch (e) {}
+    setTimeout(function () { location.reload(); }, 30);
+    return true;
+  }
+  function apply() {
+    if (!prop) return;
+    if (sig(KodnoSchema.current()) !== prop.sig) { msg("فرم‌ها در این فاصله عوض شده‌اند؛ دوباره «بررسی و پیش‌نمایش» را بزنید.", "bad"); prop = null; ov.querySelector("[data-ai-prop]").innerHTML = ""; return; }
+    if (!persistDoc(clone(prop.doc), prop.before, prop.text, prop.lines, false)) { msg("ذخیره روی این دستگاه ممکن نشد (حافظهٔ مرورگر پر است).", "bad"); return; }
+    msg("اعمال شد. صفحه دوباره باز می‌شود…", "ok");
+    [].forEach.call(ov.querySelectorAll("button"), function (b) { b.disabled = true; });
+  }
+  function undo() {
+    var u = undoStack(), last = u.pop(); if (!last) return;
+    if (window.kodnoStudioDirty && kodnoStudioDirty()) { msg("در ویرایشگر تغییر ذخیره‌نشده دارید. اول «ذخیره» را بزنید.", "bad"); return; }
+    if (!confirm("آخرین تغییر دستیار («" + last.text + "») برگردانده شود؟")) return;
+    ls(UNDO, JSON.stringify(u));
+    if (!persistDoc(clone(last.before), null, last.text, ["تغییر «" + last.text + "» برگردانده شد."], true)) { msg("برگرداندن ممکن نشد (حافظهٔ مرورگر پر است).", "bad"); return; }
+    if (ov) msg("برگردانده شد. صفحه دوباره باز می‌شود…", "ok");
+  }
+  function toast() {
+    var d = null; try { d = JSON.parse(sessionStorage.getItem(DONE) || "null"); sessionStorage.removeItem(DONE); } catch (e) {}
+    if (!d || NO) return;
+    css();
+    var t = document.createElement("div"); t.className = "ai-toast"; t.setAttribute("role", "status"); t.setAttribute("data-ai-toast", "");
+    t.innerHTML = "<div>" + (d.undo ? "↶ " : "✓ ") + esc((d.lines || []).join("؛ ") || d.text) + "</div><div>" + (d.undo ? "" : "فقط روی همین دستگاه (پیش‌نویس). ") +
+      '<a href="#/studio-home" data-ai-pub>انتشار برای همه…</a>' + (!d.undo && undoStack().length ? '<button type="button" data-ai-undo>↶ برگرداندن</button>' : "") + '<button type="button" data-ai-tclose>باشه</button></div>';
+    document.body.appendChild(t);
+    t.addEventListener("click", function (e) { var b = e.target.closest("button,a"); if (!b) return; if (b.hasAttribute("data-ai-undo")) undo(); t.remove(); });
+    setTimeout(function () { if (t.parentNode) t.remove(); }, 20000);
+  }
+  function wire() {
+    ov.addEventListener("click", function (e) {
+      var b = e.target.closest("button"); if (!b || !ov.contains(b)) { if (e.target === ov) close(); return; }
+      if (b.hasAttribute("data-ai-close") || b.hasAttribute("data-ai-cancel")) { if (b.hasAttribute("data-ai-cancel")) { prop = null; ov.querySelector("[data-ai-prop]").innerHTML = ""; msg("لغو شد؛ چیزی تغییر نکرد.", ""); } else close(); }
+      else if (b.hasAttribute("data-ai-go")) go();
+      else if (b.hasAttribute("data-ai-ex")) { ov.querySelector("[data-ai-text]").value = b.textContent; go(); }
+      else if (b.hasAttribute("data-ai-apply")) apply();
+      else if (b.hasAttribute("data-ai-undo")) undo();
+      else if (b.hasAttribute("data-ai-save")) saveSetup();
+      else if (b.hasAttribute("data-ai-clear")) { ls(KEY, null); var d = ov.querySelector("[data-ai-setup]"); d.outerHTML = setupHtml(); ov.querySelector("[data-ai-setup]").open = true; smsg("کلید از این دستگاه حذف شد.", "ok"); }
+      else if (b.hasAttribute("data-ai-test")) {
+        if (!saveSetup()) return; var c = cfg(); if (!aiReady(c)) { smsg("اول تنظیمات را کامل کنید (سرویس و کلید).", "bad"); return; }
+        smsg("در حال آزمایش…", "");
+        KodnoAssist.request('اگر این پیام را گرفتی فقط {"ask":"ok"} برگردان', { doc: KodnoSchema.current(), forms: [], formId: null }, c, function (u, i) { return fetch(u, i); })
+          .then(function () { smsg("اتصال برقرار است.", "ok"); }, function (er) { smsg(String(er.message || er), /قابل فهم/.test(er.message) ? "ok" : "bad"); if (/قابل فهم/.test(er.message)) smsg("اتصال برقرار است (سرویس جواب داد).", "ok"); });
+      }
+      else if (b.hasAttribute("data-ai-mic")) mic(b);
+    });
+    ov.addEventListener("change", function (e) {
+      if (e.target.matches("[data-ai-prov]")) { var p = KodnoAssist.PROVIDERS[e.target.value], n = ov.querySelector("[data-ai-pnote]"), m = ov.querySelector("[data-ai-model]"); if (n) n.textContent = p ? p.note : ""; if (m) m.placeholder = p ? p.model : ""; }
+      if (e.target.matches("[data-ai-logo]") && e.target.files && e.target.files[0]) {
+        loadLogo(e.target.files[0]).then(function (d) { logo = d; msg("تصویر لوگو آماده است.", "ok"); go(); }, function () { msg("این تصویر خوانده نشد؛ یک فایل PNG یا JPEG انتخاب کنید.", "bad"); });
+      }
+    });
+    ov.querySelector("[data-ai-text]").addEventListener("keydown", function (e) { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); go(); } });
+  }
+  var rec = null;
+  function mic(b) {
+    var SR = window.SpeechRecognition || window.webkitSpeechRecognition; if (!SR) return;
+    if (rec) { try { rec.stop(); } catch (e) {} return; }
+    try {
+      rec = new SR(); rec.lang = "fa-IR"; rec.interimResults = true; rec.continuous = false;
+      var ta = ov.querySelector("[data-ai-text]"), base = ta.value ? ta.value + " " : "";
+      rec.onresult = function (ev) { var s = ""; for (var i = 0; i < ev.results.length; i++) s += ev.results[i][0].transcript; ta.value = base + s; };
+      rec.onerror = function (ev) { msg(ev.error === "not-allowed" ? "اجازهٔ میکروفون داده نشد." : "تشخیص گفتار فارسی در این مرورگر کار نکرد؛ از دکمهٔ میکروفون صفحه‌کلید گوشی استفاده کنید.", "bad"); };
+      rec.onend = function () { rec = null; b.textContent = "🎤 گفتن"; };
+      rec.start(); b.textContent = "⏹ پایان"; msg("بگویید…", "");
+    } catch (e) { rec = null; msg("تشخیص گفتار در این مرورگر در دسترس نیست.", "bad"); }
+  }
+  if (!NO && typeof document !== "undefined") {
+    document.addEventListener("click", function (e) { var b = e.target.closest && e.target.closest("[data-ai-open]"); if (b) { e.preventDefault(); open(b.getAttribute("data-ai-open") || null); } });
+    var t0 = function () { toast(); };
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", t0); else setTimeout(t0, 0);
+  }
+  return { button: button, homeCard: homeCard, open: open, close: close, enabled: function () { return !NO; }, CSS: CSS };
+})();
+
+</script>
+<script>
 /* ALUMA forms — shared core: digits, plant layout, form catalogue. */
 "use strict";
 var FA = "۰۱۲۳۴۵۶۷۸۹";
@@ -3774,7 +4748,8 @@ function buildPdfPages(doc) {
   return b;
 }
 function buildPdfPages0(doc, opt) {
-  var W = doc.wide ? 1123 : 794, H = doc.wide ? 794 : 1123, CSS = pdfCss(W, H);
+  var W = doc.wide ? 1123 : 794, H = doc.wide ? 794 : 1123, CSS = pdfCss(W, H), RS = doc._rs || null;
+  if (RS && window.KodnoReport) CSS = KodnoReport.css(CSS, RS); // per-form report settings (F4): font scale, colours, logo
   var st = document.getElementById("x-pdf-css");
   if (!st) { st = document.createElement("style"); st.id = "x-pdf-css"; document.head.appendChild(st); }
   st.textContent = ".x-phost{position:fixed;left:-30000px;top:0;pointer-events:none}" + PDF_HOST_FIX + CSS;
@@ -3828,7 +4803,8 @@ function buildPdfPages0(doc, opt) {
     if (tb && !hOver) [].some.call(tb.querySelectorAll("td"), function (c) { if (c.textContent.trim() && c.scrollWidth > c.clientWidth + 1) { hOver = true; return true; } return false; });
   }
   function table(t) {
-    var head = "<thead><tr>" + t.cols.map(function (c) { return "<th>" + c + "</th>"; }).join("") + "</tr></thead>";
+    if (RS && window.KodnoReport) t = KodnoReport.table(t, RS); // PDF column settings: hide / order / width
+    var head = "<thead><tr>" + t.cols.map(function (c, i) { return "<th" + (t.colW && t.colW[i] ? ' style="width:' + t.colW[i] + '%"' : "") + ">" + c + "</th>"; }).join("") + "</tr></thead>";
     var rows = t.rows.map(function (r, i) { var z = t.zebra ? t.zebra[i] : i % 2; var gs = t.zebra && i && t.zebra[i] !== t.zebra[i - 1]; return "<tr" + (z || gs ? ' class="' + (z ? "z" : "") + (gs ? " gs" : "") + '"' : "") + ">" + r.map(cell).join("") + "</tr>"; })
       .concat((t.foot || []).map(function (r) { return '<tr class="f">' + r.map(cell).join("") + "</tr>"; }));
     var lvl = "";
@@ -3880,11 +4856,12 @@ function buildPdfPages0(doc, opt) {
   /* meta: up to 6 short items in one row; any further item (e.g. «اندازه‌گیرها») as a full-width line under it */
   var infoMain = doc.info.slice(0, doc.wide ? 8 : 6), infoRest = doc.info.slice(infoMain.length), ncol = Math.max(1, infoMain.length);
   var dateI = null; doc.info.forEach(function (x) { if (x[0] === "تاریخ") dateI = x[1]; });
-  place(mk('<div class="x-pband"><div><small>' + esc(doc.kicker || "") + "</small><h1>" + esc(doc.title) + "</h1></div>" +
+  var band = place(mk('<div class="x-pband">' + (RS && RS.logo && doc._logo && window.KodnoReport ? KodnoReport.logoHtml(RS) : "") + '<div><small>' + esc(doc.kicker || "") + "</small><h1>" + esc(doc.title) + "</h1></div>" +
     (dateI ? '<div class="x-pdate"><span>تاریخ گزارش</span><b>' + dateI + "</b></div>" : "") + "</div>" +
     '<div class="x-pinfo" style="grid-template-columns:repeat(' + ncol + ',1fr)">' + infoMain.map(function (x, i) { return "<div" + (i === infoMain.length - 1 ? ' class="x-pl"' : "") + "><span>" + x[0] + "</span><b>" + x[1] + "</b></div>"; }).join("") +
     infoRest.map(function (x) { return '<div class="x-pwide"><span>' + x[0] + "</span><b>" + x[1] + "</b></div>"; }).join("") + "</div>" +
     (doc.stats && doc.stats.length ? '<div class="x-pstats" style="grid-template-columns:repeat(' + doc.stats.length + ',1fr)">' + doc.stats.map(function (x) { return "<div><span>" + x[0] + "</span><b>" + x[1] + "</b></div>"; }).join("") + "</div>" : "")));
+  [].forEach.call(band.querySelectorAll(".x-plogo"), function (el) { el._phim = doc._logo.im; });
   var cx = { place: place, mk: mk, page: page, over: over, fresh: function () { return fresh; }, npages: function () { return pages.length; } };
   (doc.blocks || []).forEach(function (b) {
     if (b.newPage) {
@@ -3945,11 +4922,14 @@ function pdfFontsReady() {
     .then(function () { return document.fonts.ready; }).catch(function () {});
 }
 function genPdf(doc) {
-  return pdfFontsReady().then(function () {
+  /* per-form report settings (F4, set by the admin's assistant): none = the report exactly as before */
+  var rs = window.KodnoReport ? KodnoReport.get(doc.formId || window.KODNO_FORM_ID) : null;
+  if (rs) KodnoReport.applyDoc(doc, rs);
+  return (rs && rs.logo ? pdfLoadImg(rs.logo).then(function (x) { doc._logo = x; }) : Promise.resolve()).then(pdfFontsReady).then(function () {
     var b = buildPdfPages(doc), out = [], chain = Promise.resolve();
     if (b.hOver && doc.autoWide && !doc.wide) { b.host.remove(); doc.wide = true; b = buildPdfPages(doc); }
     b.pages.forEach(function (pg) { chain = chain.then(function () { return pageJpeg(pg, b.W, b.H, b.CSS).then(function (j) { out.push(j); }); }); });
-    return chain.then(function () { b.host.remove(); return makePdf(out); }, function () { throw { b: b }; });
+    return chain.then(function () { b.host.remove(); genPdf.last = out; return makePdf(out); }, function () { throw { b: b }; });
   });
 }
 function printView(b, msg) {
@@ -4188,7 +5168,7 @@ function outMarkup() {
 }
 function shellMarkup(def, body) {
   return '<div class="page" id="top"><main class="main">' +
-    '<form class="x-form' + (def.kind === "table" || def.kind === "grid" ? " x-wide" : "") + '" id="form" autocomplete="off" onsubmit="return false" style="--acc:' + def.color + ';' + (typeof KodnoTheme !== "undefined" ? KodnoTheme.formStyle(def.style) : "") + '">' +
+    '<form class="x-form' + (def.kind === "table" || def.kind === "grid" ? " x-wide" : "") + '" id="form" autocomplete="off" onsubmit="return false" style="--acc:' + def.color + ';' + (typeof KodnoTheme !== "undefined" ? KodnoTheme.formStyle(def.style) : "") + (def.headColor && /^#[0-9a-f]{6}$/.test(def.headColor) ? "--hcolor:" + def.headColor + ";" : "") + '">' +
     '<header class="x-head"><div class="x-band"><span class="x-logo" aria-hidden="true">' + icon(def.icon, 26) + "</span><div><h1>" + esc(def.title) + "</h1>" +
     (def.full && def.full !== def.title ? '<p class="x-sub">' + esc(def.full).replace(/\(([^)]*[A-Za-z][^)]*)\)/g, '<bdi dir="ltr">($1)</bdi>') + "</p>" : "") + "</div></div></header>" +
     headerMarkup(def) +
@@ -5504,6 +6484,7 @@ function mountStd(def, root) {
     voiceRaw: def.kind === "events" ? voiceEvent : null,
     cleanup: function () { saveNow(); timers.forEach(clearTimeout); document.body.style.overflow = ""; },
     vxList: vxList, msg: msg,
+    pdfBlob: buildPdf, // the assistant's PDF preview (same report as «PDF»)
     potStep: def.kind === "grid" ? potStep : null,
     manual: !!def.manual,
     voiceFocus: def.kind === "grid", // the app's point forms move the caret to the next point (MeasurementFormsView voiceFocus)
@@ -9535,9 +10516,10 @@ function mountCtrlPots(def, root) {
     try { Voice.detach(); } catch (e) {}
     try { cur.api && cur.api.cleanup && cur.api.cleanup(); } catch (e) {}
     document.body.style.overflow = "";
-    app.innerHTML = ""; cur = null; window.KODNO_FORM_ID = null;
+    app.innerHTML = ""; cur = null; window.KODNO_FORM_ID = null; window.kodnoStudioDirty = null;
   }
   /* the Excel import (shift-exchange.js) saves the open form first, so the merge sees what was just typed */
+  window.kodnoCurApi = function () { return cur && cur.api; }; // the assistant's PDF preview uses the open form's own report
   window.kodnoFlushForm = function () { if (cur && cur.def && cur.api && cur.api.cleanup) { cur.api.cleanup(); return true; } return false; };
   function backbar(def) {
     var n = document.createElement("nav"); n.className = "x-backbar"; n.setAttribute("aria-label", "بازگشت");
@@ -9545,6 +10527,7 @@ function mountCtrlPots(def, root) {
     var sf = def.id && KodnoSchema.current().forms.filter(function (x) { return x.id === def.id; })[0];
     if (sf && (sf.fields || (sf.kind === "table" && sf.cols) || (sf.kind === "grid" && sf.rows))) n.insertAdjacentHTML("beforeend", '<a class="btn" data-edit-form href="#/studio/' + def.id + '">✎ ویرایش فرم</a>');
     if (def.id && window.KodnoXchg) { n.insertAdjacentHTML("beforeend", KodnoXchg.uploadButton()); KodnoXchg.wireUpload(n); }
+    if (window.KodnoAssistUI && KodnoAssistUI.enabled()) n.insertAdjacentHTML("beforeend", KodnoAssistUI.button(def.id || def.aiId || "")); // F6 assistant (full edition, admin)
     return n;
   }
   function openForm(def) {
@@ -9580,6 +10563,7 @@ function mountCtrlPots(def, root) {
     var sc = KodnoSchema.current(), pub = document.createElement("div"); w.insertBefore(pub, holder);
     var sh = KodnoStudioUI.mountHome(holder, sc, FORMS.map(function (f) { return { id: f.id, title: f.title }; }), { onSave: function (doc) { doc.version = (+doc.version || 0) + 1; doc.updated = new Date().toISOString(); KodnoSchema.keep(doc); } });
     if (window.KodnoPublish) KodnoPublish.mount(pub, { isDirty: function () { return !!(sh && sh.isDirty && sh.isDirty()); } });
+    window.kodnoStudioDirty = function () { return !!(sh && sh.isDirty && sh.isDirty()); };
     document.title = "مدیریت فرم‌ها";
   }
   function home() {
@@ -9598,6 +10582,7 @@ function mountCtrlPots(def, root) {
       (window.shiftHomeCard ? shiftHomeCard() : "") +
       '<p style="text-align:center;margin:6px 0"><a href="#/studio-home" data-studio-home>⚙ مدیریت فرم‌ها (نمایش/ترتیب) و انتشار برای همه</a></p>' +
       (window.KodnoPublish ? KodnoPublish.homeLine() : "") +
+      (window.KodnoAssistUI ? KodnoAssistUI.homeCard() : "") +
       cats.map(function (c) {
         return '<section class="x-cat"><h2>' + esc(c) + '</h2><div class="x-cards">' + HF.filter(function (f) { return f.cat === c; }).map(function (f) {
           return '<a class="x-card" href="#/f/' + f.id + '" data-q="' + esc([f.title, f.full || "", f.cat, f.desc, kind(f)].join(" ")) + '"><span class="x-cico">' + icon(f.icon, 22) + "</span><span><b>" + esc(f.title) + "</b><small>" + esc(f.desc) + "</small></span><em>" + kind(f) + "</em></a>";
@@ -9628,12 +10613,13 @@ function mountCtrlPots(def, root) {
     var sty = document.createElement("style"); sty.textContent = KodnoStudioUI.CSS; w.appendChild(sty);
     var holder = document.createElement("div"); w.appendChild(holder);
     var sc = KodnoSchema.current(), f = sc.forms.filter(function (x) { return x.id === id; })[0];
-    w.insertBefore(backbar({ title: "ویرایش فرم: " + (f ? f.title : id) }), sty);
+    w.insertBefore(backbar({ title: "ویرایش فرم: " + (f ? f.title : id), aiId: f ? id : "" }), sty);
     cur = { def: null, api: null };
     if (!f || !(f.fields || (f.kind === "table" && f.cols) || (f.kind === "grid" && f.rows))) { holder.textContent = "این فرم هنوز در استودیو قابل ویرایش نیست."; return; }
     var pub = document.createElement("div"); w.insertBefore(pub, holder);
     var ed = KodnoStudioUI.mount(holder, sc, id, { onSave: function (doc) { doc.version = (+doc.version || 0) + 1; doc.updated = new Date().toISOString(); KodnoSchema.keep(doc); } });
     if (window.KodnoPublish) KodnoPublish.mount(pub, { isDirty: function () { return !!(ed && ed.isDirty && ed.isDirty()); } });
+    window.kodnoStudioDirty = function () { return !!(ed && ed.isDirty && ed.isDirty()); };
     document.title = "ویرایش فرم";
     window.scrollTo(0, 0);
   }
