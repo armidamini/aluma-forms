@@ -3407,7 +3407,7 @@ function chartCounts(o) {
   g += '<line x1="' + P.l + '" x2="' + (W - P.r) + '" y1="' + (P.t + ih) + '" y2="' + (P.t + ih) + '" stroke="#8a9bb0" stroke-width="1.2"/>';
   if (o.unit) g += '<text x="' + (P.l - 6) + '" y="' + (P.t - 10) + '" font-size="10" font-weight="700" fill="#55687d" text-anchor="end">' + esc(o.unit) + "</text>";
   var leg = o.series.map(function (s) { return '<span style="display:inline-flex;align-items:center;gap:4px"><i style="display:inline-block;width:11px;height:11px;border-radius:3px;background:' + s.col + '"></i>' + esc(s.name) + "</span>"; }).join("");
-  return '<div style="border:1px solid #d3dde8;border-radius:14px;padding:10px 12px 6px;margin:10px 0 6px;background:#fff;box-shadow:0 2px 8px rgba(18,53,91,.07);break-inside:avoid">' +
+  return '<div class="x-cchart" style="border:1px solid #d3dde8;border-radius:14px;padding:10px 12px 6px;margin:10px 0 6px;background:#fff;box-shadow:0 2px 8px rgba(18,53,91,.07);break-inside:avoid">' +
     '<div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:4px;padding-bottom:6px;border-bottom:1px solid #edf1f5"><b style="font-size:13px;color:#0b1f33;flex:1">' + esc(o.title) + "</b>" +
     '<span style="display:inline-flex;gap:12px;font-size:10.5px;color:#55687d">' + leg + "</span></div>" +
     '<svg xmlns="http://www.w3.org/2000/svg" width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + " " + H + '" font-family="VazirPDF, Tahoma, sans-serif" style="display:block;direction:ltr">' + g + "</svg></div>";
@@ -3494,12 +3494,12 @@ function pdfCardTable(cx, card, lead, tbl, rows) {
    after:[html], empty, big }]; lead = html above the columns on their first page */
 var PSC_CSS = ".x-psc{display:grid;gap:8px;align-items:start;margin:6px 0 4px;direction:rtl}" +
   ".x-psc-c{border:1px solid #d3dce6;border-radius:10px;overflow:hidden;background:#fff;min-width:0;box-shadow:0 1px 3px rgba(20,38,61,.06)}.x-psc-x{min-width:0}" +
-  ".x-psc-h{display:flex;align-items:center;gap:6px;padding:6px 10px;color:#fff;background:var(--sc)}.x-psc-h b{font-size:13px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}" +
+  ".x-psc-h{display:flex;flex-wrap:wrap;align-items:center;gap:3px 6px;padding:6px 10px;color:#fff;background:var(--sc)}.x-psc-h b{font-size:13px;flex:1 0 auto;white-space:nowrap}" + /* a long count wraps under the head instead of cutting it */
   ".x-psc-h em{font-style:normal;font-size:10px;background:rgba(255,255,255,.22);border-radius:20px;padding:1px 8px;white-space:nowrap}.x-psc-h .x-cont{font-size:10px;opacity:.9}" +
   ".x-psc-c table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:10.5px}.x-psc-c.big table{font-size:12px}" +
   ".x-psc-c th{background:var(--sl);color:var(--sc);font-size:9.5px;font-weight:700;padding:3px 3px;border-bottom:1px solid #d3dce6;text-align:center;white-space:normal;line-height:1.25}.x-psc-c.big th{font-size:11px;padding:5px 3px}" +
   ".x-psc-c td{padding:1px 4px;border-top:1px solid #e9eef3;text-align:center;line-height:1.3;vertical-align:middle;white-space:normal;overflow-wrap:anywhere;word-break:break-word}.x-psc-c.big td{padding:2px 6px}" +
-  ".x-psc-c td.t{text-align:right;white-space:normal}.x-psc-c td.p{font-weight:700;color:var(--sc);white-space:nowrap}.x-psc-c td.p small{display:block;font-weight:400;font-size:9px;color:#6b7c90}" +
+  ".x-psc-c td.t{text-align:right;white-space:normal}.x-psc-c td.d{white-space:nowrap;font-size:9.5px;padding:1px 2px}.x-psc-c td.w{font-size:9.5px;padding:1px 2px;overflow-wrap:normal;word-break:normal}.x-psc-c td.p{font-weight:700;color:var(--sc);white-space:nowrap}.x-psc-c td.p small{display:block;font-weight:400;font-size:9px;color:#6b7c90}" +
   ".x-psc-c td.v{font-weight:700;color:#0b1f33}.x-psc-c td.lo{color:#d1343e;font-weight:800}.x-psc-c td.e{color:#9aa7b4}.x-psc-c td.k{font-weight:800;color:var(--sc)}" +
   ".x-psc-c tr.z td{background:#f7f9fc}.x-psc-c tr.sh td{background:#f3f6f9;font-weight:700;text-align:right;font-size:10px;padding:3px 7px}" +
   ".x-psc-c tr.sh.no td{color:#a3121f;background:#fdf0f1}.x-psc-c tr.sh.ok td{color:#0b6b3a;background:#eef9f2}.x-psc-c tr.none td{color:#9aa7b4;font-size:10px}" +
@@ -8275,8 +8275,10 @@ function mountInspect(def, root) {
     '.x-ipsec{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:12px 0 6px;padding:6px 12px;border-radius:10px;background:#eaf1f8;border:1px solid #cfdceb;color:#12355b;font-weight:700;font-size:13px}.x-ipsec span{font-size:10.5px;color:#55687d;font-weight:400}' +
     '.x-ipsub{display:flex;align-items:center;gap:5px;margin:6px 2px 4px;font-size:12px;font-weight:700}.x-ipsub.no{color:#a3121f}.x-ipsub.ok{color:#0b6b3a}.x-ipsub .x-ico{width:13px;height:13px}.x-ist-t td.t{text-align:right;white-space:normal}' +
     '.x-ipart{display:flex;align-items:center;gap:10px;margin:14px 0 8px;padding:8px 14px;border-radius:12px;background:linear-gradient(115deg,#0b2541,#16607f 70%,#0f8f86);color:#fff}.x-ipart b{font-size:14px}.x-ipart span{font-size:10px;color:#cfe9f2}</style>';
-  /* owner (2026-12-29): «گزارش هر سکشن باید مجزا و جدا و مرتب و منظم باشه»: every part of the report on a landscape A4 page
-     split into three columns, one per section of the hall (a second hall gets its own three columns under it) */
+  /* owner (2026-12-29): «گزارش هر سکشن باید مجزا و جدا و مرتب و منظم باشه»: every part of the report split into three columns,
+     one per section of the hall (a second hall gets its own three columns under it). Owner (2026-12-29, later): «اگه افقی باشه
+     تعداد صفحات خیلی زیاد و نا منظم میشه. می خوام عمودی باشه و هر سکشن جدا باشه و نمودار در انتها بیاد»: portrait A4, the parts
+     follow each other (no page per part), every chart at the end after all tables, then the photos */
   function hallsOf(list) { var o = {}; list.forEach(function (p) { o[hallOf(p)] = 1; }); var r = HALLS.filter(function (x) { return o[x]; }); return r.length ? r : [H()["h-hall"] && HALLS.indexOf(H()["h-hall"]) >= 0 ? H()["h-hall"] : HALLS[0]]; }
   var okMark = function (p, c) { return has(p, c) ? (done(p, c) ? '<span class="x-psc-ok" title="انجام شده">' + INSP_OK + "</span>" : '<span class="x-psc-no" title="انجام نشده">' + INSP_NO + "</span>") : ""; };
   var multiline = function (t) { return t ? esc(t).replace(/\n/g, "<br />") : "—"; };
@@ -8285,10 +8287,10 @@ function mountInspect(def, root) {
   var LEG = '<div class="x-psc-leg"><span class="x-psc-ok">' + INSP_OK + '</span> انجام شده · <span class="x-psc-no">' + INSP_NO + "</span> انجام نشده · ستون «تصویر» = شماره تصویر در «پیوست تصاویر»</div>";
   function stCol(hl, s) {
     var g = bySection().filter(function (x) { return x.k === hl + "|" + s; })[0] || { no: [], ok: [] };
-    var row = function (j, i) { return "<tr" + (i % 2 ? ' class="z"' : "") + '><td class="p">' + Ltr(j.p) + "</td><td>" + esc(j.l) + '</td><td class="t">' + multiline(j.note) + "</td><td>" + (j.since ? fa(esc(j.since)) : "—") + "</td></tr>"; };
+    var row = function (j, i) { return "<tr" + (i % 2 ? ' class="z"' : "") + '><td class="p">' + Ltr(j.p) + "</td><td class=\"w\">" + esc(j.l) + '</td><td class="t">' + multiline(j.note) + "</td><td class=\"d\">" + (j.since ? fa(esc(j.since)) : "—") + "</td></tr>"; };
     var sh = function (k, t, L) { return '<tr class="sh ' + k + '"><td colspan="4">' + (k === "ok" ? INSP_OK : INSP_NO) + " " + t + " (" + fa(L.length) + ")</td></tr>"; };
     var none = '<tr class="none"><td colspan="4">موردی نیست</td></tr>';
-    return { head: colHead(hl, s), count: fa(g.no.length) + " انجام نشده · " + fa(g.ok.length) + " انجام شده", color: pscColor(s), ths: ["دیگ", "نوع کار", "شرح", "از تاریخ"], widths: ["17%", "21%", "", "21%"],
+    return { head: colHead(hl, s), count: fa(g.no.length) + " انجام نشده · " + fa(g.ok.length) + " انجام شده", color: pscColor(s), ths: ["دیگ", "نوع کار", "شرح", "از تاریخ"], widths: ["15%", "21%", "", "24%"],
       rows: [sh("no", "کارهای انجام نشده", g.no)].concat(g.no.length ? g.no.map(row) : [none]).concat([sh("ok", "کارهای انجام شده", g.ok)]).concat(g.ok.length ? g.ok.map(row) : [none]) };
   }
   function airCol(hl, s) {
@@ -8322,11 +8324,12 @@ function mountInspect(def, root) {
       stats: [["دیگ‌های درخواست", fa(ps.length) + " دیگ"], ["هواسوزی", fa(n.air) + " دیگ"], ["سیاهی", fa(n.blk) + " دیگ"], ["درخواست انجام کار", fa(n.req) + " دیگ"], ["انجام شده", fa(n.ok) + " مورد"], ["انجام نشده", fa(n.rem) + " مورد"]], blocks: [] };
     /* 1 — status: one column per section, the jobs not done then the jobs done */
     doc.blocks.push(secGrid(ps, stCol, IP_CSS + '<div class="x-psec"><i>۱</i><h2>وضعیت انجام کار</h2><em>' + fa(n.ok + n.rem) + " مورد</em></div>"));
-    /* the jobs done and not done of each section, as a chart */
+    /* charts and photos are collected and put at the very end, after every section table */
+    var charts = [], photos = [];
     var hp = {}; jobs().forEach(function (j) { hp[j.sk.split("|")[0]] = 1; });
     var sk = SECKEYS.filter(function (k) { return hp[k.split("|")[0]]; });
     if (sk.length) {
-      doc.blocks.push({ lazy: function (w) {
+      charts.push({ lazy: function (w) {
         return chartCounts({ title: "کارهای انجام شده و انجام نشده هر سکشن", unit: "مورد", W: w - 26, H: 230, cats: sk.map(function (k) { return k.replace("|", " "); }),
           series: [{ name: "انجام شده", col: "#1f9d5b", vals: sk.map(function (k) { var g = gs.filter(function (x) { return x.k === k; })[0]; return g ? g.ok.length : 0; }) },
             { name: "انجام نشده", col: "#d1343e", vals: sk.map(function (k) { var g = gs.filter(function (x) { return x.k === k; })[0]; return g ? g.no.length : 0; }) }] });
@@ -8336,23 +8339,30 @@ function mountInspect(def, root) {
       var bl = potsOfCat("blk"); if (!bl.length) return;
       var bh = {}; bl.forEach(function (p) { bh[hallOf(p)] = 1; });
       var bk = SECKEYS.filter(function (k) { return bh[k.split("|")[0]]; });
-      doc.blocks.push({ lazy: function (w) {
+      charts.push({ lazy: function (w) {
         return chartCounts({ title: "دیگ‌های دارای سیاهی هر سکشن", unit: "دیگ", W: w - 26, H: 230, cats: bk.map(function (k) { return k.replace("|", " "); }),
           series: [{ name: "دیگ دارای سیاهی", col: "#12355b", vals: bk.map(function (k) { return bl.filter(function (p) { return hallOf(p) + "|" + secOf(p) === k; }).length; }) }] });
       } });
     }
-    /* 2 — the three parts, each on its own page, each in section columns; then its photos */
+    /* 2 — the three parts one after the other (a part starts a new page only when it does not fit), each in section columns */
     var COLF = { air: airCol, blk: selCol("blk", "توضیحات"), req: selCol("req", "درخواست انجام کار") };
     CATS.forEach(function (c) {
       var list = potsOfCat(c[0]); if (!list.length) return;
-      doc.blocks.push({ newPage: true });
       doc.blocks.push(secGrid(list, COLF[c[0]], IP_CSS + '<div class="x-ipart"><b>' + c[1] + "</b><span>" + fa(list.length) + " دیگ</span></div>"));
       var gn = part(c[0]).api.gnotes();
       if (gn) doc.blocks.push({ fn: function (cx) { pdfCard(cx, "<b>توضیحات کلی " + c[1] + "</b>").add(cx.mk('<p style="margin:0;line-height:1.9;white-space:pre-wrap;overflow-wrap:anywhere">' + esc(gn) + "</p>")); } });
       if (c[0] === "blk") blkChart();
-      (part(c[0]).api.pdfDoc(imgs).blocks || []).forEach(function (b) { if (b.phgroups) doc.blocks.push(b); });
+      (part(c[0]).api.pdfDoc(imgs).blocks || []).forEach(function (b) { if (b.phgroups) photos.push(b); });
     });
-    doc.wide = true;   // three section columns side by side: landscape A4 keeps the text readable
+    /* 3 — the charts, after all the tables; 4 — the photos */
+    if (charts.length) {
+      /* the heading travels with the first chart (never alone at a page foot) */
+      var c0 = charts[0].lazy, chHead = IP_CSS + '<div class="x-ipart"><b>نمودارها</b><span>' + fa(charts.length) + " نمودار</span></div>";
+      charts[0] = { lazy: function (w, h) { var x = c0(w, h); return x ? chHead + x : x; } };
+      doc.blocks = doc.blocks.concat(charts);
+    }
+    doc.blocks = doc.blocks.concat(photos);
+    doc.wide = false;  // portrait A4 (owner): three narrow section columns, fewer and fuller pages
     doc.fitMin = 0.85; // a part that does not fit at 85 % goes on to the next page in its columns instead of shrinking further
     return doc;
   }
@@ -8494,15 +8504,20 @@ function mountPlanTap(def, root) {
     '.fs-std .x-pt3{display:grid;gap:10px;border:0;background:transparent}' +
     '.fs-std .x-secpdf{margin:12px 0 0;padding:10px;border:1px solid var(--stroke-secondary);border-radius:var(--r-s);background:#f7f9fc}.fs-std .x-secpdf p{margin:0 0 8px;font-size:13px;font-weight:700;color:var(--text-primary)}' +
     '.fs-std .x-secpdf-b{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.fs-std .x-secpdf-b .btn{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:var(--tap);padding:6px 6px;line-height:1.3;cursor:pointer;text-align:center}' +
-    '.fs-std .x-secpdf-b [data-secpdf]:not([data-secpdf="all"]){border-color:var(--sc);color:var(--sc);font-weight:700}.fs-std .x-secpdf-b [data-secpdf]:not([data-secpdf="all"]) svg{color:var(--sc)}.fs-std .x-secpdf-b [data-secpdf="all"]{grid-column:1/-1}</style>';
+    '.fs-std .x-secpdf-b [data-secpdf]{border-color:var(--sc);color:var(--sc);font-weight:700}.fs-std .x-secpdf-b [data-secpdf] svg{color:var(--sc)}</style>';
   root.innerHTML = shellMarkup(def, SCSS +
     '<label class="x-field x-ptcur"><span>میانگین جریان روزانه <bdi dir="ltr">(kA)</bdi> — یک عدد برای هر ۶ سکشن</span><input class="x-f" id="pt-cur" type="text" inputmode="decimal" dir="ltr" autocomplete="off" placeholder="مثلاً 420" /></label>' +
     '<div class="x-empty" id="pt-empty">برای دیدن دیگ‌ها، سالن را انتخاب کنید.</div><div id="pt-secs"></div><p class="x-ptlock" id="pt-lock" hidden></p>');
-  /* owner (2026-12-29): besides the PDF of the three sections, a separate PDF for each section (or the three files at once) */
+  /* owner (2026-12-29, later): «برای تپ برنامه ای هم باید ۴ فایل پی دی اف بسازه که ۱ کلی و ۳ تای بقیه هر سکشن جدا هست»:
+     the main PDF buttons give the four files at once (کلی + سکشن ۱/۲/۳); one section alone stays available below them */
   var acts = root.querySelector("#out .x-actions");
-  if (acts) acts.insertAdjacentHTML("afterend", '<div class="x-secpdf" id="pt-secpdf"><p>PDF جدا برای هر سکشن</p><div class="x-secpdf-b">' +
-    SECTIONS.map(function (s) { return '<button type="button" class="btn" data-secpdf="' + s + '" style="--sc:' + PT_SC[s][0] + '">' + SV('<path d="M14 3H6v18h12V7z"/><path d="M14 3v4h4M12 10v7M9 14l3 3 3-3"/>') + "PDF سکشن " + fa(s) + "</button>"; }).join("") +
-    '<button type="button" class="btn" data-secpdf="all">' + SV('<path d="M12 15V4M8 8l4-4 4 4M5 13v6h14v-6"/>') + "هر سه سکشن با هم (۳ فایل PDF)</button></div></div>");
+  var relabel = function (b, t) { if (!b) return; var n = b.lastChild; if (n && n.nodeType === 3) n.nodeValue = t; else b.appendChild(document.createTextNode(t)); };
+  if (acts) {
+    relabel(acts.querySelector("#pdf"), "دانلود ۴ فایل PDF (کلی + ۳ سکشن)");
+    relabel(acts.querySelector("#pdf-share"), "اشتراک‌گذاری ۴ فایل PDF");
+    acts.insertAdjacentHTML("afterend", '<div class="x-secpdf" id="pt-secpdf"><p>فقط PDF یک سکشن</p><div class="x-secpdf-b">' +
+      SECTIONS.map(function (s) { return '<button type="button" class="btn" data-secpdf="' + s + '" style="--sc:' + PT_SC[s][0] + '">' + SV('<path d="M14 3H6v18h12V7z"/><path d="M14 3v4h4M12 10v7M9 14l3 3 3-3"/>') + "PDF سکشن " + fa(s) + "</button>"; }).join("") + "</div></div>");
+  }
   var $ = function (id) { return root.querySelector("#" + id); };
   ["h-sec", "h-shift", "pend"].forEach(function (id) { var e = $(id); if (e) e.parentNode.removeChild(e); });
   var KEY = "aluma-web-" + def.id + "-v1", CKEY = "aluma-web-" + def.id + "-current", HEAD = ["h-name", "h-date", "h-turn", "h-hall"];
@@ -8675,7 +8690,8 @@ function mountPlanTap(def, root) {
     } });
     return doc;
   }
-  function pdfName(s) { var h = H(); return "plan-tap-" + hall() + (s ? "-section" + s : "") + "-" + asciiDate(h["h-date"]) + "-" + (TURN_EN[h["h-turn"]] || "x") + ".pdf"; }
+  /* file names say what is inside: …-کلی.pdf (the three sections) and …-سکشن۱.pdf … */
+  function pdfName(s) { var h = H(); return "plan-tap-" + hall() + "-" + asciiDate(h["h-date"]) + "-" + (TURN_EN[h["h-turn"]] || "x") + "-" + (s ? "سکشن" + fa(s) : "کلی") + ".pdf"; }
   function xlsName() { return "plan-tap-" + hall() + "-" + asciiDate(H()["h-date"]) + ".xls"; }
   function sig() { try { return JSON.stringify([H(), S, $("pt-cur").value]); } catch (e) { return String(Math.random()); } }
   function buildPdf() { return genPdf(pdfDoc()); }
@@ -8693,27 +8709,40 @@ function mountPlanTap(def, root) {
   function secReady(sx) { var c = secPdf[sx]; return c && c.sig === secSig(sx) && c.done ? c.done : null; }
   function preSecPdfs() { var ch = Promise.resolve(); SECTIONS.forEach(function (sx) { ch = ch.then(function () { return getSecPdf(sx).catch(function () {}); }); }); return ch; }
   function secPdfClick(btn) {
-    var sx = btn.dataset.secpdf, bs = root.querySelectorAll("[data-secpdf]");
-    if (btn.disabled) return;
-    if (sx !== "all") {
-      var r0 = secReady(sx); if (r0) { saveBlob(r0.blob, r0.name, dlNote); msg("PDF سکشن " + fa(sx) + " آماده شد."); return; }
-      btn.disabled = true; msg("در حال ساخت PDF سکشن " + fa(sx) + "…");
-      getSecPdf(sx).then(function (r) { btn.disabled = false; saveBlob(r.blob, r.name, dlNote); msg("PDF سکشن " + fa(sx) + " آماده شد."); },
-        function (e) { btn.disabled = false; var b = e && e.b; if (b && b.pages.length) printView(b, msg); else msg("ساخت PDF ممکن نشد؛ دوباره تلاش کنید."); });
+    var sx = btn.dataset.secpdf;
+    if (btn.disabled || SECTIONS.indexOf(sx) < 0) return;
+    var r0 = secReady(sx); if (r0) { saveBlob(r0.blob, r0.name, dlNote); msg("PDF سکشن " + fa(sx) + " آماده شد."); return; }
+    btn.disabled = true; msg("در حال ساخت PDF سکشن " + fa(sx) + "…");
+    getSecPdf(sx).then(function (r) { btn.disabled = false; saveBlob(r.blob, r.name, dlNote); msg("PDF سکشن " + fa(sx) + " آماده شد."); },
+      function (e) { btn.disabled = false; var b = e && e.b; if (b && b.pages.length) printView(b, msg); else msg("ساخت PDF ممکن نشد؛ دوباره تلاش کنید."); });
+  }
+  /* the four files: کلی + سکشن ۱/۲/۳ (pre-built after the report, so an iPhone tap can share them at once) */
+  function ready4() { var c = cachedPdf(), r = [c ? { blob: c.blob, name: c.name } : null].concat(SECTIONS.map(secReady)); return r.every(Boolean) ? r : null; }
+  function get4() {
+    var out = [];
+    return getPdf().then(function (c) { if (!c || !c.blob) throw new Error("pdf"); out.push({ blob: c.blob, name: c.name }); })
+      .then(function () { var ch = Promise.resolve(); SECTIONS.forEach(function (sx) { ch = ch.then(function () { return getSecPdf(sx).then(function (r) { out.push(r); }); }); }); return ch; })
+      .then(function () { return out; });
+  }
+  function files4(rs) { try { return rs.map(function (r) { return new File([r.blob], r.name, { type: "application/pdf" }); }); } catch (e) { return []; } }
+  function each4(rs) { rs.forEach(function (r, i) { setTimeout(function () { saveBlob(r.blob, r.name, dlNote); }, i * 700); }); msg("۴ فایل PDF آماده شد (کلی + سکشن ۱، ۲، ۳)."); }
+  /* share = all four in one share sheet where the browser can; download = one after another (iPhone Safari cannot download
+     several files: there the four go to the share sheet too, where «ذخیره در Files» saves them all) */
+  function give4(rs, share) {
+    var fs = files4(rs), can = !window.KodnoNative && fs.length === rs.length && sharable(fs);
+    if (can && (share || IOS)) {
+      navigator.share({ files: fs, title: TITLE }).then(function () { msg("۴ فایل PDF به اشتراک گذاشته شد."); }, function (err) { if (err && err.name === "AbortError") return; each4(rs); });
       return;
     }
-    var give = function (rs) {
-      var files = []; try { files = rs.map(function (r) { return new File([r.blob], r.name, { type: "application/pdf" }); }); } catch (e) { files = []; }
-      var each = function () { rs.forEach(function (r, i) { setTimeout(function () { saveBlob(r.blob, r.name, dlNote); }, i * 700); }); msg("سه فایل PDF سکشن‌ها آماده شد."); };
-      if (!window.KodnoNative && files.length === rs.length && sharable(files)) navigator.share({ files: files, title: TITLE }).then(function () { msg("سه فایل PDF سکشن‌ها به اشتراک گذاشته شد."); }, function (err) { if (err && err.name === "AbortError") return; each(); });
-      else each();
-    };
-    var ready = SECTIONS.map(secReady);
-    if (ready.every(Boolean)) { give(ready); return; }
-    [].forEach.call(bs, function (b) { b.disabled = true; }); msg("در حال ساخت PDF هر سه سکشن…");
-    var out = [], ch = Promise.resolve();
-    SECTIONS.forEach(function (s2) { ch = ch.then(function () { return getSecPdf(s2).then(function (r) { out.push(r); }); }); });
-    ch.then(function () { [].forEach.call(bs, function (b) { b.disabled = false; }); give(out); }, function () { [].forEach.call(bs, function (b) { b.disabled = false; }); msg("ساخت PDF ممکن نشد؛ دوباره تلاش کنید."); });
+    if (share && !window.KodnoNative) msg(NOSHARE);
+    each4(rs);
+  }
+  function pdf4(share) {
+    var b1 = $("pdf"), b2 = $("pdf-share"); if (b1.disabled || b2.disabled) return;
+    var r = ready4(); if (r) { give4(r, share); return; }
+    b1.disabled = b2.disabled = true; msg("در حال ساخت ۴ فایل PDF…");
+    get4().then(function (rs) { b1.disabled = b2.disabled = false; give4(rs, share); },
+      function (e) { b1.disabled = b2.disabled = false; var b = e && e.b; if (b && b.pages.length) printView(b, msg); else msg("ساخت PDF ممکن نشد؛ دوباره تلاش کنید."); });
   }
   function prePdf() {
     var s = sig(), job = buildPdf().then(function (blob) { if (pdfJob === job) pdfCache = { sig: s, blob: blob, name: pdfName() }; return blob; }, function (e) { if (e && e.b && e.b.host) e.b.host.remove(); throw e; });
@@ -8722,23 +8751,9 @@ function mountPlanTap(def, root) {
   function cachedPdf() { return pdfCache && pdfCache.sig === sig() ? pdfCache : null; }
   function getPdf() { var c = cachedPdf(); if (c) return Promise.resolve(c); var job = pdfJob && pdfJob.sig === sig() ? pdfJob : prePdf(); return job.then(function () { return cachedPdf(); }); }
   function dlNote() { $("dlnote").hidden = false; }
-  function pdfDownload() {
-    var btn = $("pdf"); if (btn.disabled) return;
-    var c = cachedPdf(); if (c) { saveBlob(c.blob, c.name, dlNote); msg("PDF گزارش آماده شد."); return; }
-    btn.disabled = true; msg("در حال ساخت PDF…");
-    buildPdf().then(function (blob) { btn.disabled = false; pdfCache = { sig: sig(), blob: blob, name: pdfName() }; pdfJob = null; saveBlob(blob, pdfCache.name, dlNote); msg("PDF گزارش آماده شد."); })
-      .catch(function (e) { btn.disabled = false; var b = e && e.b; if (b && b.pages.length) printView(b, msg); else msg("ساخت PDF ممکن نشد؛ دوباره تلاش کنید."); });
-  }
   function shareFile(file, fb) {
     if (sharable([file])) navigator.share({ files: [file], title: TITLE }).then(function () { msg("فایل به اشتراک گذاشته شد."); }, function (err) { if (err && err.name === "AbortError") return; msg(NOSHARE); fb(); });
     else { msg(NOSHARE); fb(); }
-  }
-  function pdfShare() {
-    var btn = $("pdf-share"); if (btn.disabled) return;
-    var run = function (c) { var f = null; try { f = new File([c.blob], c.name, { type: "application/pdf" }); } catch (e) {} shareFile(f, function () { saveBlob(c.blob, c.name, dlNote); }); };
-    var c = cachedPdf(); if (c) { run(c); return; }
-    btn.disabled = true; msg("در حال ساخت PDF…");
-    getPdf().then(function (c2) { btn.disabled = false; if (c2 && c2.blob) run(c2); else msg("ساخت PDF ممکن نشد؛ دوباره تلاش کنید."); }, function () { btn.disabled = false; msg("ساخت PDF ممکن نشد؛ «دانلود PDF گزارش» را بزنید."); });
   }
   function submit() {
     clearInvalid();
@@ -8805,8 +8820,8 @@ function mountPlanTap(def, root) {
     if (t.closest("#vclose")) { $("view").hidden = true; return; }
     var sp = t.closest("[data-secpdf]"); if (sp) { secPdfClick(sp); return; }
     if (t.closest("#submit")) { submit(); return; }
-    if (t.closest("#pdf")) { pdfDownload(); return; }
-    if (t.closest("#pdf-share")) { pdfShare(); return; }
+    if (t.closest("#pdf")) { pdf4(false); return; }
+    if (t.closest("#pdf-share")) { pdf4(true); return; }
     if (t.closest("#xls")) { saveBlob(new Blob(["\ufeff" + xlsXml(sheets(), xmeta())], { type: "application/vnd.ms-excel;charset=utf-8" }), xlsName(), dlNote); return; }
     if (t.closest("#xls-share")) {
       var xf = null; try { xf = new File(["\ufeff" + xlsXml(sheets(), xmeta())], xlsName(), { type: "application/vnd.ms-excel" }); } catch (x) {}
