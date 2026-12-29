@@ -1647,9 +1647,12 @@ var AVoice=(()=>{var W=Object.defineProperty;var ae=Object.getOwnPropertyDescrip
 </script>
 <script>
 /* Kodno Form Studio — schema loader and formula evaluator (shared by the forms page, the studio and the app).
-   The forms page builds its catalogue (FORMS) from forms.json: the copy embedded in the page
-   (<script type="application/json" id="kodno-schema">) or a newer published copy saved on this device
-   (localStorage «aluma-schema-v1»). Records are keyed by field id (k), so a schema change never moves data. */
+   The forms page builds its catalogue (FORMS) from forms.json, choosing the newest (highest version) of:
+   - the copy embedded in the page (<script type="application/json" id="kodno-schema">),
+   - the published catalogue (https://armidamini.github.io/aluma-forms/forms.json), fetched network-first at every start
+     and kept as the last good copy in localStorage «kodno-forms-cache» (offline → that copy or the embedded one),
+   - the admin's own unpublished edits on this device (localStorage «aluma-schema-v1», written by the studio).
+   Records are keyed by field id (k), so a schema change never moves or deletes data (removed fields stay as orphan data). */
 "use strict";
 var KodnoFormula = (function () {
   var FN = {
@@ -1754,20 +1757,57 @@ var KodnoFormula = (function () {
 })();
 
 var KodnoSchema = (function () {
-  var CACHE = "aluma-schema-v1";
+  var CACHE = "aluma-schema-v1", PUB = "kodno-forms-cache";
+  var REMOTE = "https://armidamini.github.io/aluma-forms/forms.json";
+  function valid(s) {
+    return !!(s && s.schema === 1 && Array.isArray(s.forms) && s.forms.length && s.forms.every(function (f) { return f && typeof f.id === "string"; }));
+  }
+  function read(key) { try { var s = JSON.parse(window.localStorage.getItem(key) || "null"); return valid(s) ? s : null; } catch (e) { return null; } }
   function embedded() {
     try { var el = document.getElementById("kodno-schema"); return el ? JSON.parse(el.textContent) : null; } catch (e) { return null; }
   }
-  function cached() {
-    try { var s = JSON.parse(window.localStorage.getItem(CACHE) || "null"); return s && s.schema === 1 && Array.isArray(s.forms) ? s : null; } catch (e) { return null; }
+  /** the admin's unpublished edits on this device (studio) */
+  function cached() { return read(CACHE); }
+  /** the last published catalogue fetched from the web address */
+  function published() { return read(PUB); }
+  function ver(s) { return s ? (+s.version || 0) : -1; }
+  /** which copy is in force: "draft" (admin's edits on this device) | "published" | "builtin"; highest version wins;
+      a tie goes to published over builtin and to the draft over published (the admin's own newer work) */
+  function pick() {
+    var e = embedded(), p = published(), c = cached(), best = { s: e, src: "builtin" };
+    if (p && ver(p) >= ver(best.s)) best = { s: p, src: "published" };
+    if (c && (ver(c) > ver(best.s) || (ver(c) === ver(best.s) && best.src === "published"))) best = { s: c, src: "draft" };
+    return best;
   }
-  /** the schema in force: the embedded copy, or a newer published copy kept on this device */
-  function current() {
-    var e = embedded(), c = cached();
-    if (c && (!e || (+c.version || 0) > (+e.version || 0))) return c;
-    return e;
-  }
+  /** the schema in force */
+  function current() { return pick().s; }
+  function source() { return pick().src; }
   function keep(s) { try { window.localStorage.setItem(CACHE, JSON.stringify(s)); return true; } catch (e) { return false; } }
+  function keepPublished(s) {
+    if (!valid(s)) return false;
+    try { window.localStorage.setItem(PUB, JSON.stringify(s)); return window.localStorage.getItem(PUB) !== null; } catch (e) { return false; }
+  }
+  function sig(s) { return s ? ver(s) + "|" + (s.updated || "") : ""; }
+  /** network-first check of the published catalogue. When a newer one arrives it is kept for offline use and
+      «kodno-forms-updated» is dispatched on window (the page reloads on its home screen, or offers a button);
+      when nothing in force changed, «kodno-forms-checked» (the home line then says the copy is the published one). */
+  function refresh(opt) {
+    opt = opt || {};
+    if (typeof fetch !== "function" || typeof window === "undefined") return Promise.resolve(null);
+    var before = sig(current());
+    var url = (opt.url || REMOTE) + "?t=" + Date.now();
+    var timeout = new Promise(function (res) { setTimeout(function () { res(null); }, opt.timeout || 10000); });
+    var net = fetch(url, { cache: "no-store" }).then(function (r) { return r && r.ok ? r.json() : null; }).catch(function () { return null; });
+    return Promise.race([net, timeout]).then(function (s) {
+      if (!valid(s)) return null;
+      var old = published();
+      if (!old || JSON.stringify(old) !== JSON.stringify(s)) { if (!keepPublished(s)) return null; }
+      var now = current(), name = sig(now) !== before ? "kodno-forms-updated" : "kodno-forms-checked";
+      var fire = function () { try { window.dispatchEvent(new CustomEvent(name, { detail: { version: ver(now), updated: now.updated || "" } })); } catch (e) {} };
+      if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function () { setTimeout(fire, 0); }); else fire();
+      return s;
+    });
+  }
   function rx(o) { return o && typeof o === "object" && typeof o.re === "string" ? new RegExp(o.re, o.flags || "") : o; }
   function field(c, numFn) {
     var o = {};
@@ -1805,7 +1845,7 @@ var KodnoSchema = (function () {
     var s = current(); if (!s) return null;
     return s.forms.map(function (f) { return runtime(f, numFn); });
   }
-  return { current: current, embedded: embedded, cached: cached, keep: keep, forms: forms, prop: prop, runtime: runtime, CACHE: CACHE };
+  return { current: current, source: source, embedded: embedded, cached: cached, published: published, keep: keep, keepPublished: keepPublished, refresh: refresh, valid: valid, forms: forms, prop: prop, runtime: runtime, CACHE: CACHE, PUB: PUB, REMOTE: REMOTE };
 })();
 
 /* Look & feel (doc.theme): palette, radius, density, shadow. Pure data → CSS variables; a missing theme changes nothing. */
@@ -1882,6 +1922,9 @@ var KodnoTheme = (function () {
   return { PALETTES: PALETTES, RADIUS: RADIUS, DENSITY: DENSITY, SHADOW: SHADOW, FONTS: FONTS, DEFAULT: DEFAULT, norm: norm, css: css, apply: apply, normStyle: normStyle, formStyle: formStyle, faces: faces };
 })();
 try { if (typeof document !== "undefined") KodnoTheme.apply((KodnoSchema.current() || {}).theme, KodnoSchema.current()); } catch (e) { }
+/* start: check the published catalogue once (network-first; offline → the last good copy or the embedded one).
+   The regression tests block this address (or mock it), so they never depend on what is live on the web. */
+try { if (typeof window !== "undefined" && typeof document !== "undefined") KodnoSchema.refresh(); } catch (e) { }
 if (typeof module !== "undefined") module.exports = { KodnoTheme: KodnoTheme };
 
 </script>
@@ -2331,7 +2374,7 @@ var KodnoStudioUI = (function () {
       draw();
     });
     draw();
-    return { store: store };
+    return { store: store, isDirty: function () { return dirty; } };
   }
   var CSS = ".st-f.is-off{opacity:.55}.st-hl{display:flex;flex-direction:column;gap:6px}.st-wrap{font-family:inherit;padding:8px}.st-bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px}.st-title{flex:1 1 140px}.st-cols{display:grid;grid-template-columns:1fr;gap:10px}@media(min-width:820px){.st-cols{grid-template-columns:150px 1fr 260px}}.st-pal,.st-props{display:flex;flex-direction:column;gap:6px}.st-pal h4,.st-props h4{margin:0}.st-props label{display:flex;flex-direction:column;gap:2px;font-size:14px}.st-props .st-chk{flex-direction:row;gap:6px}.st-wrap button{padding:8px 10px;border-radius:10px;border:1px solid #8884;background:#8881;font:inherit;min-height:40px}.st-wrap button[disabled]{opacity:.4}.st-save{background:#2563eb!important;color:#fff;border-color:#2563eb!important}.st-f{display:flex;align-items:center;gap:8px;padding:8px;margin-bottom:6px;border:1px solid #8884;border-radius:12px;background:#8881}.st-f.is-sel{border-color:#2563eb;box-shadow:0 0 0 2px #2563eb55}.st-l{flex:1}.st-t{opacity:.7;font-size:12px}.st-grip{cursor:grab;opacity:.6}.st-acts{display:flex;gap:4px}.st-acts button{min-height:32px;padding:2px 8px}.st-vr{display:flex;gap:6px;align-items:center;padding:6px;border-bottom:1px solid #8883}.st-vr span{flex:1;font-size:13px}.st-ver{margin-bottom:10px;border:1px solid #8884;border-radius:12px;padding:6px}.st-state{color:#d97706;font-size:13px}";
   return { mount: mount, mountHome: mountHome, CSS: CSS, NAMES: NAMES };
@@ -2583,6 +2626,185 @@ if (typeof module !== "undefined") module.exports = KodnoStudioUI;
     });
   };
   window.KodnoXchg = { buildExport: buildExport, readExchange: readExchange, plan: plan, apply: apply, merge: merge, dueInfo: dueInfo, sum: sum, VER: VER };
+})();
+
+</script>
+<script>
+/* Kodno F7 — «انتشار برای همه»: the admin publishes the form catalogue (forms.json) to the public repo
+   armidamini/aluma-forms with the GitHub Contents API; every phone gets it on its next online start (KodnoSchema.refresh).
+   Token: a fine-grained GitHub token limited to that repo (Contents: Read and write), entered once by the admin and kept
+   only on that device — in the Kodno app in the Android Keystore through the native bridge (the token never comes back
+   to the page; the app itself sends the request, and only to forms.json of that repo), in a browser in localStorage. */
+var KodnoPublish = (function () {
+  var REPO = "armidamini/aluma-forms", FILE = "forms.json";
+  var API = "https://api.github.com/repos/" + REPO + "/contents/" + FILE;
+  var TK = "kodno-publish-token";
+  var pend = {}, seq = 0;
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function faNum(s) { return String(s == null ? "" : s).replace(/\d/g, function (d) { return "۰۱۲۳۴۵۶۷۸۹"[d]; }); }
+  function native() {
+    var n = typeof window !== "undefined" && window.KodnoNative;
+    return !!(n && typeof n.ghRequest === "function" && typeof n.ghTokenSet === "function" && typeof n.ghTokenHas === "function");
+  }
+  function hasToken() {
+    if (native()) { try { return !!KodnoNative.ghTokenHas(); } catch (e) { return false; } }
+    try { return !!localStorage.getItem(TK); } catch (e) { return false; }
+  }
+  function setToken(t) {
+    t = String(t || "").trim();
+    if (!/^[A-Za-z0-9_]{20,255}$/.test(t)) return false;
+    if (native()) { try { return !!KodnoNative.ghTokenSet(t); } catch (e) { return false; } }
+    try { localStorage.setItem(TK, t); return localStorage.getItem(TK) === t; } catch (e) { return false; }
+  }
+  function clearToken() {
+    if (native()) { try { KodnoNative.ghTokenClear(); } catch (e) {} return; }
+    try { localStorage.removeItem(TK); } catch (e) {}
+  }
+  /** the app answers a ghRequest here */
+  function nativeDone(id, status, text) { var f = pend[id]; delete pend[id]; if (f) f({ status: +status || 0, text: String(text || "") }); }
+  /** one call to the Contents API for forms.json: GET (read) or PUT (write) → {status, text} */
+  function api(method, body) {
+    var data = body ? JSON.stringify(body) : "";
+    if (native()) {
+      return new Promise(function (res) {
+        var id = "p" + (++seq) + "_" + Date.now();
+        pend[id] = res;
+        var ok = false;
+        try { ok = KodnoNative.ghRequest(method, data, id); } catch (e) { ok = false; }
+        if (!ok) { delete pend[id]; res({ status: 0, text: "" }); }
+      });
+    }
+    var tok = ""; try { tok = localStorage.getItem(TK) || ""; } catch (e) {}
+    var h = { "Accept": "application/vnd.github+json", "Authorization": "Bearer " + tok, "X-GitHub-Api-Version": "2022-11-28" };
+    if (data) h["Content-Type"] = "application/json";
+    return fetch(API, { method: method, headers: h, body: data || undefined, cache: "no-store" })
+      .then(function (r) { return r.text().then(function (t) { return { status: r.status, text: t }; }); })
+      .catch(function () { return { status: 0, text: "" }; });
+  }
+  function b64enc(str) {
+    var bytes = new TextEncoder().encode(str), bin = "";
+    for (var i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+    return btoa(bin);
+  }
+  function b64dec(b64) {
+    var bin = atob(String(b64 || "").replace(/\s+/g, "")), bytes = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return new TextDecoder("utf-8").decode(bytes);
+  }
+  function why(st) {
+    if (st === 0) return "اینترنت وصل نیست یا GitHub در دسترس نیست. بعداً دوباره «انتشار برای همه» را بزنید.";
+    if (st === 401) return "توکن GitHub درست نیست یا منقضی شده است. توکن تازه بسازید و دوباره وارد کنید.";
+    if (st === 403 || st === 404) return "این توکن اجازهٔ نوشتن در مخزن aluma-forms را ندارد (Contents: Read and write برای همین مخزن لازم است).";
+    if (st === 409 || st === 422) return "هم‌زمان نسخهٔ دیگری منتشر شد. دوباره «انتشار برای همه» را بزنید.";
+    return "انتشار انجام نشد (کد " + st + "). دوباره امتحان کنید.";
+  }
+  function dateText(s) {
+    if (!s) return "";
+    var d = new Date(s);
+    if (isNaN(d.getTime())) { var m = /(\d{4})-(\d{2})-(\d{2})/.exec(String(s)); if (!m) return ""; d = new Date(+m[1], +m[2] - 1, +m[3], 12); }
+    try { return d.toLocaleDateString("fa-IR-u-ca-persian", { year: "numeric", month: "long", day: "numeric" }); } catch (e) { return faNum(d.toISOString().slice(0, 10)); }
+  }
+  /** read the published copy from the repo: {status, sha, doc} */
+  function remote() {
+    return api("GET").then(function (r) {
+      if (r.status === 404) return { status: 404, sha: null, doc: null };
+      if (r.status !== 200) return { status: r.status };
+      try { var j = JSON.parse(r.text), doc = null; try { doc = JSON.parse(b64dec(j.content)); } catch (e) {} return { status: 200, sha: j.sha, doc: doc }; }
+      catch (e) { return { status: -1 }; }
+    });
+  }
+  /** publish the catalogue in force on this device (the studio's saved edits). → Promise<{ok, version?, msg}> */
+  function publish(tries) {
+    if (typeof KODNO_NO_STUDIO !== "undefined" && KODNO_NO_STUDIO) return Promise.resolve({ ok: false, msg: "این نسخه اجازهٔ انتشار ندارد." });
+    if (!hasToken()) return Promise.resolve({ ok: false, needToken: true, msg: "اول توکن GitHub را وارد کنید (پایین همین کادر)." });
+    var cur = KodnoSchema.current();
+    if (!KodnoSchema.valid(cur)) return Promise.resolve({ ok: false, msg: "فرم‌های روی این دستگاه خراب است؛ منتشر نشد." });
+    tries = tries || 0;
+    return remote().then(function (rm) {
+      if (rm.status !== 200 && rm.status !== 404) return { ok: false, msg: why(rm.status === -1 ? 500 : rm.status) };
+      var doc = JSON.parse(JSON.stringify(cur));
+      doc.version = Math.max(+doc.version || 0, rm.doc ? +rm.doc.version || 0 : 0) + 1;
+      doc.updated = new Date().toISOString();
+      var body = { message: "Kodno: publish forms v" + doc.version, content: b64enc(JSON.stringify(doc, null, 1) + "\n") };
+      if (rm.sha) body.sha = rm.sha;
+      return api("PUT", body).then(function (r) {
+        if (r.status === 200 || r.status === 201) {
+          KodnoSchema.keep(doc); KodnoSchema.keepPublished(doc);
+          return { ok: true, version: doc.version, msg: "منتشر شد: نسخهٔ " + faNum(doc.version) + ". گوشی‌های دیگر حدود ۱ تا ۲ دقیقهٔ دیگر، با باز کردن صفحه در حالت آنلاین، نسخهٔ تازه را می‌گیرند. داده‌های ثبت‌شده دست نمی‌خورد." };
+        }
+        if ((r.status === 409 || r.status === 422) && tries < 1) return publish(tries + 1);
+        return { ok: false, msg: why(r.status) };
+      });
+    });
+  }
+  /** line for the home screen of both editions: which catalogue is in force */
+  function homeLine() {
+    var s = KodnoSchema.current() || {}, src = KodnoSchema.source(), v = faNum(+s.version || 0), d = dateText(s.updated);
+    var t = src === "published" ? "نسخهٔ منتشرشدهٔ فرم‌ها: " + v + (d ? " — " + d : "")
+      : src === "draft" ? "نسخهٔ فرم‌ها: " + v + (d ? " — " + d : "") + " (ویرایش‌های مدیر روی همین دستگاه)"
+      : "نسخهٔ فرم‌ها: " + v + " (نسخهٔ داخلی؛ هنوز نسخهٔ منتشرشده از اینترنت گرفته نشده)";
+    return '<p class="x-ver" data-forms-ver style="text-align:center;margin:4px 0 8px;font-size:13px;opacity:.75">' + esc(t) + "</p>";
+  }
+  var CSS = ".kp-card{margin:0 auto 14px;max-width:900px;padding:12px 14px;border-radius:14px;background:rgba(16,185,129,.08);border:1px solid rgba(16,185,129,.35);font-size:14px;line-height:1.8;direction:rtl}" +
+    ".kp-card b{font-weight:700}.kp-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:6px}" +
+    ".kp-card button{padding:8px 14px;border-radius:10px;border:1px solid rgba(0,0,0,.2);background:#fff;font:inherit;cursor:pointer}" +
+    ".kp-card button.kp-main{background:#047857;color:#fff;border-color:#047857}.kp-card button:disabled{opacity:.5}" +
+    ".kp-card input{flex:1 1 220px;padding:8px;border-radius:10px;border:1px solid rgba(0,0,0,.25);font:inherit;direction:ltr}" +
+    ".kp-msg{margin-top:6px;font-weight:700}.kp-msg.is-bad{color:#b91c1c}.kp-msg.is-ok{color:#047857}" +
+    ".kp-warn{color:#92400e;font-size:13px}.kp-card ol{margin:4px 0;padding-right:20px}.kp-card details{margin-top:8px}";
+  /** the «انتشار برای همه» card at the top of the studio pages (full edition, admin only).
+      opt.isDirty(): true while the studio has unsaved edits (they must be saved first). */
+  function mount(el, opt) {
+    opt = opt || {};
+    if (!el || (typeof KODNO_NO_STUDIO !== "undefined" && KODNO_NO_STUDIO)) return;
+    var nat = native();
+    var sty = document.createElement("style"); sty.textContent = CSS; el.parentNode && el.parentNode.insertBefore(sty, el);
+    function status() {
+      var cur = KodnoSchema.current() || {}, pub = KodnoSchema.published(), src = KodnoSchema.source();
+      var p = pub ? "آخرین نسخهٔ منتشرشده: " + faNum(+pub.version || 0) + (dateText(pub.updated) ? " — " + dateText(pub.updated) : "") : "نسخهٔ منتشرشده هنوز روی این دستگاه گرفته نشده است.";
+      var d = src === "draft" ? " | روی این دستگاه: نسخهٔ " + faNum(+cur.version || 0) + " (منتشرنشده)" : "";
+      return p + d;
+    }
+    function draw(msg, cls) {
+      var has = hasToken();
+      el.innerHTML = '<div class="kp-card" data-publish-card><b>انتشار برای همه</b>' +
+        '<div data-kp-status>' + esc(status()) + "</div>" +
+        '<div class="kp-row"><button class="kp-main" data-kp-publish>انتشار برای همه</button>' +
+        "<small>تغییرهای ذخیره‌شدهٔ فرم‌ها برای همهٔ کارکنان (هر دو نسخهٔ صفحه) فرستاده می‌شود.</small></div>" +
+        '<div class="kp-msg' + (cls ? " " + cls : "") + '" data-kp-msg role="status">' + esc(msg || "") + "</div>" +
+        "<details data-kp-setup" + (has ? "" : " open") + "><summary>" + (has ? "توکن GitHub ذخیره شده است (تغییر یا حذف)" : "تنظیم توکن GitHub (یک بار)") + "</summary>" +
+        "<ol><li>در github.com با حساب مالک مخزن وارد شوید.</li>" +
+        "<li>Settings ← Developer settings ← Personal access tokens ← <b>Fine-grained tokens</b> ← Generate new token" +
+        (nat ? "" : ' (<a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">باز کردن صفحهٔ ساخت توکن</a>)') + ".</li>" +
+        "<li>Repository access: <b>Only select repositories</b> ← فقط <b>aluma-forms</b>.</li>" +
+        "<li>Permissions ← Repository permissions ← <b>Contents: Read and write</b>. بقیه را دست نزنید.</li>" +
+        "<li>Generate token را بزنید، توکن را کپی کنید و اینجا بچسبانید.</li></ol>" +
+        '<div class="kp-row"><input type="password" data-kp-token autocomplete="off" placeholder="github_pat_..." aria-label="توکن GitHub" />' +
+        "<button data-kp-save>ذخیرهٔ توکن</button>" + (has ? "<button data-kp-clear>حذف توکن از این دستگاه</button>" : "") + "</div>" +
+        (nat ? '<p class="kp-warn">توکن رمزشده در Keystore همین گوشی نگه داشته می‌شود و فقط برای نوشتن forms.json در aluma-forms به کار می‌رود.</p>'
+          : '<p class="kp-warn">هشدار: در مرورگر، توکن فقط در حافظهٔ همین مرورگر (localStorage) ذخیره می‌شود و رمزگذاری نمی‌شود. فقط روی گوشی یا رایانهٔ شخصی خودتان ذخیره کنید. اگر دستگاه گم شد، توکن را در GitHub حذف کنید.</p>') +
+        "</details></div>";
+    }
+    function msg(t, cls) { var m = el.querySelector("[data-kp-msg]"); if (m) { m.textContent = t; m.className = "kp-msg" + (cls ? " " + cls : ""); } }
+    el.addEventListener("click", function (ev) {
+      var b = ev.target.closest && ev.target.closest("button"); if (!b || !el.contains(b)) return;
+      if (b.hasAttribute("data-kp-save")) {
+        var v = el.querySelector("[data-kp-token]").value;
+        if (setToken(v)) draw("توکن ذخیره شد. حالا «انتشار برای همه» را بزنید.", "is-ok");
+        else msg("توکن معتبر نیست. متن کامل توکن (مثل github_pat_...) را بچسبانید.", "is-bad");
+      } else if (b.hasAttribute("data-kp-clear")) {
+        clearToken(); draw("توکن از این دستگاه حذف شد.", "is-ok");
+      } else if (b.hasAttribute("data-kp-publish")) {
+        if (opt.isDirty && opt.isDirty()) { msg("تغییرهای ذخیره‌نشده دارید. اول «ذخیره» را بزنید، بعد منتشر کنید.", "is-bad"); return; }
+        if (!hasToken()) { var det = el.querySelector("[data-kp-setup]"); if (det) det.open = true; msg("اول توکن GitHub را وارد کنید (پایین همین کادر).", "is-bad"); return; }
+        if (!confirm("فرم‌های روی این دستگاه برای همهٔ کارکنان منتشر شود؟")) return;
+        b.disabled = true; msg("در حال انتشار…", "");
+        publish().then(function (r) { draw(r.msg, r.ok ? "is-ok" : "is-bad"); }, function () { draw(why(0), "is-bad"); });
+      }
+    });
+    draw("", "");
+  }
+  return { mount: mount, publish: publish, homeLine: homeLine, hasToken: hasToken, setToken: setToken, clearToken: clearToken, _native: nativeDone, CSS: CSS, API: API, dateText: dateText };
 })();
 
 </script>
@@ -3145,8 +3367,11 @@ function rasterPage2(pg, W, H, CSS, inline) {
       } else { if (img) img.parentNode.removeChild(img); drawn.push(s); }
     });
     var xhtml = new XMLSerializer().serializeToString(cl);
-    var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + W * S + '" height="' + H * S + '" viewBox="0 0 ' + W + " " + H + '"><foreignObject x="0" y="0" width="' + W + '" height="' + H + '">' +
-      '<div xmlns="http://www.w3.org/1999/xhtml" style="width:' + W + "px;height:" + H + 'px;-webkit-text-size-adjust:100%;text-size-adjust:100%"><style>' + CSS + "</style>" + xhtml + "</div></foreignObject></svg>";
+    /* the page is scaled with CSS zoom inside a 1:1 foreignObject, never with the SVG viewBox: WebKit (iPhone/iPad Safari)
+       ignores the viewBox scale for positioned / overflow-clipped HTML inside foreignObject, so the page came out at 1/3
+       size in the corner of the PDF (owner 2026-12-29: «PDF در آیفون کامل صفحه نیست و تو حاشیه می‌افته») */
+    var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + W * S + '" height="' + H * S + '" viewBox="0 0 ' + W * S + " " + H * S + '"><foreignObject x="0" y="0" width="' + W * S + '" height="' + H * S + '">' +
+      '<div xmlns="http://www.w3.org/1999/xhtml" style="width:' + W + "px;height:" + H + "px;zoom:" + S + ';-webkit-text-size-adjust:100%;text-size-adjust:100%"><style>' + CSS + "</style>" + xhtml + "</div></foreignObject></svg>";
     var im = new Image();
     im.onload = function () {
       setTimeout(function () {
@@ -3337,6 +3562,7 @@ function buildPdfPages0(doc, opt) {
 /* canvas scale: at most 2, and at most 4096 px on either side (iPhone Safari's canvas limit); one page at a time */
 function pdfScale(W, H) { return Math.min(3, 4096 / W, 4096 / H); } // ~290 dpi on A4: sharp text
 function pageJpeg(pg, W, H, CSS) { return rasterPage(pg, W, H, CSS); }
+var PDF_MARGIN = 17; // pt (≈6 mm) white margin around every PDF page (owner 2026-12-29: on iPhone the report fell into the margins)
 function makePdf(jp) {
   var enc = new TextEncoder(), parts = [], offs = [], len = 0, n = jp.length;
   var push = function (x) { var b = typeof x === "string" ? enc.encode(x) : x; parts.push(b); len += b.length; };
@@ -3346,7 +3572,11 @@ function makePdf(jp) {
   var kids = []; for (var i = 0; i < n; i++) kids.push((3 + i * 3) + " 0 R");
   obj(2, "<< /Type /Pages /Kids [" + kids.join(" ") + "] /Count " + n + " >>");
   jp.forEach(function (p, i) {
-    var pid = 3 + i * 3, w = p.wide ? "841.89" : "595.28", h = p.wide ? "595.28" : "841.89", cs = "q " + w + " 0 0 " + h + " 0 0 cm /Im0 Do Q";
+    /* the page image sits inside a white margin (PDF_MARGIN pt, ≈6 mm) so nothing reaches the edge a printer or the iPhone
+       print preview cannot print; it is scaled evenly (no stretching) and centred */
+    var pw = p.wide ? 841.89 : 595.28, ph = p.wide ? 595.28 : 841.89, k = Math.min((pw - 2 * PDF_MARGIN) / pw, (ph - 2 * PDF_MARGIN) / ph);
+    var iw = pw * k, ih = ph * k, f2 = function (v) { return v.toFixed(2); };
+    var pid = 3 + i * 3, w = f2(pw), h = f2(ph), cs = "q " + f2(iw) + " 0 0 " + f2(ih) + " " + f2((pw - iw) / 2) + " " + f2((ph - ih) / 2) + " cm /Im0 Do Q";
     obj(pid, "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 " + w + " " + h + "] /Resources << /XObject << /Im0 " + (pid + 2) + " 0 R >> >> /Contents " + (pid + 1) + " 0 R >>");
     obj(pid + 1, "<< /Length " + cs.length + " >>\nstream\n" + cs + "\nendstream");
     offs[pid + 2] = len;
@@ -3379,7 +3609,9 @@ function genPdf(doc) {
 }
 function printView(b, msg) {
   var st = document.createElement("style");
-  st.textContent = "@page{size:A4 " + (b.W > b.H ? "landscape" : "portrait") + ";margin:0}@media print{html.x-printing body > :not(.x-phost){display:none!important}html.x-printing .x-phost{position:static!important;left:auto!important}html.x-printing body{margin:0;padding:0;background:#fff}html.x-printing .x-pg{break-after:page;page-break-after:always}html.x-printing .x-pg:last-child{break-after:auto}}";
+  /* print fallback: Safari on iPhone/iPad keeps its own print margins whatever @page says, so each A4 page (W px wide) is
+     zoomed to 86 %: it then fits the printable area for any margin up to ~14 mm, in width and height, portrait or landscape */
+  st.textContent = "@page{size:A4 " + (b.W > b.H ? "landscape" : "portrait") + ";margin:10mm}@media print{html.x-printing body > :not(.x-phost){display:none!important}html.x-printing .x-phost{position:static!important;left:auto!important;width:auto!important}html.x-printing,html.x-printing body{margin:0;padding:0;background:#fff!important}html.x-printing .x-pg{zoom:0.86;margin:0 auto;break-after:page;page-break-after:always;break-inside:avoid}html.x-printing .x-pg:last-child{break-after:auto;page-break-after:auto}}";
   document.head.appendChild(st); document.documentElement.classList.add("x-printing");
   var done = function () { document.documentElement.classList.remove("x-printing"); st.remove(); b.host.remove(); window.removeEventListener("afterprint", done); };
   window.addEventListener("afterprint", done);
@@ -6781,40 +7013,14 @@ function initPotRecord(root) {
         }
         /* photos are drawn onto the canvas directly (see rasterPage), never through the foreignObject */
         function pageJpeg(pg) { return rasterPage(pg, PW, PH, PCSS); }
-        function makePdf(jp) {
-          var enc = new TextEncoder(), parts = [], offs = [], len = 0, n = jp.length;
-          var push = function (x) { var b = typeof x === "string" ? enc.encode(x) : x; parts.push(b); len += b.length; };
-          var obj = function (id, s) { offs[id] = len; push(id + " 0 obj\n" + s + "\nendobj\n"); };
-          push("%PDF-1.4\n%\u00e2\u00e3\u00cf\u00d3\n");
-          obj(1, "<< /Type /Catalog /Pages 2 0 R >>");
-          var kids = []; for (var i = 0; i < n; i++) kids.push((3 + i * 3) + " 0 R");
-          obj(2, "<< /Type /Pages /Kids [" + kids.join(" ") + "] /Count " + n + " >>");
-          jp.forEach(function (p, i) {
-            var pid = 3 + i * 3, cs = "q 595.28 0 0 841.89 0 0 cm /Im0 Do Q";
-            obj(pid, "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /XObject << /Im0 " + (pid + 2) + " 0 R >> >> /Contents " + (pid + 1) + " 0 R >>");
-            obj(pid + 1, "<< /Length " + cs.length + " >>\nstream\n" + cs + "\nendstream");
-            offs[pid + 2] = len;
-            push((pid + 2) + " 0 obj\n<< /Type /XObject /Subtype /Image /Width " + p.w + " /Height " + p.h + " /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length " + p.bytes.length + " >>\nstream\n");
-            push(p.bytes); push("\nendstream\nendobj\n");
-          });
-          var total = 3 + n * 3, xs = len, x = "xref\n0 " + total + "\n0000000000 65535 f \n";
-          for (var k = 1; k < total; k++) x += ("000000000" + offs[k]).slice(-10) + " 00000 n \n";
-          push(x + "trailer\n<< /Size " + total + " /Root 1 0 R >>\nstartxref\n" + xs + "\n%%EOF\n");
-          return new Blob(parts, { type: "application/pdf" });
-        }
+        /* the shared PDF writer (white print-safe margin, see PDF_MARGIN) */
+        function makePdf(jp) { return window.makePdf(jp); }
         function pdfName() {
           var h = H(), d = fa2en(h["h-date"]).replace(/[\/\s]+/g, "-") || "form";
           return "shenasnameh-" + d + "-" + (fa2en(h["h-shift"]) || "x") + "-" + (TURN[h["h-turn"]] || "x") + ".pdf";
         }
-        function printView(b) {
-          var st = document.createElement("style");
-          st.textContent = "@page{size:A4;margin:0}@media print{html.x-printing body > :not(.x-phost){display:none!important}html.x-printing .x-phost{position:static!important;left:auto!important}html.x-printing body{margin:0;padding:0;background:#fff}html.x-printing .x-pg{break-after:page;page-break-after:always}html.x-printing .x-pg:last-child{break-after:auto;page-break-after:auto}}";
-          document.head.appendChild(st); document.documentElement.classList.add("x-printing");
-          var done = function () { document.documentElement.classList.remove("x-printing"); st.remove(); b.host.remove(); window.removeEventListener("afterprint", done); };
-          window.addEventListener("afterprint", done);
-          msg("در پنجره چاپ، گزینه «ذخیره به‌صورت PDF» را انتخاب کنید.");
-          setTimeout(function () { try { window.print(); } catch (e) { done(); msg("ساخت PDF در این مرورگر ممکن نشد."); } }, 300);
-        }
+        /* the shared print fallback (A4 pages zoomed to fit Safari's own print margins) */
+        function printView(b) { b.W = PW; b.H = PH; return window.printView(b, msg); }
         var pdfUrl, pdfCache = null, pdfJob = null;
         var NOSHARE = "اشتراک فایل در این مرورگر پشتیبانی نمی‌شود؛ فایل را دانلود کنید و از پوشه Download بفرستید.";
         function sig() { try { return JSON.stringify([H(), data, notes(), PC]); } catch (e) { return String(Math.random()); } }
@@ -8835,8 +9041,9 @@ function mountCtrlPots(def, root) {
     var holder = document.createElement("div"); w.appendChild(holder);
     w.insertBefore(backbar({ title: "مدیریت فرم‌های صفحهٔ اول" }), sty);
     cur = { def: null, api: null };
-    var sc = KodnoSchema.current();
-    KodnoStudioUI.mountHome(holder, sc, FORMS.map(function (f) { return { id: f.id, title: f.title }; }), { onSave: function (doc) { doc.version = (+doc.version || 0) + 1; doc.updated = new Date().toISOString(); KodnoSchema.keep(doc); } });
+    var sc = KodnoSchema.current(), pub = document.createElement("div"); w.insertBefore(pub, holder);
+    var sh = KodnoStudioUI.mountHome(holder, sc, FORMS.map(function (f) { return { id: f.id, title: f.title }; }), { onSave: function (doc) { doc.version = (+doc.version || 0) + 1; doc.updated = new Date().toISOString(); KodnoSchema.keep(doc); } });
+    if (window.KodnoPublish) KodnoPublish.mount(pub, { isDirty: function () { return !!(sh && sh.isDirty && sh.isDirty()); } });
     document.title = "مدیریت فرم‌ها";
   }
   function home() {
@@ -8853,7 +9060,8 @@ function mountCtrlPots(def, root) {
       (window.alumaBackupCard ? alumaBackupCard() : "") +
       (window.shiftExchangeCard ? shiftExchangeCard() : "") +
       (window.shiftHomeCard ? shiftHomeCard() : "") +
-      '<p style="text-align:center;margin:6px 0"><a href="#/studio-home" data-studio-home>⚙ مدیریت فرم‌ها (نمایش/ترتیب)</a></p>' +
+      '<p style="text-align:center;margin:6px 0"><a href="#/studio-home" data-studio-home>⚙ مدیریت فرم‌ها (نمایش/ترتیب) و انتشار برای همه</a></p>' +
+      (window.KodnoPublish ? KodnoPublish.homeLine() : "") +
       cats.map(function (c) {
         return '<section class="x-cat"><h2>' + esc(c) + '</h2><div class="x-cards">' + HF.filter(function (f) { return f.cat === c; }).map(function (f) {
           return '<a class="x-card" href="#/f/' + f.id + '" data-q="' + esc([f.title, f.full || "", f.cat, f.desc, kind(f)].join(" ")) + '"><span class="x-cico">' + icon(f.icon, 22) + "</span><span><b>" + esc(f.title) + "</b><small>" + esc(f.desc) + "</small></span><em>" + kind(f) + "</em></a>";
@@ -8887,7 +9095,9 @@ function mountCtrlPots(def, root) {
     w.insertBefore(backbar({ title: "ویرایش فرم: " + (f ? f.title : id) }), sty);
     cur = { def: null, api: null };
     if (!f || !(f.fields || (f.kind === "table" && f.cols) || (f.kind === "grid" && f.rows))) { holder.textContent = "این فرم هنوز در استودیو قابل ویرایش نیست."; return; }
-    KodnoStudioUI.mount(holder, sc, id, { onSave: function (doc) { doc.version = (+doc.version || 0) + 1; doc.updated = new Date().toISOString(); KodnoSchema.keep(doc); } });
+    var pub = document.createElement("div"); w.insertBefore(pub, holder);
+    var ed = KodnoStudioUI.mount(holder, sc, id, { onSave: function (doc) { doc.version = (+doc.version || 0) + 1; doc.updated = new Date().toISOString(); KodnoSchema.keep(doc); } });
+    if (window.KodnoPublish) KodnoPublish.mount(pub, { isDirty: function () { return !!(ed && ed.isDirty && ed.isDirty()); } });
     document.title = "ویرایش فرم";
     window.scrollTo(0, 0);
   }
@@ -8911,6 +9121,24 @@ function mountCtrlPots(def, root) {
     window.scrollTo(0, 0);
   }
   window.addEventListener("hashchange", route);
+  /* a newer published catalogue arrived (KodnoSchema.refresh): on the home screen reload at once; inside a form or the
+     studio offer a button, so nothing typed is lost. One automatic reload per version per session (no loops). */
+  window.addEventListener("kodno-forms-checked", function () {
+    var el = document.querySelector("[data-forms-ver]");
+    if (el && window.KodnoPublish) el.outerHTML = KodnoPublish.homeLine();
+  });
+  window.addEventListener("kodno-forms-updated", function (ev) {
+    var v = String((ev.detail || {}).version), k = "kodno-forms-reloaded";
+    var onHome = !cur || (!cur.def && !cur.api && !/^#\/studio/.test(location.hash));
+    var done = ""; try { done = sessionStorage.getItem(k) || ""; } catch (e) {}
+    if (onHome && done !== v) { try { sessionStorage.setItem(k, v); } catch (e) {} location.reload(); return; }
+    if (document.getElementById("x-forms-new")) return;
+    var bar = document.createElement("div"); bar.id = "x-forms-new"; bar.setAttribute("role", "status");
+    bar.style.cssText = "position:fixed;left:12px;right:12px;bottom:12px;z-index:9998;display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 14px;border-radius:14px;background:#065f46;color:#fff;font-size:14px;direction:rtl;box-shadow:0 6px 20px rgba(0,0,0,.25)";
+    bar.innerHTML = '<span>نسخهٔ تازهٔ فرم‌ها منتشر شده است. داده‌های ثبت‌شده حفظ می‌شود.</span><button type="button" style="padding:6px 12px;border-radius:10px;border:0;background:#fff;color:#065f46;font:inherit;font-weight:700">به‌روزرسانی</button>';
+    bar.querySelector("button").addEventListener("click", function () { location.reload(); });
+    document.body.appendChild(bar);
+  });
   /* start once every script has run (the added forms and the shift report live in app-extra.js, loaded after this file) */
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", route); else route();
 })();
