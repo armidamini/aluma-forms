@@ -968,12 +968,16 @@ input, select, textarea { font-size: 16px; }
 .fs-std .x-meas, .fs-hopper .x-meas { display: flex; align-items: center; gap: 8px; margin: 8px 0; }
 .fs-std .x-meas > span, .fs-hopper .x-meas > span { flex: 0 0 auto; font-size: 13px; font-weight: 700; color: var(--text-secondary); }
 .fs-std .x-meas .x-f, .fs-hopper .x-meas .x-f { flex: 1 1 auto; min-width: 0; text-align: right; }
-.fs-std .x-emb .x-meas { display: none !important; }
-.fs-hopper .x-hmeas { margin: 10px 0; padding: 10px; border: 1px solid var(--stroke-secondary); border-radius: var(--r-s); background: #fff; }
-.fs-hopper .x-hmeas[hidden] { display: none; }
-.fs-hopper .x-hmeas > b { display: block; margin-bottom: 4px; font-size: 14px; }
-.fs-hopper .x-hmeas .x-meas { margin: 6px 0 0; }
-.fs-hopper tr.x-msec td { background: var(--tint-1, #eef4fa); font-weight: 700; text-align: right; }
+.fs-std .x-pmeas { display: block; width: 100%; min-width: 0; box-sizing: border-box; margin-top: 4px; padding: 4px 6px; border: 1px solid var(--stroke-secondary); border-radius: 7px; background: #fff; font-size: 13px; text-align: right; }
+.fs-std .x-pmeas::placeholder, .fs-hopper .x-hpm::placeholder { color: var(--text-secondary); font-size: 12px; }
+.fs-std .x-pcin .x-pmeas { width: 100px; }
+.fs-std .x-pmsame, .fs-hopper .x-hpmsame { display: block; margin-top: 3px; padding: 3px 6px; border: 1px solid var(--stroke-secondary); border-radius: 7px; background: #eef4fa; color: var(--text-primary); font: inherit; font-size: 12px; white-space: nowrap; cursor: pointer; }
+.fs-hopper .x-hpmsame { display: inline-block; margin-top: 4px; }
+.fs-std .x-emg { align-items: end; } .fs-std .x-emg .x-pmsame2 { justify-self: start; } .fs-std .x-emg .x-emh { grid-column: 1 / -1; margin: 0; }
+.fs-hopper .x-hpm { grid-column: 1 / -1; width: 100%; box-sizing: border-box; min-width: 0; padding: 5px 7px; border: 1px solid var(--stroke-secondary); border-radius: 7px; background: #fff; font-size: 13px; text-align: right; }
+.fs-hopper .x-apslot .x-hpmw { display: block; margin-bottom: 4px; }
+.fs-hopper .x-apslot .x-hpmw > span { display: block; font-size: 12px; color: var(--text-secondary); margin-bottom: 2px; }
+.fs-hopper th .x-hs.m { display: block; font-weight: 400; }
 .fs-hopper .x-name { margin: 14px 0 8px; }
 .fs-std .x-name::placeholder, .fs-hopper .x-name::placeholder { color: var(--text-secondary); }
 .fs-std .x-f[aria-invalid="true"], .fs-hopper .x-name[aria-invalid="true"] { border-color: var(--fill-system-red); outline: 2px solid var(--fill-system-red); outline-offset: 1px; }
@@ -1505,12 +1509,6 @@ body.x-on-home .vx { bottom: calc(16px + env(safe-area-inset-bottom, 0px)); }
             <option value="3">۳</option>
           </select>
         </section>
-        <div class="x-hmeas" id="hmeas" hidden>
-          <b>نام اندازه‌گیر (بخش کنترل) — هر سکشن جدا</b>
-          <label class="x-meas"><span>سکشن ۱</span><input class="x-f" id="hmeas-1" data-hmeas="1" type="text" autocomplete="off" autocorrect="off" spellcheck="false" maxlength="80" placeholder="نام اندازه‌گیر سکشن ۱" aria-label="نام اندازه‌گیر سکشن ۱" /></label>
-          <label class="x-meas"><span>سکشن ۲</span><input class="x-f" id="hmeas-2" data-hmeas="2" type="text" autocomplete="off" autocorrect="off" spellcheck="false" maxlength="80" placeholder="نام اندازه‌گیر سکشن ۲" aria-label="نام اندازه‌گیر سکشن ۲" /></label>
-          <label class="x-meas"><span>سکشن ۳</span><input class="x-f" id="hmeas-3" data-hmeas="3" type="text" autocomplete="off" autocorrect="off" spellcheck="false" maxlength="80" placeholder="نام اندازه‌گیر سکشن ۳" aria-label="نام اندازه‌گیر سکشن ۳" /></label>
-        </div>
 
         <section aria-labelledby="grid-title">
           <div class="x-sec-head">
@@ -4234,6 +4232,7 @@ function pdfFontCss() {
 var PBODY_CUT = 46; // 14 px top + footer strip (owner 2026-12-21: A4 with no margins)
 function pdfCss(W, H) {
   return pdfFontCss() +
+    '.x-ptab td.ms{font-size:10.5px;line-height:1.3;overflow-wrap:anywhere;word-break:break-word;max-width:96px}' +
     '.x-pg{width:' + W + 'px;height:' + H + 'px;box-sizing:border-box;padding:14px 12px 0;background:#fff;color:#14263b;font-family:"VazirPDF",Tahoma,"Noto Naskh Arabic",sans-serif;font-size:12px;line-height:1.55;direction:rtl;text-align:right;position:relative;overflow:hidden}' +
     '.x-pg:before{content:"";position:absolute;top:0;left:0;right:0;height:6px;background:linear-gradient(90deg,#0f9d8a 0%,#1d6fb8 55%,#12355b 100%)}' +
     '.x-pg *{box-sizing:border-box}.x-pbody{height:' + (H - PBODY_CUT) + 'px;overflow:hidden}' +
@@ -5155,15 +5154,17 @@ var FOOT_FA = { avg: "میانگین", sum: "مجموع", min: "کمینه", max
 var SV = function (p) { return '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + p + "</svg>"; };
 var CAM = SV('<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>');
 
-/* «نام اندازه‌گیر» (owner 2026-12-30): who measured — a person apart from the recorder «ثبت‌کننده»; optional, never filled from
-   the recorder; the last name typed in this field is remembered on the device («aluma-web-meas») and prefilled on a new form.
-   Fluoride: the hopper form's control part has one per section instead (initHopper, d.meas). */
-var MEAS_FORMS = { aluminaFeeder: 1, "ramming-redshell": 1 }, MEAS_KEY = "aluma-web-meas";
+/* «نام اندازه‌گیر» (owner 2026-12-30, per pot since the owner's correction the same day): who measured each pot — a person
+   apart from the recorder «ثبت‌کننده»; optional, never filled from the recorder, never blocks submit, empty → «—».
+   aluminaFeeder: S.rows[id].meas (under the pot number); ramming-redshell: item.meas (one field beside the entry fields);
+   a new row / entry starts with the previous row's measurer, else the last one used on this device («aluma-web-meas»).
+   Records of the first version kept one header value h["h-meas"]: it becomes the measurer of every pot row of that record
+   that has none (migration by field id). Fluoride hopper: control part, per pot (initHopper, d.pm). */
+var MEAS_FORMS = { aluminaFeeder: 1, "ramming-redshell": 1, "compressed-air": 1 }, MEAS_KEY = "aluma-web-meas";
 function hasMeas(def) { return !!(def && MEAS_FORMS[def.id]); }
 function headerMarkup(def) {
   var turns = (def && def.turns) || ["صبح", "عصر", "شب"];
   return '<input class="x-f x-name" id="h-name" type="text" required autocomplete="name" placeholder="نام ثبت‌کننده" aria-label="نام ثبت‌کننده" />' +
-    (hasMeas(def) ? '<label class="x-meas"><span>نام اندازه‌گیر</span><input class="x-f" id="h-meas" type="text" autocomplete="off" autocorrect="off" spellcheck="false" maxlength="80" placeholder="نام اندازه‌گیر" aria-label="نام اندازه‌گیر" /></label>' : "") +
     '<section class="x-filters" aria-label="مشخصات گزارش">' +
     '<select class="x-f x-date" id="h-date" required aria-label="تاریخ"><option value="" disabled>تاریخ</option>' + DATE_OPTS.map(function (o) { return '<option value="' + o.v + '"' + (o.v === TODAY_V ? " selected" : "") + ">" + o.t + "</option>"; }).join("") + "</select>" +
     '<select class="x-f" id="h-shift" required aria-label="شیفت"><option value="" selected disabled>شیفت</option><option>A</option><option>B</option><option>C</option><option>D</option></select>' +
@@ -5229,7 +5230,7 @@ function bodyMarkup(def) {
       '<div class="x-tw" id="g-wrap" hidden><table class="x-tbl x-gtbl"><thead><tr><th class="x-pc">' + esc(def.prefix) + "</th>" + def.rows.map(function (r) { return "<th>" + esc(r.l) + "</th>"; }).join("") +
       '</tr></thead><tbody id="g-body"></tbody><tfoot id="g-foot"></tfoot></table></div>';
   }
-  return '<div class="x-grid" id="fields"></div><button type="button" class="btn x-add" id="add">' + SV('<path d="M12 5v14M5 12h14"/>') + 'افزودن مورد</button><ul class="x-rows" id="rows"></ul>';
+  return '<div class="x-grid" id="fields"></div>' + (hasMeas(def) ? '<div class="x-grid x-emg"><label class="x-field" data-fk="meas"><span>نام اندازه‌گیر (اختیاری)</span><input id="f-meas" type="text" dir="auto" autocomplete="off" autocorrect="off" spellcheck="false" maxlength="80" placeholder="نام اندازه‌گیر این دیگ" aria-label="نام اندازه‌گیر این دیگ" /></label><button type="button" class="btn x-pmsame2" id="f-meas-same">مثل دیگ قبل</button><small class="x-hint x-emh">پس از «افزودن مورد» همین نام برای دیگ بعد می‌ماند؛ برای دیگ دیگر نام دیگری بنویسید.</small></div>' : "") + '<button type="button" class="btn x-add" id="add">' + SV('<path d="M12 5v14M5 12h14"/>') + 'افزودن مورد</button><ul class="x-rows" id="rows"></ul>';
 }
 
 /** Form Studio layout for table/grid forms (forms.json form.layout): density compact|cozy|roomy, card glass|outline, headColor (#rrggbb). Data/keys untouched. */
@@ -5246,7 +5247,7 @@ function mountStd(def, root) {
   root.innerHTML = shellMarkup(def, bodyMarkup(def));
   applyTableLayout(def, root);
   var $ = function (id) { return root.querySelector("#" + id); };
-  var KEY = "aluma-web-" + def.id + "-v1", HEAD = ["h-name", "h-date", "h-shift", "h-turn", "h-hall", "h-sec"].concat(hasMeas(def) ? ["h-meas"] : []);
+  var KEY = "aluma-web-" + def.id + "-v1", HEAD = ["h-name", "h-date", "h-shift", "h-turn", "h-hall", "h-sec"];
   var S = { rows: {}, grid: {}, gpot: "", items: [], ph: [], phc: {}, mrows: [], mseq: 0, allb: {}, who: ["", "", ""], off: {}, why: {}, ask: false, rng: { f: "", t: "" }, mrg: [] }; // phc: «توضیح عکس» per photo id
   var timers = [], saveT = 0, footT = 0, pdfCache = null, pdfJob = null;
   var later = function (f, ms) { var t = setTimeout(f, ms); timers.push(t); return t; };
@@ -5255,16 +5256,17 @@ function mountStd(def, root) {
   function H() { var o = {}; HEAD.forEach(function (k) { o[k] = $(k).value.trim(); }); return o; }
   function save() { clearTimeout(saveT); saveT = later(saveNow, 250); }
   function saveNow() {
-    try { localStorage.setItem(KEY, JSON.stringify({ h: H(), d: S })); if (H()["h-name"]) localStorage.setItem("aluma-web-name", H()["h-name"]); if (H()["h-meas"]) localStorage.setItem(MEAS_KEY, H()["h-meas"]); } catch (e) {}
+    try { localStorage.setItem(KEY, JSON.stringify({ h: H(), d: S })); if (H()["h-name"]) localStorage.setItem("aluma-web-name", H()["h-name"]); } catch (e) {}
   }
   function load() {
     try {
       var s = JSON.parse(localStorage.getItem(KEY) || "null");
-      if (!s && hasMeas(def)) $("h-meas").value = localStorage.getItem(MEAS_KEY) || ""; // a new form: the last measurer of this device (a saved record keeps its own, old ones have none → «—»)
       if (s) {
         HEAD.forEach(function (k) { var e = $(k), v = s.h && s.h[k]; if (v != null && v !== "") { e.value = v; if (e.value !== v) e.value = k === "h-date" ? TODAY_V : ""; } });
         if (s.d) { S.rows = s.d.rows || {}; S.grid = s.d.grid || {}; S.gpot = s.d.gpot || ""; S.items = s.d.items || []; S.ph = s.d.ph || []; S.phc = s.d.phc || {}; S.mrows = s.d.mrows || []; S.mseq = s.d.mseq || 0; S.allb = s.d.allb || {}; S.who = s.d.who || ["", "", ""]; S.off = s.d.off || {}; S.why = s.d.why || {}; S.ask = !!s.d.ask; S.rng = s.d.rng || { f: "", t: "" }; S.mrg = s.d.mrg || []; }
+        if (hasMeas(def)) { var om = s.h && String(s.h["h-meas"] || "").trim(); if (s.d) S.emeas = String(s.d.emeas || ""); if (!S.emeas && def.kind === "events") { for (var mi = S.items.length - 1; mi >= 0 && !S.emeas; mi--) S.emeas = String((S.items[mi] || {}).meas || "").trim(); if (!S.emeas) S.emeas = localStorage.getItem(MEAS_KEY) || ""; } if (om) { Object.keys(S.rows).forEach(function (k) { var r = S.rows[k]; if (r && String(r.pot || "").trim() && !String(r.meas || "").trim()) r.meas = om; }); S.items.forEach(function (r) { if (r && !String(r.meas || "").trim()) r.meas = om; }); } } // first-version records: the one header measurer → each pot
       }
+      if (!s && hasMeas(def)) S.emeas = localStorage.getItem(MEAS_KEY) || ""; // a new form: the entry fields start with the last measurer of this device
       if (!$("h-name").value) $("h-name").value = localStorage.getItem("aluma-web-name") || "";
     } catch (e) {}
     if (!$("h-date").value) $("h-date").value = TODAY_V;
@@ -5377,7 +5379,12 @@ function mountStd(def, root) {
     for (var i = 0; i < S.mrows.length && S.mrows[i] !== key; i++) if (en((S.rows[S.mrows[i]] || {}).pot || "") === pot) return false; // duplicate: the first row of that pot counts
     return true;
   }
-  function newMRow(pot) { var id = "m" + (S.mseq = (S.mseq || 0) + 1); S.rows[id] = { pot: pot ? String(pot) : "" }; S.mrows.push(id); return id; }
+  function newMRow(pot) {
+    var id = "m" + (S.mseq = (S.mseq || 0) + 1); S.rows[id] = { pot: pot ? String(pot) : "" };
+    if (hasMeas(def)) { var pm = ""; for (var i = S.mrows.length - 1; i >= 0 && !pm; i--) pm = String((S.rows[S.mrows[i]] || {}).meas || "").trim(); if (!pm) pm = localStorage.getItem(MEAS_KEY) || ""; if (pm) S.rows[id].meas = pm; } // the previous row's measurer, else this device's last one (editable)
+    S.mrows.push(id); return id;
+  }
+  function measText(r) { return String((r && r.meas) || "").trim() || "—"; }
   function rowKeys() {
     if (def.manual) return S.mrows.slice();
     var all = potsOf(hall(), sec()).map(String);
@@ -5559,7 +5566,9 @@ function mountStd(def, root) {
       var head = def.manual
         ? '<td class="x-pc x-pcin"><input class="x-cell x-potin" data-k="pot" inputmode="numeric" dir="ltr" autocomplete="off" enterkeyhint="next" placeholder="دیگ" aria-label="شماره دیگ" value="' + esc(r.pot || "") + '" />' +
           (r.pot && !ok && en(r.pot).replace(/\D/g, "").length >= 4 ? '<small class="x-badpot">' + (/^\d{4}$/.test(en(r.pot)) && potValid(+en(r.pot)) ? "تکراری" : "در چیدمان نیست") + "</small>" : "") +
-          '<button type="button" class="x-rowdel" data-row="' + key + '" aria-label="حذف ردیف">×</button></td>'
+          '<button type="button" class="x-rowdel" data-row="' + key + '" aria-label="حذف ردیف">×</button>' +
+          (hasMeas(def) ? '<input class="x-pmeas" data-k="meas" type="text" tabindex="-1" dir="auto" autocomplete="off" autocorrect="off" spellcheck="false" maxlength="80" placeholder="اندازه‌گیر" aria-label="نام اندازه‌گیر دیگ ' + esc(r.pot || "") + '" value="' + esc(r.meas || "") + '" />' +
+            (S.mrows.indexOf(key) > 0 ? '<button type="button" class="x-pmsame" data-pmsame="' + key + '" tabindex="-1">مثل دیگ قبل</button>' : "") : "") + "</td>"
         : '<th class="x-pc" scope="row">' + key + "</th>";
       var offR = !!(def.offAsk && !def.manual && S.off[key]);
       return '<tr data-pot="' + key + '"' + (offR ? ' class="is-off"' : "") + ">" + head + def.cols.map(function (c) { return cellHtml(c, key, r, !ok || offR); }).join("") +
@@ -5801,6 +5810,7 @@ function mountStd(def, root) {
         if (intFlag(f, v)) warn.push(f.l + " " + fa(String(n)) + " خارج از محدوده" + (f.max != null ? " " + fa(f.min) + " تا " + fa(f.max) : f.min != null ? " (حداقل " + fa(f.min) + ")" : "") + " است؛ با علامت ثبت شد.");
       }
     }
+    if (hasMeas(def) && $("f-meas")) r.meas = $("f-meas").value.trim();
     if (def.id === "compressed-air" && (r.airType === "tap" || r.airType === "duct")) r.potSide = r.airType === "tap" ? "Tap" : "Duct";
     if (r.rangeFrom !== undefined && r.rangeFrom !== "" && r.rangeTo !== "" && +r.rangeFrom > +r.rangeTo) warn.push("«محدوده از» بزرگ‌تر از «محدوده تا» است؛ با علامت ثبت شد.");
     r.flag = warn.length ? 1 : 0;
@@ -5808,7 +5818,7 @@ function mountStd(def, root) {
   }
   function labelOf(f, v) { var o = optsOf(f); if (!o) return v; for (var i = 0; i < o.length; i++) if (o[i][0] === v) return o[i][1]; return v; }
   /** fields removed from the form later: their saved values stay in the text report, Excel and PDF (labels from the original catalogue when known) */
-  var ORPH_META = { hall: 1, sec: 1, flag: 1, potSide: 1, pot: 1 };
+  var ORPH_META = { hall: 1, sec: 1, flag: 1, potSide: 1, pot: 1, meas: 1 };
   function orphanFields() {
     var have = {}, out = [], orig = {};
     def.fields.forEach(function (f) { have[f.k] = 1; });
@@ -5817,7 +5827,7 @@ function mountStd(def, root) {
     return out;
   }
   function eventText(r) {
-    return def.fields.concat(orphanFields()).filter(function (f) { return f.k !== "pot" && r[f.k] !== "" && r[f.k] != null; }).map(function (f) { return f.t === "photo" || f.t === "signature" ? (r[f.k] ? (f.t === "photo" ? "📷 " : "✍ ") + f.l : "") : f.t === "tick" ? (r[f.k] === "1" ? "✓ " + f.l : "") : f.l + ": " + labelOf(f, r[f.k]); }).filter(Boolean).join(" | ");
+    return def.fields.concat(orphanFields(), hasMeas(def) ? [{ k: "meas", l: "اندازه‌گیر", t: "text", always: 1 }] : []).filter(function (f) { return f.always || (f.k !== "pot" && r[f.k] !== "" && r[f.k] != null); }).map(function (f) { return f.always ? f.l + ": " + measText(r) : f.t === "photo" || f.t === "signature" ? (r[f.k] ? (f.t === "photo" ? "📷 " : "✍ ") + f.l : "") : f.t === "tick" ? (r[f.k] === "1" ? "✓ " + f.l : "") : f.l + ": " + labelOf(f, r[f.k]); }).filter(Boolean).join(" | ");
   }
   function renderRows() {
     $("rows").innerHTML = S.items.map(function (r, i) {
@@ -5829,7 +5839,9 @@ function mountStd(def, root) {
     var r = S.items[i]; if (!r) return;
     S.items.splice(i, 1);
     if (r.hall && r.sec && (hall() !== r.hall || sec() !== r.sec)) { $("h-hall").value = r.hall; $("h-sec").value = r.sec; }
-    renderFields(r.pot); restoreEvent(r); applyShow(); paintEvent(); save(); renderRows();
+    renderFields(r.pot); restoreEvent(r); applyShow(); paintEvent();
+    if (hasMeas(def) && $("f-meas")) { $("f-meas").value = r.meas || ""; S.emeas = r.meas || ""; }
+    save(); renderRows();
     var first = evOrder()[0]; if (first) try { first.focus(); } catch (e) {}
   }
   function addCurrent() {
@@ -5879,7 +5891,6 @@ function mountStd(def, root) {
     var L = ["گزارش " + title, "━━━━━━━━━━━━━━", "تاریخ: " + dash(h["h-date"]), "شیفت: " + dash(h["h-shift"]) + "   نوبت: " + dash(h["h-turn"])];
     if (def.kind !== "events" || h["h-hall"]) L.push("سالن: " + dash(h["h-hall"]) + "   سکشن: " + fa(dash(h["h-sec"])));
     L.push("ثبت‌کننده: " + dash(h["h-name"]));
-    if (hasMeas(def)) L.push("اندازه‌گیر: " + dash(h["h-meas"]));
     if (def.who) L.push("اندازه‌گیرها: " + dash(whoList().join("، ")));
     L.push("━━━━━━━━━━━━━━");
     return L;
@@ -5903,7 +5914,7 @@ function mountStd(def, root) {
         var r = S.rows[p];
         var parts = def.cols.map(function (c) { var t = valText(c, r); return t ? c.l + " " + t + (c.u && c.t !== "select" && /[۰-۹]/.test(t) && !/\(/.test(t) ? " " + c.u : "") : ""; }).filter(Boolean);
         var miss = rowMissing(p);
-        L.push(fa(i + 1) + ") دیگ " + P(p) + ": " + parts.join(" | ") + (miss.length ? " — ناقص: " + miss.join("، ") : ""));
+        L.push(fa(i + 1) + ") دیگ " + P(p) + ": " + parts.join(" | ") + (hasMeas(def) ? " | اندازه‌گیر: " + measText(r) : "") + (miss.length ? " — ناقص: " + miss.join("، ") : ""));
         apList(r).forEach(function (x) { L.push("   " + (x.a === "n" ? "✗ " : x.a === "y" ? "✓ " : "• ") + apText(x)); });
       });
       L.push("──────────────");
@@ -5942,12 +5953,22 @@ function mountStd(def, root) {
   }
   function xBand(cols, nb) { return cols.map(function (_, i) { var c = i > nb ? def.cols[i - nb - 1] : null; return c && (c.lo != null || c.hi != null) && c.t !== "feeder" ? { lo: c.lo, hi: c.hi } : null; }); }
   function xDp(cols, nb) { return cols.map(function (_, i) { var c = i > nb ? def.cols[i - nb - 1] : null; return c && c.p != null ? c.p : null; }); }
+  /* Excel: the per-pot «اندازه‌گیر» is the LAST column of every sheet that has it (owner 2026-12-30) */
   function sheets() {
+    var out = sheets0(); if (!hasMeas(def)) return out;
+    out.forEach(function (sh) {
+      var mi = sh.cols.indexOf("اندازه‌گیر"), n = sh.cols.length; if (mi < 0 || mi === n - 1) return;
+      var mv = function (a, pad) { if (!a) return; while (a.length < n) a.push(pad); var v = a.splice(mi, 1)[0]; a.push(v); };
+      mv(sh.cols, ""); mv(sh.num, 0); mv(sh.band, null); mv(sh.dp, null); sh.rows.forEach(function (r) { mv(r, ""); });
+    });
+    return out;
+  }
+  function sheets0() {
     var h = H(), base = ["تاریخ", "شیفت", "نوبت", "سالن", "سکشن"], b = [h["h-date"], h["h-shift"], h["h-turn"], h["h-hall"], h["h-sec"]];
     if (def.kind === "table") {
       if (def.who) { base = base.concat(["اندازه‌گیرها"]); b = b.concat([whoList().join("، ")]); }
-      if (hasMeas(def)) { base = base.concat(["ثبت‌کننده", "اندازه‌گیر"]); b = b.concat([h["h-name"] || "—", h["h-meas"] || "—"]); }
-      var nb = base.length;
+      if (hasMeas(def)) { base = base.concat(["ثبت‌کننده", "اندازه‌گیر"]); b = b.concat([h["h-name"] || "—", "—"]); }
+      var nb = base.length, bOf = function (r) { return hasMeas(def) ? b.slice(0, -1).concat([measText(r)]) : b; };
       var pots = filledPots(), cols = base.concat(["دیگ"], def.cols.map(function (c) { return c.l + (c.u ? " (" + c.u + ")" : ""); }));
       /* feeder approval: two columns per feeder after the values («فیدر ۱ — تایید» تایید / عدم تایید, «فیدر ۱ — توضیحات») */
       var fdC = def.cols.filter(function (c) { return c.t === "feeder"; });
@@ -5957,7 +5978,7 @@ function mountStd(def, root) {
       if (def.allRows && !def.manual) {
         /* owner (2026-12-19): every pot of the section in pot order; a pot with no data (خاموش, not tapped / not measured,
            or another person's part) has nothing in front of it. The state of the pots without data is the «وضعیت دیگ‌ها» sheet. */
-        var allR = rowKeys().map(function (p) { var on = pots.indexOf(p) >= 0, r = S.rows[p] || {}; return b.concat([P(p)], def.cols.map(function (c) { return on ? xv(c, r) : ""; }), apX(r, on)); });
+        var allR = rowKeys().map(function (p) { var on = pots.indexOf(p) >= 0, r = S.rows[p] || {}; return bOf(r).concat([P(p)], def.cols.map(function (c) { return on ? xv(c, r) : ""; }), apX(r, on)); });
         tableFoot().forEach(function (fr) { allR.push(base.map(function () { return ""; }).concat([fr.label]).concat(fr.cells.map(function (c) { return c == null || c === "—" ? "" : en(c).replace("٫", ".").replace("−", "-"); }), apX({}, false))); });
         cols = cols.concat(apH);
         var out = [{ name: def.title, cols: cols, rows: allR, num: cols.map(function (_, i) { return i === nb || (i > nb && numCols.indexOf(def.cols[i - nb - 1]) >= 0); }), band: xBand(cols, nb), dp: xDp(cols, nb) }];
@@ -5970,8 +5991,8 @@ function mountStd(def, root) {
       if (stc) cols = cols.concat(["وضعیت دیگ"]);
       var rows = sp.map(function (x) {
         var p = x.p, r = S.rows[p] || {};
-        if (x.st !== "on") return b.concat([P(p)], def.cols.map(function () { return ""; }), apX(r, false), [x.st === "off" ? "خاموش" : "بدون داده — علت: " + x.why]);
-        return b.concat([P(p)], def.cols.map(function (c) { var t = valText(c, r); return c.t === "num" || c.t === "calc" || c.t === "feeder" ? en(t).replace("٫", ".").replace("−", "-") : t; }), apX(r, true), stc ? [""] : []);
+        if (x.st !== "on") return bOf(r).concat([P(p)], def.cols.map(function () { return ""; }), apX(r, false), [x.st === "off" ? "خاموش" : "بدون داده — علت: " + x.why]);
+        return bOf(r).concat([P(p)], def.cols.map(function (c) { var t = valText(c, r); return c.t === "num" || c.t === "calc" || c.t === "feeder" ? en(t).replace("٫", ".").replace("−", "-") : t; }), apX(r, true), stc ? [""] : []);
       });
       tableFoot().forEach(function (fr) { rows.push(base.map(function () { return ""; }).concat([fr.label]).concat(fr.cells.map(function (c) { return c == null || c === "—" ? "" : en(c).replace("٫", ".").replace("−", "-"); }), apX({}, false), stc ? [""] : [])); });
       return [{ name: def.title, cols: cols, rows: rows, num: cols.map(function (_, i) { return i === nb || (i > nb && numCols.indexOf(def.cols[i - nb - 1]) >= 0); }), band: xBand(cols, nb), dp: xDp(cols, nb) }];
@@ -5986,15 +6007,15 @@ function mountStd(def, root) {
       // user's column order: date, pot, range (A 1~2 / Tap / Duct), type, branch zone, up/down, branch count, open/closed
       var F = function (k) { return def.fields.filter(function (f) { return f.k === k; })[0]; };
       var CA = { pot: 1, airType: 1, area: 1, part: 1, shunts: 1, status: 1, rangeFrom: 1, rangeTo: 1, pos: 1 }, XF = def.fields.filter(function (f) { return !CA[f.k]; }).concat(orphanFields()); // fields added later / removed later ride along as extra columns
-      var cc = ["تاریخ", "شماره دیگ", "محدوده", "سمت", "ناحیه انشعاب", "بالا / پایین", "تعداد انشعاب", "وضعیت"].concat(XF.map(function (f) { return f.l; }));
-      return [{ name: def.title, cols: cc, num: [0, 1, 0, 0, 0, 0, 1, 0].concat(XF.map(function (f) { return f.t === "int" ? 1 : 0; })), rows: S.items.map(function (r) {
+      var cc = ["تاریخ", "شماره دیگ", "محدوده", "سمت", "ناحیه انشعاب", "بالا / پایین", "تعداد انشعاب", "وضعیت"].concat(XF.map(function (f) { return f.l; }), ["اندازه‌گیر"]);
+      return [{ name: def.title, cols: cc, num: [0, 1, 0, 0, 0, 0, 1, 0].concat(XF.map(function (f) { return f.t === "int" ? 1 : 0; }), [0]), rows: S.items.map(function (r) {
         var tp = r.airType === "tap" || r.airType === "duct", rg = tp ? (r.airType === "tap" ? "Tap" : "Duct")
           : [r.potSide || "", r.airType === "collectorBar" && r.pos ? en(r.pos) : r.rangeFrom !== "" || r.rangeTo !== "" ? en(r.rangeFrom || "") + "~" + en(r.rangeTo || "") : ""].filter(Boolean).join(" ");
-        return [h["h-date"], en(r.pot), rg, labelOf(F("airType"), r.airType), r.part || "", labelOf(F("area"), r.area), en(r.shunts || ""), labelOf(F("status"), r.status)].concat(XF.map(function (f) { return labelOf(f, r[f.k]); }));
+        return [h["h-date"], en(r.pot), rg, labelOf(F("airType"), r.airType), r.part || "", labelOf(F("area"), r.area), en(r.shunts || ""), labelOf(F("status"), r.status)].concat(XF.map(function (f) { return labelOf(f, r[f.k]); }), [measText(r)]);
       }) }];
     }
     var AF = def.fields.concat(orphanFields()), eb = ["تاریخ", "شیفت", "نوبت", "سالن", "سکشن"].concat(hasMeas(def) ? ["ثبت‌کننده", "اندازه‌گیر"] : []), ne = eb.length, ec = eb.concat(AF.map(function (f) { return f.l; }));
-    return [{ name: def.title, cols: ec, rows: S.items.map(function (r) { return [h["h-date"], h["h-shift"], h["h-turn"], r.hall, r.sec].concat(hasMeas(def) ? [h["h-name"] || "—", h["h-meas"] || "—"] : [], AF.map(function (f) { return labelOf(f, r[f.k]); })); }), num: ec.map(function (c, i) { return i >= ne && ["pot", "int"].indexOf(AF[i - ne].t) >= 0; }) }];
+    return [{ name: def.title, cols: ec, rows: S.items.map(function (r) { return [h["h-date"], h["h-shift"], h["h-turn"], r.hall, r.sec].concat(hasMeas(def) ? [h["h-name"] || "—", measText(r)] : [], AF.map(function (f) { return labelOf(f, r[f.k]); })); }), num: ec.map(function (c, i) { return i >= ne && ["pot", "int"].indexOf(AF[i - ne].t) >= 0; }) }];
   }
   /** counts of every numeric value by status (normal / warning / critical-or-invalid) */
   function levelCounts() {
@@ -6029,7 +6050,6 @@ function mountStd(def, root) {
     if (def.tapMerge && S.mrg.length) info.push(["تپ‌کنندگان (ادغام فایل‌ها)", esc(S.mrg.map(mrgText).join("، "))]);
     if (def.tap) info.push(["میانگین جریان روزانه", tapCur() ? fnum(tapCur()) + ' <bdi dir="ltr">kA</bdi> · راندمان = میانگین تپ ÷ (جریان × ' + fnum(PT_K) + ') × ۱۰۰' : "—"]);
     if (def.who) info.push(["اندازه‌گیرها", esc(dash(whoList().join("، ")))]);
-    if (hasMeas(def)) info.splice(1, 0, ["اندازه‌گیر", esc(dash(h["h-meas"]))]);
     var doc = { wide: def.kind !== "events", kicker: def.cat, title: def.full || def.title, info: info, blocks: [],
       runInfo: fa(dash(h["h-date"])) + " · شیفت " + Ltr(h["h-shift"]) + " · " + esc(dash(h["h-turn"])) };
     var CW = (doc.wide ? 1123 : 794) - 80 - 24;
@@ -6043,18 +6063,19 @@ function mountStd(def, root) {
       var spP = def.offAsk ? sheetPots() : pots.map(function (p) { return { p: p, st: "on" }; }), nOff = spP.filter(function (x) { return x.st === "off"; }).length, nWhy = spP.filter(function (x) { return x.st === "why"; }).length;
       if (nOff || nWhy) doc.stats.push(["خاموش / بدون داده", fa(nOff) + " خاموش، " + fa(nWhy) + " بدون داده"]);
       var stCol = hasReq || nOff + nWhy > 0;
-      var cols = ["ردیف", "دیگ"].concat(def.cols.map(function (c) { return esc(c.l) + (c.u ? " (" + esc(c.u) + ")" : ""); }), stCol ? ["وضعیت"] : []);
+      var MC = hasMeas(def), mcell = function (r) { return { h: esc(measText(r)), c: "t ms" }; }; // compact «اندازه‌گیر» column right after the pot
+      var cols = ["ردیف", "دیگ"].concat(MC ? ["اندازه‌گیر"] : [], def.cols.map(function (c) { return esc(c.l) + (c.u ? " (" + esc(c.u) + ")" : ""); }), stCol ? ["وضعیت"] : []);
       var rows = spP.map(function (x, i) {
         var p = x.p;
-        if (x.st !== "on") return [{ h: fa(i + 1), c: "n" }, { h: Ltr(P(p)), c: "p off" }].concat(def.cols.map(function () { return { h: "—", c: "off" }; }), [x.st === "off" ? { h: "خاموش", c: "offs" } : { h: "بدون داده — علت: " + esc(x.why), c: "whys t" }]);
+        if (x.st !== "on") return [{ h: fa(i + 1), c: "n" }, { h: Ltr(P(p)), c: "p off" }].concat(MC ? [mcell(S.rows[p])] : [], def.cols.map(function () { return { h: "—", c: "off" }; }), [x.st === "off" ? { h: "خاموش", c: "offs" } : { h: "بدون داده — علت: " + esc(x.why), c: "whys t" }]);
         var r = S.rows[p], miss = rowMissing(p);
-        return [{ h: fa(i + 1), c: "n" }, { h: Ltr(P(p)), c: "p" }].concat(def.cols.map(function (c) {
+        return [{ h: fa(i + 1), c: "n" }, { h: Ltr(P(p)), c: "p" }].concat(MC ? [mcell(r)] : [], def.cols.map(function (c) {
           var t = valText(c, r), v = numCols.indexOf(c) >= 0 ? cellNum(p, c) : null, k = v != null ? (c.t === "calc" ? calcCls(c, r, v) : cls(c, v)) : "";
           var apa = c.t === "feeder" ? apOf(r, c) : "";
           return { h: (/^[+−-]/.test(t) ? Ltr(t) : esc(t || "—")) + (apa ? '<span class="x-apb ' + apa + '">' + (apa === "y" ? "✓" : "✗") + "</span>" : ""), c: (k === "x-w" ? "w" : k ? "c" : "") + (c.t === "text" ? " t" : "") + (apa === "n" ? " apn" : "") };
         }), stCol ? [hasReq ? { h: miss.length ? "ناقص: " + esc(miss.join("، ")) : "کامل", c: miss.length ? "inc t" : "okr" } : { h: "", c: "" }] : []);
       });
-      var foot = tableFoot().map(function (fr) { return [{ h: "", c: "" }, { h: fr.label, c: "" }].concat(fr.cells.map(function (c) { return c != null && /^[+−-]/.test(c) ? Ltr(c) : esc(c == null ? "" : c); }), stCol ? [""] : []); });
+      var foot = tableFoot().map(function (fr) { return [{ h: "", c: "" }, { h: fr.label, c: "" }].concat(MC ? [""] : [], fr.cells.map(function (c) { return c != null && /^[+−-]/.test(c) ? Ltr(c) : esc(c == null ? "" : c); }), stCol ? [""] : []); });
       if (!pots.length && !spP.length) doc.blocks.push({ html: sec(1, def.title) + '<div class="x-pempty">موردی ثبت نشده</div>' });
       else {
         doc.wide = false; doc.autoWide = true;
@@ -6160,8 +6181,8 @@ function mountStd(def, root) {
         doc.stats.push([f.l, t || "—"]);
       });
       var pset = {}; S.items.forEach(function (r) { pset[r.pot] = 1; }); doc.stats.push(["دیگ‌ها", fa(Object.keys(pset).length) + " دیگ"]);
-      var ecols = ["ردیف", "دیگ"].concat(def.fields.concat(orphanFields()).filter(function (f) { return f.k !== "pot"; }).map(function (f) { return esc(f.l); }));
-      var erows = S.items.map(function (r, i) { return [{ h: fa(i + 1), c: "n" }, { h: Ltr(r.pot), c: "p" }].concat(def.fields.concat(orphanFields()).filter(function (f) { return f.k !== "pot"; }).map(function (f) { var t = labelOf(f, r[f.k]); return { h: f.t === "int" && t ? fa(esc(t)) : /^[A-Za-z0-9&:\-]+$/.test(t || "") ? Ltr(t) : esc(t || "—"), c: f.t === "text" ? "t" : "" }; })); });
+      var ecols = ["ردیف", "دیگ"].concat(hasMeas(def) ? ["اندازه‌گیر"] : [], def.fields.concat(orphanFields()).filter(function (f) { return f.k !== "pot"; }).map(function (f) { return esc(f.l); }));
+      var erows = S.items.map(function (r, i) { return [{ h: fa(i + 1), c: "n" }, { h: Ltr(r.pot), c: "p" }].concat(hasMeas(def) ? [{ h: esc(measText(r)), c: "t ms" }] : [], def.fields.concat(orphanFields()).filter(function (f) { return f.k !== "pot"; }).map(function (f) { var t = labelOf(f, r[f.k]); return { h: f.t === "int" && t ? fa(esc(t)) : /^[A-Za-z0-9&:\-]+$/.test(t || "") ? Ltr(t) : esc(t || "—"), c: f.t === "text" ? "t" : "" }; })); });
       doc.wide = false; doc.autoWide = true;
       doc.blocks.push(S.items.length ? { table: { lead: sec(1, def.title, fa(S.items.length) + " مورد"), cols: ecols, rows: erows, fit: true } } : { html: sec(1, def.title) + '<div class="x-pempty">موردی ثبت نشده</div>' });
       /* compressed air (owner, 2026-12-19): pots of each section, and the branches of each part (پات‌شل، کلکتوربار، تپ، داکت، کف دیگ) */
@@ -6195,7 +6216,7 @@ function mountStd(def, root) {
   }
   function pdfName() { var h = H(); return def.id + "-" + asciiDate(h["h-date"]) + "-" + (h["h-shift"] || "x") + "-" + (TURN_EN[h["h-turn"]] || "x") + ".pdf"; }
   function xlsName() { return def.id + "-" + asciiDate(H()["h-date"]) + ".xls"; }
-  function xmeta() { var h = H(); return { title: def.full || def.title, date: h["h-date"], shift: h["h-shift"], turn: h["h-turn"], name: h["h-name"], extra: [hasMeas(def) ? "اندازه‌گیر: " + (h["h-meas"] || "—") : "", h["h-hall"] ? "سالن: " + h["h-hall"] : "", h["h-sec"] ? "سکشن: " + h["h-sec"] : ""].concat(def.topTick ? [def.topTick.l + ": " + (S.allb[def.topTick.k] ? "بله" : "خیر")] : [], partial() ? ["بخش: " + Math.min(+S.rng.f, +S.rng.t) + " تا " + Math.max(+S.rng.f, +S.rng.t)] : [], def.tapMerge && S.mrg.length ? ["ادغام: " + S.mrg.map(mrgText).join("، ")] : []) }; }
+  function xmeta() { var h = H(); return { title: def.full || def.title, date: h["h-date"], shift: h["h-shift"], turn: h["h-turn"], name: h["h-name"], extra: [h["h-hall"] ? "سالن: " + h["h-hall"] : "", h["h-sec"] ? "سکشن: " + h["h-sec"] : ""].concat(def.topTick ? [def.topTick.l + ": " + (S.allb[def.topTick.k] ? "بله" : "خیر")] : [], partial() ? ["بخش: " + Math.min(+S.rng.f, +S.rng.t) + " تا " + Math.max(+S.rng.f, +S.rng.t)] : [], def.tapMerge && S.mrg.length ? ["ادغام: " + S.mrg.map(mrgText).join("، ")] : []) }; }
   function sig() { try { return JSON.stringify([H(), S]); } catch (e) { return String(Math.random()); } }
   function buildPdf() {
     var ps = S.ph.filter(Photos.has), imgs = {};
@@ -6213,7 +6234,8 @@ function mountStd(def, root) {
   function anyData() { return def.kind === "table" ? filledPots().length > 0 : def.kind === "grid" ? gpots().length > 0 : S.items.length > 0; }
   root.addEventListener("input", function (e) {
     var t = e.target;
-    if (t.id === "h-name" || t.id === "h-meas") { if (t.value.trim()) t.removeAttribute("aria-invalid"); save(); return; }
+    if (t.id === "h-name") { if (t.value.trim()) t.removeAttribute("aria-invalid"); save(); return; }
+    if (t.id === "f-meas") { S.emeas = t.value; if (t.value.trim()) localStorage.setItem(MEAS_KEY, t.value.trim()); save(); return; }
     if (t.dataset && t.dataset.cap) { if (t.value.trim()) S.phc[t.dataset.cap] = t.value; else delete S.phc[t.dataset.cap]; save(); return; }
     if (t.dataset && t.dataset.why) { S.why[t.dataset.why] = t.value; if (t.value.trim()) t.removeAttribute("aria-invalid"); save(); return; }
     if (def.kind === "table" && t.closest("#t-body")) {
@@ -6224,6 +6246,7 @@ function mountStd(def, root) {
       S.rows[p][k] = t.type === "checkbox" ? t.checked : t.value;
       t.removeAttribute("aria-invalid");
       if (k === "pot") { var badNow = !!t.value.trim() && !mValid(p) && en(t.value).replace(/\D/g, "").length >= 4; if (mValid(p) !== was || badNow !== !!t.closest("td").querySelector(".x-badpot")) { renderTable(); var pi = $("t-body").querySelector('tr[data-pot="' + p + '"] .x-potin'); if (pi) { pi.focus(); try { pi.setSelectionRange(pi.value.length, pi.value.length); } catch (x) {} } } save(); return; }
+      if (k === "meas") { if (t.value.trim()) try { localStorage.setItem(MEAS_KEY, t.value.trim()); } catch (x) {} save(); return; }
       if (/^f\d+$/.test(k) && t.closest(".x-fd")) feederTyped(p, k, t);
       paintRow(p); cancelAnimationFrame(footT); footT = requestAnimationFrame(renderFoot); save(); return;
     }
@@ -6329,6 +6352,15 @@ function mountStd(def, root) {
     var del = t.closest(".x-del"); if (del) { S.items.splice(+del.dataset.i, 1); save(); renderRows(); return; }
     var ed = t.closest(".x-edit"); if (ed) { editItem(+ed.dataset.i); return; }
     var rd = t.closest(".x-rowdel"); if (rd) { var id = rd.dataset.row; S.mrows = S.mrows.filter(function (x) { return x !== id; }); delete S.rows[id]; save(); renderTable(); return; }
+    var pms = t.closest("[data-pmsame]");
+    if (pms) { /* «مثل دیگ قبل»: this row takes the measurer of the row above (that has one) */
+      var pk = pms.dataset.pmsame, pi2 = S.mrows.indexOf(pk), pv = "";
+      for (var q = pi2 - 1; q >= 0 && !pv; q--) pv = String((S.rows[S.mrows[q]] || {}).meas || "").trim();
+      if (!pv) { msg("دیگ قبلی اندازه‌گیر ندارد."); return; }
+      S.rows[pk] = S.rows[pk] || {}; S.rows[pk].meas = pv; var pin = pms.parentNode.querySelector(".x-pmeas"); if (pin) pin.value = pv; save(); return;
+    }
+    var ems = t.closest("#f-meas-same");
+    if (ems) { var lv = ""; for (var q2 = S.items.length - 1; q2 >= 0 && !lv; q2--) lv = String(S.items[q2].meas || "").trim(); if (!lv) { msg("مورد قبلی اندازه‌گیر ندارد."); return; } $("f-meas").value = lv; S.emeas = lv; save(); return; }
     if (t.closest("#t-addrow")) { var nid = newMRow(""); save(); renderTable(); focusEl($("t-body").querySelector('tr[data-pot="' + nid + '"] .x-potin')); return; }
     if (t.closest("#t-allok")) { filledPots().forEach(function (p) { def.cols.forEach(function (c) { if (c.t === "feeder") { S.rows[p][c.k + "s"] = "ok"; S.rows[p][c.k] = ""; } }); }); save(); renderTable(); msg("همه فیدرهای ردیف‌های معتبر «سالم» شدند.", "ok"); return; }
     if (t.closest("#g-prev") || t.closest("#g-next")) {
@@ -6503,6 +6535,7 @@ function mountStd(def, root) {
     $("t-cur").addEventListener("input", function () { S.cur = this.value.trim(); renderFoot(); save(); });
   }
   load(); whoFill(); schedApply(); renderAll();
+  if (hasMeas(def) && $("f-meas")) $("f-meas").value = S.emeas || "";
   Photos.loadAll().then(function () { S.ph = S.ph.filter(Photos.has); renderPend(); });
   return {
     hasVoice: true,
@@ -7281,13 +7314,15 @@ function initHopper(root) {
           control: { grid: "دیگ‌های کنترل‌شده", part: "بخش دوم: دیگ‌های کنترل شده", total: "جمع کنترل" }
         };
         // Ticks per report type: pot number -> bits (1 = hopper 1, 2 = hopper 2).
-        var state = { type: "charge", shift: "", turn: "", hall: "", section: "", ticks: { charge: {}, control: {} }, ftype: {}, curF: "", ap: {}, apn: {}, meas: { "1": "", "2": "", "3": "" } };
-        /* «نام اندازه‌گیر» of the control part, one per section (owner 2026-12-30): optional, apart from «ثبت‌کننده»;
-           the last name of each section is remembered on the device («aluma-web-meas-hopper») and prefilled on a new form */
-        var HMKEY = "aluma-web-meas-hopper";
-        function measOf(sec) { return String((state.meas || {})[sec] || "").trim(); }
-        function measFill() { ["1", "2", "3"].forEach(function (k) { var e = document.getElementById("hmeas-" + k); if (e) e.value = (state.meas || {})[k] || ""; }); }
-        function measBar() { var b = document.getElementById("hmeas"); if (b) b.hidden = state.type !== "control"; }
+        var state = { type: "charge", shift: "", turn: "", hall: "", section: "", ticks: { charge: {}, control: {} }, ftype: {}, curF: "", ap: {}, apn: {}, pm: {} };
+        /* «نام اندازه‌گیر» of the control part, one per controlled pot (owner 2026-12-30, corrected from one per section):
+           pm["1104"] = name; optional, apart from «ثبت‌کننده», never blocks the report, empty → «—». A newly controlled pot starts
+           with the previous pot's measurer, else this device's last one («aluma-web-meas-hopper», editable). Records of the first
+           version kept one name per section (d.meas): it becomes the measurer of each controlled pot of that section that has none. */
+        var HMKEY = "aluma-web-meas-hopper", lastPm = "";
+        function devPm() { var v = ""; try { v = localStorage.getItem(HMKEY) || ""; if (v.charAt(0) === "{") { var o = JSON.parse(v) || {}; v = ["1", "2", "3"].map(function (k) { return typeof o[k] === "string" ? o[k] : ""; }).filter(Boolean)[0] || ""; } } catch (e) { v = ""; } return v; }
+        function pmOf(p) { return String((state.pm || {})[p] || "").trim(); }
+        function pmText(p) { return pmOf(p) || "—"; }
         /* approval of every controlled hopper: ap["1104:1"] = "y" | "n", apn["1104:1"] = optional note (owner 2026-12-29) */
         var HAPL = { y: "تایید", n: "عدم تایید" };
         function hapOf(p, h) { var a = state.ap[p + ":" + h]; return a === "y" || a === "n" ? a : ""; }
@@ -7295,7 +7330,7 @@ function initHopper(root) {
         function hapSlot(p) {
           var b = state.ticks.control[p] || 0;
           if (state.type !== "control" || !b) return "";
-          return [1, 2].filter(function (h) { return b & h; }).map(function (h) {
+          return '<label class="x-hpmw"><span>نام اندازه‌گیر (اختیاری)</span><input class="x-hpm" data-hpm type="text" dir="auto" autocomplete="off" autocorrect="off" spellcheck="false" maxlength="80" placeholder="اندازه‌گیر این دیگ" aria-label="نام اندازه‌گیر دیگ ' + p + '" value="' + esc(state.pm[p] || "") + '" /><button type="button" class="x-hpmsame" data-hpmsame>مثل دیگ قبل</button></label>' + [1, 2].filter(function (h) { return b & h; }).map(function (h) {
             var a = hapOf(p, h);
             return '<div class="x-hap' + (a ? " is-" + a : "") + '" data-hap="' + h + '"><b>هاپر ' + fa(h) + "</b>" +
               ["y", "n"].map(function (v) { return '<label class="' + v + '"><input type="checkbox" data-hapv="' + v + '"' + (a === v ? " checked" : "") + ' aria-label="دیگ ' + p + " هاپر " + fa(h) + " " + HAPL[v] + '" />' + HAPL[v] + "</label>"; }).join("") +
@@ -7352,7 +7387,6 @@ function initHopper(root) {
           if (nameEl.value.trim()) { nameEl.removeAttribute("aria-invalid"); }
         });
 
-        $("hmeas").addEventListener("input", function (e) { var k = e.target && e.target.dataset ? e.target.dataset.hmeas : ""; if (k) state.meas[k] = e.target.value; });
         function ticks() { return state.ticks[state.type]; }
         function pots(hall, sec) {
           var out = [];
@@ -7386,7 +7420,6 @@ function initHopper(root) {
           root.dataset.mode = state.type;
           $("type").querySelectorAll("button").forEach(function (o) { o.setAttribute("aria-pressed", o === b ? "true" : "false"); });
           $("grid-title").textContent = NAMES[state.type].grid;
-          measBar();
           hideError();
           renderGrid();
         });
@@ -7427,6 +7460,7 @@ function initHopper(root) {
           if (b) ticks()[p] = b; else delete ticks()[p];
           if (state.type === "charge") { if (!b) delete state.ftype[p]; else if (!state.ftype[p] && state.curF) state.ftype[p] = state.curF; }
           if (state.type === "control") [1, 2].forEach(function (h) { if (!(b & h)) { delete state.ap[p + ":" + h]; delete state.apn[p + ":" + h]; } }); // a hopper no longer controlled loses its approval
+          if (state.type === "control") { if (!b) delete state.pm[p]; else if (!pmOf(p) && lastPm) state.pm[p] = lastPm; }
           paint(p);
         }
 
@@ -7439,7 +7473,7 @@ function initHopper(root) {
             [].forEach.call(hb.querySelectorAll("[data-hapv]"), function (x) { x.checked = x.dataset.hapv === hv; });
             hb.className = "x-hap" + (hv ? " is-" + hv : ""); update(); return;
           }
-          if (inp.matches("input[data-hapn]")) return;
+          if (inp.matches("input[data-hapn]") || inp.matches("input[data-hpm]")) return;
           if (!inp.matches("input[data-h]")) return;
           var p = inp.closest(".x-pot").dataset.pot;
           var bit = inp.dataset.h === "1" ? 1 : 2;
@@ -7448,11 +7482,20 @@ function initHopper(root) {
           update();
         });
         grid.addEventListener("input", function (e) {
-          var t = e.target; if (!t.matches || !t.matches("input[data-hapn]")) return;
+          var t = e.target; if (t.matches && t.matches("input[data-hpm]")) { var mp = t.closest(".x-pot").dataset.pot, mv = t.value.trim(); if (mv) { state.pm[mp] = t.value; lastPm = mv; try { localStorage.setItem(HMKEY, mv); } catch (x) {} } else delete state.pm[mp]; return; }
+          if (!t.matches || !t.matches("input[data-hapn]")) return;
           var k = t.closest(".x-pot").dataset.pot + ":" + t.dataset.hapn;
           if (t.value.trim()) state.apn[k] = t.value; else delete state.apn[k];
         });
         grid.addEventListener("click", function (e) {
+          var hs = e.target.closest("[data-hpmsame]");
+          if (hs) { /* «مثل دیگ قبل»: the measurer of the controlled pot before this one */
+            e.preventDefault();
+            var hp2 = hs.closest(".x-pot").dataset.pot, prev = Object.keys(state.ticks.control).filter(function (q) { return Number(q) < Number(hp2) && pmOf(q); }).sort(function (a, b) { return Number(a) - Number(b); }).pop();
+            var hv2 = prev ? pmOf(prev) : lastPm;
+            if (hv2) { state.pm[hp2] = hv2; lastPm = hv2; var hi2 = hs.parentNode.querySelector("[data-hpm]"); if (hi2) hi2.value = hv2; hopSave(); }
+            return;
+          }
           var n = e.target.closest(".x-pot__num");
           if (!n) return;
           var p = n.parentNode.dataset.pot;
@@ -7553,10 +7596,9 @@ function initHopper(root) {
               var t = totals(tk, list);
               lines.push(SEP);
               lines.push("سالن " + HALL_BY_DIGIT[k[0]] + " – سکشن " + fa(k[1]));
-              if (type === "control") lines.push("اندازه‌گیر سکشن " + fa(k[1]) + ": " + (measOf(k[1]) || "—"));
               list.forEach(function (p, n) {
                 var hop = tk[p] === 3 ? "هاپر ۱ و ۲" : tk[p] === 1 ? "هاپر ۱" : "هاپر ۲";
-                lines.push(fa(n + 1) + ") دیگ " + p + " – " + hop + (type === "charge" && state.ftype[p] ? " – " + state.ftype[p] : ""));
+                lines.push(fa(n + 1) + ") دیگ " + p + " – " + hop + (type === "charge" && state.ftype[p] ? " – " + state.ftype[p] : "") + (type === "control" ? " – اندازه‌گیر: " + pmText(p) : ""));
                 if (type === "control") [1, 2].forEach(function (h) { var x = (tk[p] & h) ? hapText(p, h) : ""; if (x) lines.push("   " + (hapOf(p, h) === "n" ? "✗ " : hapOf(p, h) === "y" ? "✓ " : "• ") + "هاپر " + fa(h) + ": " + x); });
               });
               lines.push("جمع سکشن: " + fa(t.pots) + " دیگ، " + fa(t.hops) + " هاپر");
@@ -7569,11 +7611,10 @@ function initHopper(root) {
           });
           $("out").value = lines.join("\n");
           ["charge", "control"].forEach(function (type) {
-            var tk = state.ticks[type], rows = "", gk = "";
+            var tk = state.ticks[type], rows = "";
             Object.keys(tk).sort().forEach(function (p) {
-              if (type === "control" && p.slice(0, 2) !== gk) { gk = p.slice(0, 2); rows += '<tr class="x-msec"><td colspan="3">سالن ' + HALL_BY_DIGIT[gk[0]] + " · سکشن " + fa(gk[1]) + " — اندازه‌گیر: " + esc(measOf(gk[1]) || "—") + "</td></tr>"; }
               var hcell = function (h) { if (!(tk[p] & h)) return "–"; var x = type === "control" ? hapText(p, h) : ""; return "✓" + (x ? '<small class="x-hs' + (hapOf(p, h) === "n" ? " n" : "") + '">' + esc(x) + "</small>" : ""); };
-              rows += '<tr' + (type === "control" && (hapOf(p, 1) === "n" || hapOf(p, 2) === "n") ? ' class="x-hrej"' : "") + '><th scope="row">' + p + '</th><td data-label="هاپر ۱">' + hcell(1) +
+              rows += '<tr' + (type === "control" && (hapOf(p, 1) === "n" || hapOf(p, 2) === "n") ? ' class="x-hrej"' : "") + '><th scope="row">' + p + (type === "control" ? '<small class="x-hs m" data-pm>اندازه‌گیر: ' + esc(pmText(p)) + "</small>" : "") + '</th><td data-label="هاپر ۱">' + hcell(1) +
                 '</td><td data-label="هاپر ۲">' + hcell(2) + "</td></tr>";
             });
             $("sum-" + type).innerHTML = rows || '<tr><td colspan="3" class="muted">موردی ثبت نشده</td></tr>';
@@ -7604,7 +7645,7 @@ function initHopper(root) {
           $("dlnote").hidden = true;
           state.ticks.charge = {};
           state.ticks.control = {};
-          state.ftype = {}; state.ap = {}; state.apn = {};
+          state.ftype = {}; state.ap = {}; state.apn = {}; state.pm = {};
           $("result").hidden = true;
           renderGrid();
           window.scrollTo({ top: 0, behavior: "smooth" });
@@ -7618,15 +7659,15 @@ function initHopper(root) {
           var tk = state.ticks[type];
           return Object.keys(tk).sort(function (a, b) { return Number(a) - Number(b); }).map(function (p) {
             return { pot: p, hall: HALL_BY_DIGIT[p[0]], sec: p[1], h1: !!(tk[p] & 1), h2: !!(tk[p] & 2), ft: type === "charge" ? state.ftype[p] || "" : "",
-              a1: type === "control" && tk[p] & 1 ? hapOf(p, 1) : "", a2: type === "control" && tk[p] & 2 ? hapOf(p, 2) : "", n1: type === "control" && tk[p] & 1 ? hapNote(p, 1) : "", n2: type === "control" && tk[p] & 2 ? hapNote(p, 2) : "" };
+              pm: type === "control" ? pmText(p) : "", a1: type === "control" && tk[p] & 1 ? hapOf(p, 1) : "", a2: type === "control" && tk[p] & 2 ? hapOf(p, 2) : "", n1: type === "control" && tk[p] & 1 ? hapNote(p, 1) : "", n2: type === "control" && tk[p] & 2 ? hapNote(p, 2) : "" };
           });
         }
         function hopSheets() {
           var d = validDate(), name = nameEl.value.trim();
           return ["charge", "control"].map(function (type) {
             var ch = type === "charge";
-            return { name: HOP_NAMES[type], cols: ["تاریخ", "شیفت", "نوبت", "ثبت‌کننده", "سالن", "سکشن", "دیگ", "هاپر ۱", "هاپر ۲"].concat(ch ? ["نوع فلوراید"] : ["هاپر ۱ — تایید", "هاپر ۱ — توضیحات", "هاپر ۲ — تایید", "هاپر ۲ — توضیحات", "اندازه‌گیر سکشن"]), num: [0, 0, 0, 0, 0, 0, 1, 0, 0].concat(ch ? [0] : [0, 0, 0, 0, 0]),
-              rows: hopRows(type).map(function (r) { return [d, state.shift, state.turn, name, r.hall, r.sec, r.pot, r.h1 ? "✓" : "", r.h2 ? "✓" : ""].concat(ch ? [r.ft] : [r.a1 ? HAPL[r.a1] : "", r.n1, r.a2 ? HAPL[r.a2] : "", r.n2, measOf(r.sec) || "—"]); }) };
+            return { name: HOP_NAMES[type], cols: ["تاریخ", "شیفت", "نوبت", "ثبت‌کننده", "سالن", "سکشن", "دیگ", "هاپر ۱", "هاپر ۲"].concat(ch ? ["نوع فلوراید"] : ["هاپر ۱ — تایید", "هاپر ۱ — توضیحات", "هاپر ۲ — تایید", "هاپر ۲ — توضیحات", "اندازه‌گیر"]), num: [0, 0, 0, 0, 0, 0, 1, 0, 0].concat(ch ? [0] : [0, 0, 0, 0, 0]),
+              rows: hopRows(type).map(function (r) { return [d, state.shift, state.turn, name, r.hall, r.sec, r.pot, r.h1 ? "✓" : "", r.h2 ? "✓" : ""].concat(ch ? [r.ft] : [r.a1 ? HAPL[r.a1] : "", r.n1, r.a2 ? HAPL[r.a2] : "", r.n2, r.pm]); }) };
           });
         }
         function hopDoc() {
@@ -7649,19 +7690,18 @@ function initHopper(root) {
             var secs = []; rs.forEach(function (r) { var k = r.hall + "|" + r.sec; if (secs.indexOf(k) < 0) secs.push(k); });
             secs.forEach(function (k, si) {
               var sr = rs.filter(function (r) { return r.hall + "|" + r.sec === k; }), stt = totals(state.ticks[type], sr.map(function (r) { return r.pot; }));
-              var sub = '<div class="x-psub2">سالن ' + Ltr(k.split("|")[0]) + " · سکشن " + fa(k.split("|")[1]) + " — " + fa(stt.pots) + " دیگ، " + fa(stt.hops) + " هاپر" + (ch ? "" : " · اندازه‌گیر: " + esc(measOf(k.split("|")[1]) || "—")) + "</div>";
-              blocks.push({ table: { lead: (si ? "" : HPC + lead) + sub, cols: ["ردیف", "دیگ", "هاپر ۱", "هاپر ۲"].concat(ch ? ["نوع فلوراید"] : ["توضیحات"]),
+              var sub = '<div class="x-psub2">سالن ' + Ltr(k.split("|")[0]) + " · سکشن " + fa(k.split("|")[1]) + " — " + fa(stt.pots) + " دیگ، " + fa(stt.hops) + " هاپر</div>";
+              blocks.push({ table: { lead: (si ? "" : HPC + lead) + sub, cols: ["ردیف", "دیگ", "هاپر ۱", "هاپر ۲"].concat(ch ? ["نوع فلوراید"] : ["اندازه‌گیر", "توضیحات"]),
                 rows: sr.map(function (r, n) {
                   var rej = r.a1 === "n" || r.a2 === "n", c = function (h, cl) { return { h: h, c: (cl || "") + (rej ? " hrej" : "") }; };
                   var nt = [r.h1 && r.n1 ? "هاپر ۱: " + r.n1 : "", r.h2 && r.n2 ? "هاپر ۲: " + r.n2 : ""].filter(Boolean).join("؛ ");
-                  return [c(fa(n + 1), "n"), c(Ltr(r.pot), "p"), c(ch ? (r.h1 ? "✓" : "–") : hcell(r, 1)), c(ch ? (r.h2 ? "✓" : "–") : hcell(r, 2))].concat(ch ? [c(esc(r.ft || "—"))] : [c(esc(nt || "—"), "t")]);
+                  return [c(fa(n + 1), "n"), c(Ltr(r.pot), "p"), c(ch ? (r.h1 ? "✓" : "–") : hcell(r, 1)), c(ch ? (r.h2 ? "✓" : "–") : hcell(r, 2))].concat(ch ? [c(esc(r.ft || "—"))] : [c(esc(r.pm), "t ms"), c(esc(nt || "—"), "t")]);
                 }) } });
             });
           });
           return { wide: false, kicker: "فلوراید", title: "گزارش شارژ و کنترل هاپر فلوراید", info: info, stats: st, blocks: blocks,
             runInfo: fa(hopDash(validDate())) + " · شیفت " + Ltr(state.shift) + " · " + esc(hopDash(state.turn)) };
         }
-        function hopMeasLine() { return "اندازه‌گیر کنترل: " + ["1", "2", "3"].map(function (k) { return "سکشن " + k + " " + (measOf(k) || "—"); }).join("، "); }
         function hopMsg(t) { $("status").textContent = t; }
         function hopBase() { return "fluoride-hopper-" + asciiDate(validDate()) + "-" + (state.shift || "x") + "-" + (TURN_EN[state.turn] || "x"); }
         function hopNote() { $("dlnote").hidden = false; }
@@ -7677,10 +7717,10 @@ function initHopper(root) {
         }
         $("pdf").addEventListener("click", function () { hopPdf(false); });
         $("pdf-share").addEventListener("click", function () { hopPdf(true); });
-        $("xls").addEventListener("click", function () { saveBlob(new Blob(["\ufeff" + xlsXml(hopSheets(), { title: "شارژ و کنترل هاپر فلوراید", date: validDate(), shift: state.shift, turn: state.turn, name: nameEl.value.trim(), extra: [hopMeasLine()] })], { type: "application/vnd.ms-excel;charset=utf-8" }), hopBase() + ".xls", hopNote); });
+        $("xls").addEventListener("click", function () { saveBlob(new Blob(["\ufeff" + xlsXml(hopSheets(), { title: "شارژ و کنترل هاپر فلوراید", date: validDate(), shift: state.shift, turn: state.turn, name: nameEl.value.trim() })], { type: "application/vnd.ms-excel;charset=utf-8" }), hopBase() + ".xls", hopNote); });
         $("xls-share").addEventListener("click", function () {
-          var f = null; try { f = new File(["\ufeff" + xlsXml(hopSheets(), { title: "شارژ و کنترل هاپر فلوراید", date: validDate(), shift: state.shift, turn: state.turn, name: nameEl.value.trim(), extra: [hopMeasLine()] })], hopBase() + ".xls", { type: "application/vnd.ms-excel" }); } catch (e) {}
-          var fb = function () { saveBlob(new Blob(["\ufeff" + xlsXml(hopSheets(), { title: "شارژ و کنترل هاپر فلوراید", date: validDate(), shift: state.shift, turn: state.turn, name: nameEl.value.trim(), extra: [hopMeasLine()] })]), hopBase() + ".xls", hopNote); };
+          var f = null; try { f = new File(["\ufeff" + xlsXml(hopSheets(), { title: "شارژ و کنترل هاپر فلوراید", date: validDate(), shift: state.shift, turn: state.turn, name: nameEl.value.trim() })], hopBase() + ".xls", { type: "application/vnd.ms-excel" }); } catch (e) {}
+          var fb = function () { saveBlob(new Blob(["\ufeff" + xlsXml(hopSheets(), { title: "شارژ و کنترل هاپر فلوراید", date: validDate(), shift: state.shift, turn: state.turn, name: nameEl.value.trim() })]), hopBase() + ".xls", hopNote); };
           if (sharable([f])) navigator.share({ files: [f], title: hopBase() + ".xls" }).then(function () { hopMsg("فایل به اشتراک گذاشته شد."); }, function (err) { if (err && err.name === "AbortError") return; hopMsg(NOSHARE); fb(); });
           else { hopMsg(NOSHARE); fb(); }
         });
@@ -7690,11 +7730,8 @@ function initHopper(root) {
         var HKEY = "aluma-web-hopper-v1", hopT = 0;
         function hopSaveNow() {
           try {
-            localStorage.setItem(HKEY, JSON.stringify({ h: { "h-name": nameEl.value.trim(), "h-date": validDate(), "h-shift": state.shift, "h-turn": state.turn, "h-hall": state.hall, "h-sec": state.section }, d: { type: state.type, ticks: state.ticks, ftype: state.ftype, curF: state.curF, ap: state.ap, apn: state.apn, meas: state.meas } }));
+            localStorage.setItem(HKEY, JSON.stringify({ h: { "h-name": nameEl.value.trim(), "h-date": validDate(), "h-shift": state.shift, "h-turn": state.turn, "h-hall": state.hall, "h-sec": state.section }, d: { type: state.type, ticks: state.ticks, ftype: state.ftype, curF: state.curF, ap: state.ap, apn: state.apn, pm: state.pm } }));
             if (nameEl.value.trim()) localStorage.setItem("aluma-web-name", nameEl.value.trim());
-            var lm = {}; try { lm = JSON.parse(localStorage.getItem(HMKEY) || "{}") || {}; } catch (e) {}
-            var ch = false; ["1", "2", "3"].forEach(function (k) { var v = measOf(k); if (v && lm[k] !== v) { lm[k] = v; ch = true; } });
-            if (ch) localStorage.setItem(HMKEY, JSON.stringify(lm));
           } catch (e) {}
         }
         function hopSave() { clearTimeout(hopT); hopT = setTimeout(hopSaveNow, 250); }
@@ -7712,16 +7749,17 @@ function initHopper(root) {
               state.ticks = { charge: (s.d.ticks && s.d.ticks.charge) || {}, control: (s.d.ticks && s.d.ticks.control) || {} };
               state.ftype = s.d.ftype || {};
               state.ap = s.d.ap && typeof s.d.ap === "object" ? s.d.ap : {}; state.apn = s.d.apn && typeof s.d.apn === "object" ? s.d.apn : {}; // records before 2026-12-29 have neither
-              var sm = s.d.meas && typeof s.d.meas === "object" ? s.d.meas : {}; // records before 2026-12-30 have none → «—»
-              state.meas = { "1": String(sm["1"] || ""), "2": String(sm["2"] || ""), "3": String(sm["3"] || "") };
+              state.pm = s.d.pm && typeof s.d.pm === "object" ? s.d.pm : {}; // records before 2026-12-30 have none → «—»
+              var sm = s.d.meas && typeof s.d.meas === "object" ? s.d.meas : {}; // first version: one measurer per section → its controlled pots
+              Object.keys(state.ticks.control).forEach(function (p) { var v = String(sm[p.charAt(1)] || "").trim(); if (v && !pmOf(p)) state.pm[p] = v; });
+              Object.keys(state.pm).sort().forEach(function (p) { if (pmOf(p)) lastPm = pmOf(p); });
               if (s.d.curF) { state.curF = s.d.curF; $("ftype").querySelectorAll("button").forEach(function (o) { o.setAttribute("aria-pressed", o.dataset.v === s.d.curF ? "true" : "false"); }); }
               if (s.d.type === "control") { var tb = $("type").querySelector('button[data-v="control"]'); if (tb) tb.click(); }
             }
             renderGrid();
           }
           if (!nameEl.value) nameEl.value = localStorage.getItem("aluma-web-name") || "";
-          if (!s) { var lm = {}; try { lm = JSON.parse(localStorage.getItem(HMKEY) || "{}") || {}; } catch (e) {} ["1", "2", "3"].forEach(function (k) { state.meas[k] = typeof lm[k] === "string" ? lm[k] : ""; }); }
-          measFill(); measBar();
+          if (!lastPm) lastPm = devPm();
         })();
         root.addEventListener("change", hopSave); root.addEventListener("click", hopSave); root.addEventListener("input", hopSave);
 
