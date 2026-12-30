@@ -1655,7 +1655,7 @@ var FONT={"a400": "d09GMgABAAAAAFJgABAAAAAA1AgAAFH+AAEAAAAAAAAAAAAAAAAAAAAAAAAAA
 var AVoice=(()=>{var W=Object.defineProperty;var ae=Object.getOwnPropertyDescriptor;var de=Object.getOwnPropertyNames;var ce=Object.prototype.hasOwnProperty;var ge=(e,t)=>{for(var i in t)W(e,i,{get:t[i],enumerable:!0})},me=(e,t,i,n)=>{if(t&&typeof t=="object"||typeof t=="function")for(let u of de(t))!ce.call(e,u)&&u!==i&&W(e,u,{get:()=>t[u],enumerable:!(n=ae(t,u))||n.enumerable});return e};var fe=e=>me(W({},"__esModule",{value:!0}),e);var We={};ge(We,{continuesNumber:()=>Z,endsMidNumber:()=>le,endsWithDecimalPoint:()=>ne,isLoneDigit:()=>ee,joinNumberPhrases:()=>J,normalizeFa:()=>R,parseNumbers:()=>ue,parseVoiceUtterance:()=>oe});var H={};"\u06F0\u06F1\u06F2\u06F3\u06F4\u06F5\u06F6\u06F7\u06F8\u06F9".split("").forEach((e,t)=>H[e]=String(t));"\u0660\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668\u0669".split("").forEach((e,t)=>H[e]=String(t));function R(e){let t=String(e!=null?e:"");return t=t.replace(/[۰-۹٠-٩]/g,i=>{var n;return(n=H[i])!=null?n:i}),t=t.replace(/[يى]/g,"\u06CC").replace(/ك/g,"\u06A9").replace(/ة/g,"\u0647").replace(/[أإ]/g,"\u0627").replace(/ؤ/g,"\u0648").replace(/[\u064B-\u065F\u0670\u0640]/g,"").replace(/[\u200C\u200D\u200E\u200F\u00A0\u2009\u202F]/g," "),t=t.replace(/(^|[\s(=:،,])[-−–]\s?(?=\d)/g,"$1 \u0645\u0646\u0641\u06CC "),t=t.replace(/(\d)\s*٫\s*(\d)/g,"$1.$2").replace(/(\d) \. ?(\d)/g,"$1.$2"),t=t.replace(/٫/g,".").replace(/(\d)٬(?=\d{3})/g,"$1"),t=t.replace(/(^|[^\d.,،])(\d+)[،,](\d{1,2})(?![\d,،])/g,"$1$2.$3"),t=t.replace(/(\d),(?=\d{3}(?!\d))/g,"$1"),t=t.replace(/(^|[^\d:])(\d{1,3}):(\d{1,3})(?![\d:])/g,"$1$2.$3"),t=t.replace(/(^|[^\d/])(\d+)\/(\d+)(?![\d/])/g,"$1$2.$3"),t=t.toLowerCase(),t=t.replace(/([a-z])(\d)/g,"$1 $2").replace(/(\d)([a-z\u0600-\u06FF])/g,"$1 $2").replace(/([\u0600-\u06FF])(\d)/g,"$1 $2"),t=t.replace(/[،,؛;!؟?:]/g," , ").replace(/\.(?!\d)/g," , ").replace(/(^|[^\d])\.(\d)/g,"$1 0.$2"),t=t.replace(/[«»"'()[\]{}]/g," "),t.replace(/\s+/g," ").trim()}var f=new Map,g=(e,t,...i)=>i.forEach(n=>f.set(n,{v:e,k:t}));g(0,"zero","\u0635\u0641\u0631","zero");g(1,"unit","\u06CC\u06A9","\u06CC\u0647","\u06CC\u06A9\u06CC","\u06CC\u0643","one");g(2,"unit","\u062F\u0648","two");g(3,"unit","\u0633\u0647","three");g(4,"unit","\u0686\u0647\u0627\u0631","\u0686\u0627\u0631","four");g(5,"unit","\u067E\u0646\u062C","\u067E\u0646\u0686","five");g(6,"unit","\u0634\u0634","\u0634\u06CC\u0634","six");g(7,"unit","\u0647\u0641\u062A","\u0647\u0641","seven");g(8,"unit","\u0647\u0634\u062A","\u0647\u0634","eight");g(9,"unit","\u0646\u0647","nine");g(10,"teen","\u062F\u0647","ten");g(11,"teen","\u06CC\u0627\u0632\u062F\u0647","\u06CC\u0627\u0632\u0647");g(12,"teen","\u062F\u0648\u0627\u0632\u062F\u0647","\u062F\u0648\u0627\u0632\u0647");g(13,"teen","\u0633\u06CC\u0632\u062F\u0647","\u0633\u06CC\u0632\u0647");g(14,"teen","\u0686\u0647\u0627\u0631\u062F\u0647","\u0686\u0627\u0631\u062F\u0647","\u0686\u0627\u0631\u062F");g(15,"teen","\u067E\u0627\u0646\u0632\u062F\u0647","\u067E\u0648\u0646\u0632\u062F\u0647","\u067E\u0648\u0646\u0632\u0647","\u067E\u0627\u0646\u0632\u0647");g(16,"teen","\u0634\u0627\u0646\u0632\u062F\u0647","\u0634\u0648\u0646\u0632\u062F\u0647","\u0634\u0648\u0646\u0632\u0647","\u0634\u0627\u0646\u0632\u0647");g(17,"teen","\u0647\u0641\u062F\u0647","\u0647\u06CC\u0641\u062F\u0647","\u0647\u06CC\u0648\u062F\u0647");g(18,"teen","\u0647\u062C\u062F\u0647","\u0647\u06CC\u062C\u062F\u0647","\u0647\u0698\u062F\u0647","\u0647\u06CC\u0698\u062F\u0647");g(19,"teen","\u0646\u0648\u0632\u062F\u0647","\u0646\u0648\u0632\u0647");g(20,"tens","\u0628\u06CC\u0633\u062A","\u0628\u06CC\u0633","twenty");g(30,"tens","\u0633\u06CC","thirty");g(40,"tens","\u0686\u0647\u0644","\u0686\u0644","forty");g(50,"tens","\u067E\u0646\u062C\u0627\u0647","\u067E\u0646\u062C\u0627","fifty");g(60,"tens","\u0634\u0635\u062A","\u0634\u0633\u062A","\u0634\u06CC\u0635\u062A","sixty");g(70,"tens","\u0647\u0641\u062A\u0627\u062F","seventy");g(80,"tens","\u0647\u0634\u062A\u0627\u062F","eighty");g(90,"tens","\u0646\u0648\u062F","ninety");g(100,"hundred","\u0635\u062F","\u06CC\u06A9\u0635\u062F","\u0633\u062F","\u06CC\u06A9\u0633\u062F","\u0635\u062A","hundred");g(200,"hundred","\u062F\u0648\u06CC\u0633\u062A","\u062F\u0648\u06CC\u0633","\u062F\u06CC\u0648\u06CC\u0633\u062A","\u062F\u0648\u0635\u062F","\u062F\u0648\u0633\u062F","\u062F\u0648\u06CC\u0635\u062F","\u062F\u06CC\u0633\u062A");g(300,"hundred","\u0633\u06CC\u0635\u062F","\u0633\u06CC\u0633\u062F","\u0633\u0635\u062F","\u0633\u0633\u062F","\u0633\u0647\u0635\u062F","\u0633\u0647\u0633\u062F","\u0633\u06CC\u0635\u062A");g(400,"hundred","\u0686\u0647\u0627\u0631\u0635\u062F","\u0686\u0627\u0631\u0635\u062F","\u0686\u0647\u0627\u0631\u0633\u062F","\u0686\u0627\u0631\u0633\u062F","\u0686\u0647\u0627\u0631\u0635\u062A","\u0686\u0627\u0631\u0635\u062A");g(500,"hundred","\u067E\u0627\u0646\u0635\u062F","\u067E\u0648\u0646\u0635\u062F","\u067E\u0627\u0646\u0633\u062F","\u067E\u0648\u0646\u0633\u062F","\u067E\u0646\u0635\u062F","\u067E\u0646\u062C\u0635\u062F","\u067E\u0646\u0633\u062F","\u067E\u0648\u0646\u0635\u062A","\u067E\u0627\u0646\u0635\u062A");g(600,"hundred","\u0634\u0634\u0635\u062F","\u0634\u06CC\u0634\u0635\u062F","\u0634\u06CC\u0635\u062F","\u0634\u0634\u0633\u062F","\u0634\u06CC\u0634\u0633\u062F","\u0634\u06CC\u0634\u0635\u062A","\u0634\u0634\u0635\u062A");g(700,"hundred","\u0647\u0641\u062A\u0635\u062F","\u0647\u0641\u0635\u062F","\u0647\u0641\u062A\u0633\u062F","\u0647\u0641\u0633\u062F","\u0647\u0641\u0635\u062A","\u0647\u0641\u062A\u0635\u062A");g(800,"hundred","\u0647\u0634\u062A\u0635\u062F","\u0647\u0634\u0635\u062F","\u0647\u0634\u062A\u0633\u062F","\u0647\u0634\u0633\u062F","\u0647\u0634\u0635\u062A","\u0647\u0634\u062A\u0635\u062A");g(900,"hundred","\u0646\u0647\u0635\u062F","\u0646\u0647\u0633\u062F","\u0646\u0648\u0635\u062F","\u0646\u0647\u0635\u062A","\u0646\u0648\u0633\u062F","\u0646\u0647\u0632\u0627\u062F");g(1e3,"scale","\u0647\u0632\u0627\u0631","\u06CC\u06A9\u0647\u0632\u0627\u0631","\u0647\u0632\u0627","thousand");g(1e6,"scale","\u0645\u06CC\u0644\u06CC\u0648\u0646","\u0645\u0644\u06CC\u0648\u0646","million");g(1e9,"scale","\u0645\u06CC\u0644\u06CC\u0627\u0631\u062F","billion");var w=new Set(["\u0645\u0645\u06CC\u0632","\u0627\u0639\u0634\u0627\u0631","\u0645\u0645\u06CC\u0632\u0647","\u0646\u0642\u0637\u0647","\u0645\u0645\u06CC\u0636","\u0645\u0645\u06CC\u0632\u06CC","\u0645\u06CC\u0645\u06CC\u0632","\u0645\u0645\u06CC\u0632\u0648","\u0627\u0639\u0634\u0627\u0631\u06CC","\u0645\u0645\u06CC\u0633","point","\u067E\u0648\u06CC\u0646\u062A","dot","\u0645\u06CC\u0632","\u0645\u0648\u0645\u06CC\u0632","\u0645\u0639\u0645\u06CC\u0632","\u0645\u0645\u06CC\u0630","\u0645\u0645\u06CC\u0638","\u0645\u0645\u06CC\u0636\u0647","\u0645\u0648\u0645\u06CC\u0636","\u0646\u0645\u06CC\u0632","\u0645\u0645\u06CC\u0631","\u0627\u0639\u0634\u0627\u0631\u0647","\u0645\u0645\u06CC\u0632\u0634","\u0645\u0645\u06CC","\u0645\u0648\u0645\u06CC","\u0646\u0645\u06CC\u0633","\u0645\u0648\u0646\u06CC\u0633","momayez","momayyez","momayiz","momaiez","mommayez"]),he=new Set(["\u0641\u0627\u0635\u0644\u0647"]),N={\u062F\u0647\u0645:1,\u0635\u062F\u0645:2,\u0647\u0632\u0627\u0631\u0645:3,\u062F\u0647\u200C\u0647\u0632\u0627\u0631\u0645:4},S=new Set(["\u0646\u06CC\u0645","\u0646\u06CC\u0645\u0647","half"]),C=new Set(["\u0631\u0628\u0639"]),j=new Set(["\u0645\u0646\u0641\u06CC","minus","\u0645\u0646\u0647\u0627"]),Y=new Set(["\u062A\u0627","\u062F\u0648\u0646\u0647","\u0639\u062F\u062F"]),p="\u0648";function Z(e){let t=E(e),i=t[0];if(!i)return!1;if(w.has(i)&&t.length>1)return f.has(t[1])||/^\d/.test(t[1]);if(i===p){let u=t[1];return!!u&&(f.has(u)||/^\d+$/.test(u)||S.has(u)||C.has(u))}if((S.has(i)||C.has(i))&&t.length===1)return!0;let n=y(t,0);return!!n&&!n.endsWithScale&&N[t[n.end]]!==void 0&&n.end+1===t.length&&n.value<10**N[t[n.end]]}function J(e,t){return`${String(e!=null?e:"").trim()} ${String(t!=null?t:"").trim()}`.trim()}function ee(e){let t=E(e).filter(i=>i!==",");return t.length===1&&I(t[0])!==null&&t[0]!=="\u0635\u0641\u0631"&&t[0]!=="0"}function ne(e){var i;let t=R(e).split(" ");return w.has((i=t[t.length-1])!=null?i:"")}var L=new Set([...f.keys(),...w,...Object.keys(N),...S,...C,...Y,p]);function pe(e){if(L.has(e)||!/^[\u0600-\u06FF]+$/.test(e)||e.length<3)return null;let t=e.length,i=o=>f.has(o)||o===p?1:1.4,n=new Array(t+1).fill(null),u=new Array(t+1).fill(1/0);n[0]=[],u[0]=0;for(let o=0;o<t;o++)if(n[o])for(let d=o+1;d<=t;d++){let m=e.slice(o,d);if(!L.has(m))continue;let b=u[o]+i(m);b<u[d]-1e-9&&(u[d]=b,n[d]=[...n[o],m])}let r=n[t];return r&&r.length>1?r:null}var A=new Set(["\u0635\u062F","\u0633\u062F","\u0635\u062A"]),G={\u0633\u06CC:"\u0633\u06CC\u0635\u062F",\u0633:"\u0633\u06CC\u0635\u062F",\u0633\u0647:"\u0633\u06CC\u0635\u062F",\u067E\u0627\u0646:"\u067E\u0627\u0646\u0635\u062F",\u067E\u0648\u0646:"\u067E\u0627\u0646\u0635\u062F",\u067E\u0646:"\u067E\u0627\u0646\u0635\u062F",\u0646\u0648:"\u0646\u0647\u0635\u062F",\u0634\u06CC:"\u0634\u0634\u0635\u062F",\u0647\u0641:"\u0647\u0641\u062A\u0635\u062F",\u0647\u0634:"\u0647\u0634\u062A\u0635\u062F",\u0686\u0627\u0631:"\u0686\u0647\u0627\u0631\u0635\u062F",\u0686\u0647\u0627\u0631:"\u0686\u0647\u0627\u0631\u0635\u062F",\u062F\u0648:"\u062F\u0648\u06CC\u0633\u062A"};function te(e){var i,n;let t=[];for(let u=0;u<e.length;u++){let r=e[u],o=e[u+1],d=e[u+2];if(r==="and"){t.push(p);continue}if((r==="\u0633\u06CC"||r==="\u0633")&&A.has(o!=null?o:"")){t.push("\u0633\u06CC\u0635\u062F"),u+=1;continue}if((r==="\u0633\u06CC"||r==="\u0633")&&o===p&&A.has(d!=null?d:"")&&!f.has((i=t[t.length-1])!=null?i:"")){t.push("\u0633\u06CC\u0635\u062F"),u+=2;continue}if(G[r]&&!f.has(r)&&A.has(o!=null?o:"")){t.push(G[r]),u+=1;continue}if(r==="\u062F\u0648"&&(o==="\u06CC\u0633\u062A"||o==="\u06CC\u06CC\u0633\u062A"||o==="\u06CC\u0633")){t.push("\u062F\u0648\u06CC\u0633\u062A"),u+=1;continue}if(/^\d$/.test(r)&&r!=="0"&&A.has(o!=null?o:"")){t.push(String(Number(r)*100)),u+=1;continue}if(r==="30"&&A.has(o!=null?o:"")){t.push("300"),u+=1;continue}if(/^\d$/.test(r)&&r!=="0"&&(o==="100"||o==="1000")&&!/^\d/.test((n=t[t.length-1])!=null?n:"")){t.push(String(Number(r)*Number(o))),u+=1;continue}t.push(r)}return t}function E(e,t={}){return re(e,t).toks}function re(e,t={}){let i=be(e);if(t.asrRepair===!1)return{toks:i,repairs:0};let n=xe(i);return n.repairs?{toks:te(n.toks),repairs:n.repairs}:{toks:i,repairs:0}}function be(e){var i;let t=[];for(let n of R(e).split(" ")){if(!n)continue;let u=pe(n);for(let r of u!=null?u:[n])w.has(r)&&w.has((i=t[t.length-1])!=null?i:"")||t.push(r)}for(let n=1;n<t.length-1;n++)he.has(t[n])&&D(t[n-1])&&D(t[n+1])&&(t[n]="\u0645\u0645\u06CC\u0632");return te(t)}var D=e=>!!e&&(/^\d+(?:\.\d+)?$/.test(e)||f.has(e)),T=new Set(["\u0645\u06CC","\u0645\u0632","\u0646\u0632","\u0646\u06CC\u0632","\u0645\u06CC\u0633","\u0645\u0627\u0632","\u0645\u0627\u0645\u06CC\u0632","\u0646\u0645\u06CC","\u0648\u0645\u06CC","\u0622","\u0645\u0627\u0647","\u0645","\u0627\u06CC","\u0645\u0648\u0645\u06CC\u0633","\u0645\u0645\u06CC\u0632\u0648","\u0645\u0633","\u0645\u06CC\u0632\u0648"]),B={\u0635\u0641\u0634:["\u0635\u0641\u0631","\u0634\u0634"],\u0635\u0641\u0633\u0647:["\u0635\u0641\u0631","\u0633\u0647"],\u0635\u0633\u0647:["\u0635\u0641\u0631","\u0633\u0647"],\u0635\u0641\u062F\u0648:["\u0635\u0641\u0631","\u062F\u0648"],\u0635\u0641\u06CC\u06A9:["\u0635\u0641\u0631","\u06CC\u06A9"],\u0635\u0641\u062D:["\u0635\u0641\u0631"],\u0635\u0641\u0641\u0631:["\u0635\u0641\u0631"],\u0635\u0641\u0631\u0647:["\u0635\u0641\u0631"],\u0635\u0641\u0631\u0648:["\u0635\u0641\u0631"],\u0645\u06CC\u0633\u0647:["\u0645\u0645\u06CC\u0632","\u0633\u0647"],\u0645\u06CC\u0632\u0633\u0647:["\u0645\u0645\u06CC\u0632","\u0633\u0647"],\u0633\u0645\u06CC\u0632:["\u0633\u0647","\u0645\u0645\u06CC\u0632"],\u0633\u0645\u06CC:["\u0633\u0647","\u0645\u0645\u06CC\u0632"]},_=new Set(["\u0635\u0641","\u0635","\u0633\u0641\u0631"]),ve=["\u0645\u0627\u0645\u06CC\u0632","\u0645\u06CC\u0632","\u0627\u0645\u06CC","\u0645\u06CC\u0646","\u0645\u06CC\u0633","\u0645\u06CC","\u0645\u0632","\u0632"],we=new Set(["zero","unit","teen","tens","hundred"]),F=e=>!!e&&(f.has(e)||/^\d+(?:\.\d+)?$/.test(e)||_.has(e));function xe(e){var o,d,m,b,h,$;let t=0,i=[];for(let s=0;s<e.length;s++){let c=e[s],a=B[c];if(a&&(F(e[s-1])||F(e[s+1])||w.has((o=e[s-1])!=null?o:"")||a.length>1)){i.push(...a),t++;continue}if(!f.has(c)&&!w.has(c)&&(F(e[s+1])||B[(d=e[s+1])!=null?d:""])){let l=ve.find(v=>c.length>v.length&&c.endsWith(v)&&f.has(c.slice(0,-v.length))&&we.has(f.get(c.slice(0,-v.length)).k));if(l){i.push(c.slice(0,-l.length),"\u0645\u0645\u06CC\u0632"),t++;continue}}i.push(c)}i=i.map((s,c)=>{if(!_.has(s))return s;let a=l=>!!l&&(f.has(l)||/^\d/.test(l)||w.has(l)||T.has(l)||_.has(l));return a(i[c-1])||a(i[c+1])?(t++,"\u0635\u0641\u0631"):s});let n=s=>D(i[s]),u=s=>D(i[s])&&i[s]!==p,r=[];for(let s=0;s<i.length;s++){let c=i[s],a=r[r.length-1],l=D(a);if(l&&T.has(c)&&i[s+1]==="\u0628\u06CC\u0633\u062A"&&u(s+2)){r.push("\u0645\u0645\u06CC\u0632"),t++,s++;continue}if(c==="\u0628\u06CC\u0633\u062A"&&l&&!/^\d/.test(a)&&["unit","teen","tens","zero"].includes((b=(m=f.get(a))==null?void 0:m.k)!=null?b:"")&&u(s+1)&&i[s+1]!=="\u0628\u06CC\u0633\u062A"){r.push("\u0645\u0645\u06CC\u0632"),t++;continue}if(T.has(c)&&l&&u(s+1)){r.push("\u0645\u0645\u06CC\u0632"),t++;continue}if(c===p&&l&&(w.has((h=i[s+1])!=null?h:"")||T.has(($=i[s+1])!=null?$:""))&&u(s+2)){r.push("\u0645\u0645\u06CC\u0632"),t++,s++;continue}if((c==="\u0632\u062F\u0645"||c==="\u0633\u062F\u0645")&&l){r.push("\u0635\u062F\u0645"),t++;continue}r.push(c)}return{toks:r,repairs:t}}var ie=e=>!!e&&/^\d+$/.test(e),Se=e=>!!e&&/^\d*\.\d+$/.test(e);function P(e){if(e===0)return 1/0;let t=1;for(;e%(t*10)===0;)t*=10;return t}function K(e,t,i,n=!1){if(e.zero)return null;let u=e.seg>0?e.segCap:e.lastScale;if(ie(t)){let d=Number(t);if(!e.any)return d>=1e3?{...e,total:d,seg:0,segCap:1/0,lastScale:P(d),any:!0,digits:!0,endsWithScale:null}:{...e,seg:d,segCap:P(d),any:!0,digits:!0,endsWithScale:null};if(!i||d===0||!(d<u))return null;if(d>=1e3)return{...e,total:e.total+e.seg+d,seg:0,segCap:1/0,lastScale:P(d),digits:!0,endsWithScale:null};let m=e.seg+d;return{...e,seg:m,segCap:P(m),digits:!0,endsWithScale:null}}let r=f.get(t);if(!r)return null;if(r.k==="zero")return e.any?null:{...e,any:!0,zero:!0};if(r.k==="scale"){if(!(r.v<e.lastScale))return null;if(!e.any)return{...e,total:r.v,lastScale:r.v,any:!0,endsWithScale:r.v};if(e.seg===0)return null;let d=e.seg*r.v;return{...e,total:e.total+d,seg:0,segCap:1/0,lastScale:r.v,endsWithScale:r.v}}if((t==="\u0635\u062F"||t==="\u0633\u062F"||t==="\u0635\u062A")&&e.any&&e.seg>0&&e.seg<10&&e.segCap===1)return{...e,seg:e.seg*100,segCap:100,endsWithScale:null};if(!e.any)return{...e,seg:r.v,segCap:r.k==="teen"?1:P(r.v),any:!0,endsWithScale:null};if((e.digits||n)&&!i||!(r.v<u))return null;let o=e.seg+r.v;return{...e,seg:o,segCap:r.k==="teen"?1:P(o),endsWithScale:null}}function y(e,t,i={}){var o;let n={total:0,seg:0,segCap:1/0,lastScale:1/0,any:!1,zero:!1,endsWithScale:null,digits:!1},u=t,r=[];for(;u<e.length;){let d=e[u];if(d===p&&n.any){let b=e[u+1];if(b===void 0)break;let h=K(n,b,!0,i.strict);if(!h)break;r.push({at:u,before:n.total+n.seg}),n=h,u+=2;continue}let m=K(n,d,!1,i.strict);if(!m)break;n=m,u++}return n.any?(Y.has((o=e[u])!=null?o:"")&&e[u]==="\u062A\u0627"&&u++,{value:n.total+n.seg,end:u,joins:r,endsWithScale:n.endsWithScale,digits:n.digits}):null}function M(e,t,i){let n=N[e[t]];return n&&i.length<=n?{digits:i.padStart(n,"0"),end:t+1}:{digits:i,end:t}}function Ne(e,t){var u;let i=f.get((u=e[t])!=null?u:"");if(!i||i.k!=="unit"&&i.k!=="zero")return!1;let n=e[t+1];return n!=="\u0635\u062F"&&n!=="\u0633\u062F"&&n!==p&&!k(n)}function O(e,t){var d,m,b;let i="",n=t;for(;e[n]==="\u0635\u0641\u0631"||e[n]==="0";)i+="0",n++;if(i&&e[n]===p&&((m=f.get((d=e[n+1])!=null?d:""))==null?void 0:m.k)==="unit"&&!k(e[n+2])&&n++,ie(e[n]))return{digits:i+e[n],end:n+1};let u=[],r=n;for(;r<e.length;){let h=f.get(e[r]);if(h&&h.k==="unit"&&e[r+1]!=="\u0635\u062F"&&e[r+1]!=="\u0633\u062F"&&!(u.length>0&&e[r+1]===p))u.push(String(h.v)),r++;else if(h&&h.k==="zero"&&u.length>0&&u.length<3&&!k(e[r+1])&&!f.has((b=e[r+1])!=null?b:"")){u.push("0"),r++;break}else if(h&&h.k==="zero"&&u.length>0&&u.length<5&&Ne(e,r+1))u.push("0"),r++;else break}if(u.length>=2)return{digits:i+u.join(""),end:r};let o=y(e,n);return o&&!o.endsWithScale?{digits:i+String(o.value),end:o.end}:i?{digits:i,end:n}:null}var $e=e=>{let t=String(e),i=t.indexOf(".");return i<0?0:t.length-i-1},ke=(e,t)=>Number(e.toFixed(Math.min(10,Math.max(0,t)))),Pe={\u0645\u06CC\u0644\u06CC\u0648\u0644\u062A:{hint:"milli",unit:"mV"},mv:{hint:"milli",unit:"mV"},\u0645\u06CC\u0644\u06CC\u0622\u0645\u067E\u0631:{hint:"milli",unit:"mA"},ma:{hint:"milli",unit:"mA"},\u0645\u06CC\u0644\u06CC\u0645\u062A\u0631:{hint:"milli",unit:"mm"},\u0645\u06CC\u0644:{hint:"milli",unit:"mm"},mm:{hint:"milli",unit:"mm"},\u0645\u06CC\u0644\u06CC:{hint:"milli"},\u06A9\u06CC\u0644\u0648\u0622\u0645\u067E\u0631:{hint:"kilo",unit:"kA"},ka:{hint:"kilo",unit:"kA"},\u06A9\u06CC\u0644\u0648\u06AF\u0631\u0645:{hint:"base",unit:"kg"},kg:{hint:"base",unit:"kg"},\u06A9\u06CC\u0644\u0648:{hint:"base",unit:"kg"},\u062A\u0646:{hint:"base",unit:"t"},\u0648\u0644\u062A:{hint:"base",unit:"V"},v:{hint:"base",unit:"V"},\u0622\u0645\u067E\u0631:{hint:"base",unit:"A"},\u0627\u0645\u067E\u0631:{hint:"base",unit:"A"},a:{hint:"base",unit:"A"},\u062F\u0631\u062C\u0647:{hint:"base",unit:"C"},\u0633\u0627\u0646\u062A:{hint:"base",unit:"cm"},\u0633\u0627\u0646\u062A\u06CC:{hint:"base",unit:"cm"},\u0633\u0627\u0646\u062A\u06CC\u0645\u062A\u0631:{hint:"base",unit:"cm"},cm:{hint:"base",unit:"cm"},\u0645\u062A\u0631:{hint:"base",unit:"m"},\u06AF\u0631\u0645:{hint:"base",unit:"g"},\u062F\u0631\u0635\u062F:{hint:"percent",unit:"%"},"%":{hint:"percent",unit:"%"}},ye={"\u0645\u06CC\u0644\u06CC \u0648\u0644\u062A":{hint:"milli",unit:"mV"},"\u0645\u06CC\u0644\u06CC \u0622\u0645\u067E\u0631":{hint:"milli",unit:"mA"},"\u0645\u06CC\u0644\u06CC \u0627\u0645\u067E\u0631":{hint:"milli",unit:"mA"},"\u0645\u06CC\u0644\u06CC \u0645\u062A\u0631":{hint:"milli",unit:"mm"},"\u06A9\u06CC\u0644\u0648 \u0622\u0645\u067E\u0631":{hint:"kilo",unit:"kA"},"\u06A9\u06CC\u0644\u0648 \u0627\u0645\u067E\u0631":{hint:"kilo",unit:"kA"},"\u06A9\u06CC\u0644\u0648 \u0648\u0644\u062A":{hint:"kilo",unit:void 0},"\u06A9\u06CC\u0644\u0648 \u06AF\u0631\u0645":{hint:"base",unit:"kg"},"\u0633\u0627\u0646\u062A\u06CC \u0645\u062A\u0631":{hint:"base",unit:"cm"},"\u062F\u0631\u062C\u0647 \u0633\u0627\u0646\u062A\u06CC\u06AF\u0631\u0627\u062F":{hint:"base",unit:"C"},"\u062F\u0631\u062C\u0647 \u0633\u0644\u0633\u06CC\u0648\u0633":{hint:"base",unit:"C"},"\u062F\u0631\u062C\u0647 \u0633\u0627\u0646\u062A\u06CC":{hint:"base",unit:"C"}};function z(e,t){var r;let i=e[t];if(!i)return{end:t};let n=ye[`${i} ${(r=e[t+1])!=null?r:""}`];if(n)return{...n,end:t+2};let u=Pe[i];return u?{...u,end:t+1}:{end:t}}function I(e){if(!e)return null;if(/^\d$/.test(e))return e;let t=f.get(e);return t&&(t.k==="unit"||t.k==="zero")?String(t.v):null}var k=e=>{var t;return!!e&&(e===p||e==="\u0635\u062F"||e==="\u0633\u062F"||w.has(e)||N[e]!==void 0||S.has(e)||((t=f.get(e))==null?void 0:t.k)==="scale")};function Ie(e,t,i){if(i!=="auto"&&i<=0)return null;let n=t,u="";for(;n<e.length;){let r=I(e[n]);if(r===null)break;u+=r,n++}if(k(e[n])&&u.length>0&&(u=u.slice(0,-1),n--),i==="auto"){if(!(u.length>=4||u.length===3&&u.slice(1).includes("0")))return null}else if(u.length<Math.max(2,i))return null;return{value:Number(u),digits:u,end:n}}function se(e){let t=[];for(let i of e){let n=t[t.length-1];if(n!==void 0&&/^\d+$/.test(n)&&/^\d+$/.test(i)&&!/^0/.test(n)){let u=Number(n),r=Number(i);if(/^0+$/.test(i)&&n.length<=3&&n.length+i.length<=4){t[t.length-1]=n+i;continue}if(n.length===1&&(i==="100"||i==="1000")){t[t.length-1]=String(u*r);continue}if(n.length===1&&i.length===2&&!/^0/.test(i)){t[t.length-1]=n+i;continue}if(n.length<=3&&i.length===3){t[t.length-1]=n+i;continue}if(r>0&&u>0&&r<P(u)&&!/^0/.test(i)){t[t.length-1]=String(u+r);continue}}t.push(i)}return t}function V(e,t,i={}){var h,$;let n=t,u=!1;j.has(e[n])&&(u=!0,n++);let r,o=0;if(i.pairDecimal){let s=I(e[n]),c=I(e[n+1]);if(s!==null&&c!==null&&I(e[n+2])===null&&!k(e[n+2])&&(!/^\d/.test(e[n])||/^\d$/.test(e[n]))&&(!/^\d/.test(e[n+1])||/^\d$/.test(e[n+1]))){let a=z(e,n+2);return{value:u?-+`${s}.${c}`:+`${s}.${c}`,start:t,end:a.end,numEnd:n+2,decimals:1,unitHint:a.hint,unit:a.unit}}if(s!==null&&s!=="0"&&c===null&&(!/^\d/.test(e[n])||/^\d$/.test(e[n]))){let a=/^\d{2}$/.test((h=e[n+1])!=null?h:"")?{value:Number(e[n+1]),end:n+2,joins:[],endsWithScale:null}:y(e,n+1,{strict:!0});if(a&&!a.endsWithScale&&a.value>=10&&a.value<=99&&!k(e[a.end])&&I(e[a.end])===null){let l=z(e,a.end),v=+`${s}.${String(a.value).padStart(2,"0")}`;return{value:u?-v:v,start:t,end:l.end,numEnd:a.end,decimals:2,unitHint:l.hint,unit:l.unit}}}}let d=Ie(e,n,($=i.digitRun)!=null?$:"auto");if(d){if(r=d.value,n=d.end,w.has(e[n])){let s=O(e,n+1);if(s){let c=M(e,s.end,s.digits);r=+`${d.digits}.${c.digits}`,o=c.digits.length,n=c.end}}}else if(Se(e[n]))r=Number(e[n]),o=e[n].split(".")[1].length,n++;else{let s=y(e,n,i);if(s){r=s.value,n=s.end;let c=N[e[n]];if(c){let a=10**c;if(s.value<a)r=s.value/a;else{let l=!1;for(let v of s.joins){let x=y(e,v.at+1,i);if(x&&x.end===s.end&&x.value<a){r=v.before+x.value/a,l=!0;break}}l||(r=s.value/a)}o=c,n++}else if(w.has(e[n])){let a=O(e,n+1);if(a){let l=M(e,a.end,a.digits);r=+`${s.value}.${l.digits}`,o=l.digits.length,n=l.end}}else if(e[n]===p){let a=e[n+1];if(S.has(a)||C.has(a)){let l=S.has(a)?.5:.25;s.endsWithScale?r+=s.endsWithScale*l:(r+=l,o=S.has(a)?1:2),n+=2}else{let l=y(e,n+1,i),v=l?N[e[l.end]]:void 0;if(l&&v&&l.value<10**v)r+=l.value/10**v,o=v,n=l.end+1;else if(i.unitAndDecimal!==!1&&s.value<10&&s.joins.length===0&&!s.endsWithScale&&Number.isInteger(s.value)){let x=O(e,n+1);if(x&&x.digits.length<=3&&(N[e[x.end]]!==void 0||!k(e[x.end]))){let U=M(e,x.end,x.digits);r=+`${s.value}.${U.digits}`,o=U.digits.length,n=U.end}}}}else if(!s.endsWithScale&&Number.isInteger(s.value)&&f.has(e[n])&&e[n]!==p){let a=y(e,n,i),l=a?N[e[a.end]]:void 0;a&&l&&a.value<10**l&&a.joins.length===0&&(r+=a.value/10**l,o=l,n=a.end+1)}else S.has(e[n])&&s.endsWithScale?(r+=s.endsWithScale/2,n++):S.has(e[n])&&Number.isInteger(s.value)&&s.value<1e3&&(r+=.5,o=1,n++)}else if(S.has(e[n]))r=.5,o=1,n++;else if(w.has(e[n])){let c=O(e,n+1);if(!c)return null;r=+`0.${c.digits}`,o=c.digits.length,n=c.end}else return null}let m=z(e,n),b=m.end;if(m.end>n&&e[m.end]===p&&(S.has(e[m.end+1])||C.has(e[m.end+1]))&&Number.isInteger(r)){let s=S.has(e[m.end+1]);r+=s?.5:.25,o=Math.max(o,s?1:2),b=m.end+2}return u&&(r=-r),r=ke(r,Math.max(o,Math.min(6,$e(r)))),{value:r,start:t,end:b,numEnd:n,decimals:o,unitHint:m.hint,unit:m.unit}}function ue(e,t={}){return Ee(E(e,t),t).map(i=>i.value)}function Ee(e,t={}){t.joinDigitGroups&&(e=se(e));let i=[];for(let n=0;n<e.length;){if(e[n]==="\u0646\u0647"&&n===0&&(e[1]===","||e[1]===void 0)&&e.length>2){n++;continue}let u=V(e,n,t);u?(i.push(u),n=u.end):n++}return i}var Ae=[{words:"\u062F\u06CC\u06AF \u0628\u0639\u062F\u06CC",cmd:"nextPot"},{words:"\u062F\u06CC\u06AF \u0628\u0639\u062F",cmd:"nextPot"},{words:"\u067E\u0627\u062A \u0628\u0639\u062F\u06CC",cmd:"nextPot"},{words:"\u0628\u0631\u0648 \u062F\u06CC\u06AF \u0628\u0639\u062F\u06CC",cmd:"nextPot"},{words:"\u062F\u06CC\u06AF \u0642\u0628\u0644\u06CC",cmd:"prevPot"},{words:"\u062F\u06CC\u06AF \u0642\u0628\u0644",cmd:"prevPot"},{words:"\u067E\u0627\u062A \u0642\u0628\u0644\u06CC",cmd:"prevPot"},{words:"\u0628\u0631\u0648 \u062F\u06CC\u06AF \u0642\u0628\u0644\u06CC",cmd:"prevPot"},{words:"\u0628\u0631\u0648 \u0628\u0639\u062F\u06CC",cmd:"next"},{words:"\u0628\u0631\u0648 \u0628\u0639\u062F",cmd:"next"},{words:"\u0628\u0631\u0648 \u062C\u0644\u0648",cmd:"next"},{words:"\u0628\u0639\u062F\u06CC\u0634",cmd:"next"},{words:"\u0628\u0639\u062F\u06CC\u0647",cmd:"next"},{words:"\u0631\u062F \u0634\u0648",cmd:"next"},{words:"\u0628\u06AF\u0630\u0631",cmd:"next"},{words:"\u0628\u0639\u062F\u06CC \u0628\u0639\u062F\u06CC",cmd:"next"},{words:"\u062E\u0627\u0646\u0647 \u0628\u0639\u062F\u06CC",cmd:"next"},{words:"\u0641\u06CC\u0644\u062F \u0628\u0639\u062F\u06CC",cmd:"next"},{words:"\u0628\u0639\u062F\u06CC",cmd:"next"},{words:"\u0628\u0639\u062F",cmd:"next"},{words:"\u0631\u062F \u06A9\u0646",cmd:"next"},{words:"next",cmd:"next"},{words:"\u0628\u0631\u0648 \u0642\u0628\u0644\u06CC",cmd:"prev"},{words:"\u062E\u0627\u0646\u0647 \u0642\u0628\u0644\u06CC",cmd:"prev"},{words:"\u0641\u06CC\u0644\u062F \u0642\u0628\u0644\u06CC",cmd:"prev"},{words:"\u0642\u0628\u0644\u06CC",cmd:"prev"},{words:"\u0642\u0628\u0644",cmd:"prev"},{words:"\u0628\u0631\u06AF\u0631\u062F \u0639\u0642\u0628",cmd:"prev"},{words:"previous",cmd:"prev"},{words:"back",cmd:"prev"},{words:"\u0642\u0628\u0644\u06CC\u0634",cmd:"prev"},{words:"\u0642\u0628\u0644\u06CC\u0647",cmd:"prev"},{words:"\u0628\u0631\u0648 \u0639\u0642\u0628",cmd:"prev"},{words:"\u0628\u0631\u0648 \u0642\u0628\u0644",cmd:"prev"},{words:"\u06CC\u06A9\u06CC \u0642\u0628\u0644",cmd:"prev"},{words:"\u0639\u0642\u0628",cmd:"prev"},{words:"\u0628\u0631\u06AF\u0631\u062F",cmd:"prev"},{words:"\u067E\u0627\u06A9 \u06A9\u0646",cmd:"clear"},{words:"\u067E\u0627\u06A9\u0634 \u06A9\u0646",cmd:"clear"},{words:"\u062E\u0627\u0644\u06CC \u06A9\u0646",cmd:"clear"},{words:"\u067E\u0627\u06A9",cmd:"clear"},{words:"\u062D\u0630\u0641 \u06A9\u0646",cmd:"clear"},{words:"\u062D\u0630\u0641",cmd:"clear"},{words:"clear",cmd:"clear"},{words:"delete",cmd:"clear"},{words:"\u067E\u0627\u06A9\u06A9\u0646",cmd:"clear"},{words:"\u067E\u0627\u06A9 \u0628\u06A9\u0646",cmd:"clear"},{words:"\u067E\u0627\u06A9\u0634",cmd:"clear"},{words:"\u067E\u0627\u06A9 \u06A9\u0631\u062F\u0646",cmd:"clear"},{words:"\u067E\u0627\u06A9 \u0634\u0647",cmd:"clear"},{words:"\u062D\u0630\u0641\u0634 \u06A9\u0646",cmd:"clear"},{words:"\u062D\u0630\u0641\u0634",cmd:"clear"},{words:"\u062E\u0627\u0644\u06CC\u0634 \u06A9\u0646",cmd:"clear"},{words:"\u062A\u06A9\u0631\u0627\u0631 \u06A9\u0646",cmd:"repeat"},{words:"\u062A\u06A9\u0631\u0627\u0631",cmd:"repeat"},{words:"\u0647\u0645\u0648\u0646 \u0639\u062F\u062F",cmd:"repeat"},{words:"\u0647\u0645\u0627\u0646 \u0639\u062F\u062F",cmd:"repeat"},{words:"repeat",cmd:"repeat"},{words:"again",cmd:"repeat"},{words:"\u062A\u06A9\u0631\u0627\u0631\u0634 \u06A9\u0646",cmd:"repeat"},{words:"\u062A\u06A9\u0631\u0627\u0631 \u0628\u06A9\u0646",cmd:"repeat"},{words:"\u062F\u0648\u0628\u0627\u0631\u0647",cmd:"repeat"},{words:"\u0647\u0645\u06CC\u0646 \u0639\u062F\u062F",cmd:"repeat"},{words:"\u0647\u0645\u0648\u0646 \u0642\u0628\u0644\u06CC",cmd:"repeat"},{words:"\u0645\u062B\u0644 \u0642\u0628\u0644\u06CC",cmd:"repeat"},{words:"\u0645\u062B\u0644 \u0642\u0628\u0644",cmd:"repeat"},{words:"\u0647\u0645\u0648\u0646\u0648",cmd:"repeat"},{words:"\u0648\u0627\u06AF\u0631\u062F",cmd:"undo"},{words:"\u0628\u0627\u0632\u06AF\u0631\u062F\u0627\u0646\u06CC",cmd:"undo"},{words:"\u0628\u0631\u06AF\u0631\u062F\u0648\u0646",cmd:"undo"},{words:"\u0628\u0631\u06AF\u0631\u062F\u0627\u0646",cmd:"undo"},{words:"undo",cmd:"undo"},{words:"\u0627\u0635\u0644\u0627\u062D \u06A9\u0646",cmd:"correct"},{words:"\u0627\u0635\u0644\u0627\u062D",cmd:"correct"},{words:"\u0628\u0628\u062E\u0634\u06CC\u062F",cmd:"correct"},{words:"\u06CC\u0639\u0646\u06CC",cmd:"correct"},{words:"\u063A\u0644\u0637 \u0634\u062F",cmd:"correct"},{words:"\u0627\u0634\u062A\u0628\u0627\u0647 \u0634\u062F",cmd:"correct"},{words:"\u0646\u0647 \u0646\u0647",cmd:"correct"},{words:"\u0630\u062E\u06CC\u0631\u0647 \u06A9\u0646",cmd:"save"},{words:"\u0630\u062E\u06CC\u0631\u0647",cmd:"save"},{words:"\u062B\u0628\u062A \u06A9\u0646",cmd:"save"},{words:"save",cmd:"save"}],q=new Set([",","-","=","+","\u0645\u0642\u062F\u0627\u0631","\u0628\u0631\u0627\u0628\u0631","\u0645\u0633\u0627\u0648\u06CC","\u0628\u0627","\u0627\u0633\u062A","\u0647\u0633\u062A","\u0645\u06CC\u0634\u0647","\u0645\u06CC","\u0634\u0647","\u0634\u062F","\u0639\u062F\u062F","\u0631\u0648","\u0631\u0627","\u0644\u0637\u0641\u0627","\u0644\u0637\u0641\u0627\u064B","\u062E\u0628","\u062E\u0648\u0628","\u0627\u0648\u06A9\u06CC","ok","okay","\u062B\u0628\u062A","\u0628\u0632\u0646","\u0628\u0646\u0648\u06CC\u0633","\u06A9\u0646","\u0628\u0630\u0627\u0631","\u0628\u06AF\u0630\u0627\u0631","\u0627\u06CC\u0646\u062C\u0627","\u062A\u0648","\u062F\u0631","\u062A\u0648\u06CC","\u0647\u0645","\u0627\u0645","\u0627\u0648\u0645","\u0627\u0650\u0645","\u0622","\u0627\u0647","\u0647","the","is","\u0648\u0644\u062A","\u0645\u06CC\u0644\u06CC","\u0645\u06CC\u0644\u06CC\u0648\u0644\u062A","\u0622\u0645\u067E\u0631","\u0627\u0645\u067E\u0631","\u0645\u06CC\u0644\u06CC\u0645\u062A\u0631","\u0645\u06CC\u0644\u06CC\u0622\u0645\u067E\u0631","\u062A\u0646","\u0645\u06CC\u0644","\u0633\u0644\u0633\u06CC\u0648\u0633","\u06A9\u06CC\u0644\u0648","\u062F\u0631\u062C\u0647","\u0633\u0627\u0646\u062A","\u0633\u0627\u0646\u062A\u06CC","\u0633\u0627\u0646\u062A\u06CC\u0645\u062A\u0631","\u0645\u062A\u0631","\u062F\u0631\u0635\u062F","\u0633\u0627\u0646\u062A\u06CC\u06AF\u0631\u0627\u062F","\u06AF\u0631\u0645","\u06A9\u06CC\u0644\u0648\u06AF\u0631\u0645","v","mv","cm","kg","a","ka"]),De=["\u062F\u06CC\u06AF","\u067E\u0627\u062A","pot","\u062F\u06CC\u06AF\u0647 \u0634\u0645\u0627\u0631\u0647","\u062F\u06CC\u06AF \u0634\u0645\u0627\u0631\u0647","\u0634\u0645\u0627\u0631\u0647 \u062F\u06CC\u06AF","\u062F\u06CC\u06AF \u0646\u0645\u0628\u0631","\u062F\u06CC\u06AF \u0647\u0627\u06CC","\u0634\u0645\u0627\u0631\u0647"],Ce=new Set(["\u062F\u06CC\u06AF\u0647","\u062F\u06CC\u06A9","\u062F\u06CC\u06AF\u06CC","\u062F\u06CC\u0642","\u067E\u0627\u062F","\u067E\u0648\u062A"]);function X(e,t,i={}){let n=[],u=t;for(;u<e.length;){let d=e[u];if(/^\d+$/.test(d)&&d.length<=4)n.push(d);else{let m=f.get(d);if(!m)break;if(m.k==="unit"||m.k==="zero")n.push(String(m.v));else if(m.k==="teen")n.push(String(m.v));else if(m.k==="tens"&&e[u+1]!==p)n.push(String(m.v));else break}u++}let r=n.join("");if(n.length>=2&&!k(e[u])&&r.length>=3&&r.length<=5)return{value:Number(r),start:t,end:u,numEnd:u,decimals:0};let o=V(e,t,{...i,digitRun:2});return o&&!Number.isInteger(o.value)&&o.decimals===3&&o.value>0&&o.value<100?{...o,value:Math.round(o.value*1e3),decimals:0}:o}function Te(e){let t=[];for(let n of Ae)t.push({toks:E(n.words),tok:{kind:"command",command:n.cmd,text:n.words}});for(let n of De)t.push({toks:E(n),tok:{kind:"pot",text:n}});for(let n of e){let u=E(n.words);if(!u.length)continue;let r=n.ref.kind==="field"?{kind:"field",fieldId:n.ref.fieldId,text:n.words}:n.ref.kind==="option"?{kind:"option",fieldId:n.ref.fieldId,value:n.ref.value,text:n.words}:{kind:"pot",text:n.words};t.push({toks:u,tok:r})}let i=n=>n.kind==="command"?1:0;return t.sort((n,u)=>u.toks.length-n.toks.length||i(n.tok)-i(u.tok))}function Oe(e,t){var n,u;let i=t-1;for(;i>=0&&(((n=f.get(e[i]))==null?void 0:n.k)==="unit"||((u=f.get(e[i]))==null?void 0:u.k)==="zero");)i--;if(i<0||!w.has(e[i])||t-i-1<1||t-i-1>4)return!1;for(let r=t+1;r<e.length;r++)if(w.has(e[r]))return!1;return!0}var Q=new WeakMap,Re=[];function oe(e,t=Re,i={}){var $;let n=Q.get(t);n||(n=Te(t),Q.set(t,n));let u=re(e,i),r=u.toks;i.joinDigitGroups&&(r=se(r));let o=s=>!!s&&(f.has(s)||/^\d/.test(s));for(let s=1;s<r.length-1;s++)r[s]==="\u0646\u0647"&&o(r[s-1])&&r[s-1]!==p&&o(r[s+1])&&r[s+1]!=="\u0635\u062F"&&r[s+1]!=="\u0633\u062F"&&!Oe(r,s)&&(r[s]="\u0628\u0628\u062E\u0634\u06CC\u062F");let d=[],m=[],b=-1;for(let s=0;s<r.length;){if(r[s]==="\u0646\u0647"&&s===0&&r[1]===","&&r.length>2){s++;continue}let c=n.find(l=>l.toks.every((v,x)=>r[s+x]===v));if(c&&(c.toks.length>1||!f.has(r[s]))){if(d.push(c.tok),s+=c.toks.length,c.tok.kind==="pot"){for(;q.has(r[s])&&r[s]!=="\u0634\u0645\u0627\u0631\u0647"&&s<r.length;)s++;r[s]==="\u0634\u0645\u0627\u0631\u0647"&&s++;let l=X(r,s,i);l&&(d.push({kind:"number",value:l.value,decimals:l.decimals,text:r.slice(l.start,l.end).join(" ")}),s=l.end)}continue}if(Ce.has(r[s])){let l=X(r,s+1,i);if(l&&Number.isInteger(l.value)&&l.value>=1){d.push({kind:"pot",text:r[s]}),d.push({kind:"number",value:l.value,decimals:0,text:r.slice(l.start,l.end).join(" ")}),s=l.end;continue}}let a=V(r,s,i);if(a){let l=b===s&&(($=d[d.length-1])==null?void 0:$.kind)==="number";d.push({kind:"number",value:a.value,decimals:a.decimals,unitHint:a.unitHint,unit:a.unit,text:r.slice(a.start,a.end).join(" "),adjacent:l}),s=a.end,b=s;continue}!q.has(r[s])&&r[s]!==p&&!j.has(r[s])&&(d.push({kind:"text",text:r[s]}),m.push(r[s])),s++}let h=r[r.length-1];return{normalized:r.join(" "),tokens:d,numbers:d.filter(s=>s.kind==="number").map(s=>s.value),unknown:m,dangling:h===p||w.has(h!=null?h:"")||j.has(h!=null?h:""),repairs:u.repairs}}var Ue=/^(?:و|ممیز|اعشار|منفی|صد|سد|یکصد|دویست|سیصد|چهارصد|چارصد|پانصد|پونصد|ششصد|شیشصد|هفتصد|هشتصد|نهصد|هزار|میلیون|بیست|سی|چهل|چل|پنجاه|پنجا|شصت|هفتاد|هشتاد|نود|دیگ|ستون|ردیف|اصلاح|نه،)$/;function le(e){let t=e.replace(/[،,.؟?!]/g," ").trim().split(/\s+/).filter(Boolean);if(!t.length)return!0;let i=t[t.length-1];if(Ue.test(i))return!0;if(/^[0-9۰-۹]+$/.test(i)){let n=Number(i.replace(/[۰-۹]/g,u=>String("\u06F0\u06F1\u06F2\u06F3\u06F4\u06F5\u06F6\u06F7\u06F8\u06F9".indexOf(u))));if(n>=20&&n%10===0&&t.length===1&&n<1e3)return!0}return!1}return fe(We);})();
 
 </script>
-<script type="application/json" id="kodno-schema">{"schema":1,"version":1,"updated":"2026-12-27T06:55:12.386Z","hidden":["air-burn","blackness"],"forms":[{"id":"hopper","legacy":"hopper","title":"شارژ و کنترل هاپر فلوراید","cat":"فلوراید","icon":"filter","color":"var(--chart-2)","desc":"هر دیگ دو هاپر؛ علامت‌گذاری شارژ و کنترل.","kind":"custom"},{"id":"pot-record","legacy":"potrecord","title":"شناسنامه دیگ","cat":"عملیات دیگ","icon":"pot","color":"var(--chart-1)","desc":"اسپایک، برن‌آف و مواد کوبی با عکس.","kind":"custom"},{"id":"air-burn","title":"فرم هواسوزی","full":"گزارش هواسوزی آند","cat":"عملیات دیگ","icon":"flame","color":"var(--chart-3)","kindLabel":"ثبت مورد","init":"mountPotLog","desc":"دیگ و شیفت آن، بخش‌های A، B، Tap و Duct با عکس و توضیحات، و توضیحات کلی دیگ.","kind":"custom"},{"id":"blackness","title":"فرم سیاهی","full":"گزارش سیاهی دیگ‌ها","cat":"عملیات دیگ","icon":"pot","color":"var(--chart-2)","kindLabel":"انتخاب دیگ","init":"mountPotLog","desc":"دیگ‌های سیاه هر سکشن، با توضیحات و عکس هر دیگ.","kind":"custom"},{"id":"inspect","title":"گزارش بازرسی دیگ‌ها و درخواست انجام کار","full":"گزارش بازرسی دیگ‌ها و درخواست انجام کار","cat":"عملیات دیگ","icon":"pot","color":"var(--chart-3)","kindLabel":"هواسوزی، سیاهی، درخواست کار","init":"mountInspect","desc":"هواسوزی، سیاهی و درخواست انجام کار در یک فرم؛ گزارش هر روز باز می‌ماند و کارهای هر سکشن به‌صورت انجام شده / انجام نشده ثبت می‌شود.","kind":"custom"},{"id":"ctrl-pots","title":"دیگ‌های تحت کنترل","full":"فرم دیگ‌های تحت کنترل","cat":"عملیات دیگ","icon":"pot","color":"var(--chart-4)","kindLabel":"افزودن دیگ","init":"mountCtrlPots","desc":"سالن AB و CD جدا؛ مشکل دیگ، نمونه و اندازه‌گیری، آهن و سیلیس دیروز و امروز، توضیحات و عکس.","kind":"custom","props":{"feHigh":0.3,"feLow":0.2}},{"id":"collectorBarTemp","kind":"grid","title":"دمای کلکتور بار","full":"فرم دمای کلکتور بار کاتدی (Collector Bar Temperature)","cat":"اندازه‌گیری دما","icon":"therm","color":"var(--chart-5)","desc":"کلکتور ۱ تا ۲۶ در سمت‌های A و B، ردیف بالا و پایین.","unit":"°C","p":1,"n":26,"prefix":"کلکتور","rows":[{"id":"A1","l":"A بالا"},{"id":"A2","l":"A پایین"},{"id":"B1","l":"B بالا"},{"id":"B2","l":"B پایین"}],"lo":240,"hi":410,"cmin":170,"cmax":470},{"id":"potshellTemp","kind":"grid","title":"دمای پاتشل","full":"فرم دمای پاتشل (Potshell Temperature)","cat":"اندازه‌گیری دما","icon":"shell","color":"var(--chart-5)","desc":"پاتشل ۱ تا ۲۶ در دیواره طولی A (داکت) و B (تپینگ).","unit":"°C","p":1,"n":26,"prefix":"پاتشل","rows":[{"id":"A","l":"سمت A"},{"id":"B","l":"سمت B"}],"lo":290,"hi":385,"cmin":230,"cmax":445},{"id":"potBottomTemp","kind":"grid","title":"دمای کف دیگ","full":"فرم دمای کاتد و کف دیگ (Pot Bottom Temperature)","cat":"اندازه‌گیری دما","icon":"layers","color":"var(--chart-5)","desc":"کاتد ۱ تا ۲۶ در سه محور: A، وسط، B.","unit":"°C","p":1,"n":26,"prefix":"کاتد","rows":[{"id":"A","l":"سمت A"},{"id":"M","l":"وسط"},{"id":"B","l":"سمت B"}],"lo":140,"hi":235,"cmin":85,"cmax":295},{"id":"anodeCurrentACD","kind":"grid","title":"ACD جریان آند","full":"فرم توزیع جریان آند ACD (Anode Current Distribution)","cat":"آند","icon":"bolt","color":"var(--chart-3)","desc":"آند ۱ تا ۲۴ در سمت‌های A و B.","unit":"A","p":0,"n":24,"prefix":"آند","rows":[{"id":"A","l":"سمت A"},{"id":"B","l":"سمت B"}],"lo":850,"hi":1350,"cmin":550,"cmax":1650},{"id":"clampVoltageDrop","kind":"grid","title":"افت کلمپ","full":"فرم اندازه‌گیری افت ولتاژ کلمپ آند (Clamp Voltage Drop)","cat":"آند","icon":"clamp","color":"var(--chart-3)","desc":"کلمپ ۱ تا ۲۴ در سمت‌های A و B.","unit":"mV","p":1,"n":24,"prefix":"کلمپ","rows":[{"id":"A","l":"سمت A"},{"id":"B","l":"سمت B"}],"lo":12,"hi":38,"cmin":0,"cmax":68},{"id":"liningVoltageDrop","kind":"table","offAsk":1,"title":"افت لاینینگ (LID)","full":"فرم اندازه‌گیری افت ولتاژ لاینینگ (Lining Voltage Drop - LID)","cat":"اندازه‌گیری","icon":"wave","color":"var(--chart-4)","desc":"با انتخاب تاریخ و نوبت کار، فقط دیگ‌های همان نوبت نمایش داده می‌شود؛ افت سمت A و B هر دیگ، LID خودکار.","foot":["avg","lo","hi","acc","io"],"who":1,"sched":{"days":{"0":["CD","2"],"1":["AB","2"],"2":["CD","1"],"3":["AB","1"],"5":["CD","3"],"6":["AB","3"]},"turns":{"شب":[1,15],"صبح":[16,30],"عصر":[31,43]}},"cols":[{"k":"a","l":"افت A","u":"mV","t":"num","p":1,"lo":230,"hi":360,"cmin":150,"cmax":480},{"k":"b","l":"افت B","u":"mV","t":"num","p":1,"lo":230,"hi":360,"cmin":150,"cmax":480},{"k":"lid","l":"LID","u":"mV","t":"calc","p":1,"lo":230,"hi":360,"cmin":150,"cmax":480,"formula":"(a + b) / 2"}]},{"id":"bathTemp","kind":"table","offAsk":1,"title":"دمای بت","full":"فرم اندازه‌گیری دمای بت و الکترولیت (Bath Temperature Measurement)","cat":"اندازه‌گیری دما","icon":"therm","color":"var(--chart-5)","desc":"دمای الکترولیت هر دیگ سکشن.","foot":["avg","lo","hi","acc","io"],"who":1,"cols":[{"k":"t","l":"دمای بت","u":"°C","t":"num","p":1,"lo":948,"hi":965,"cmin":930,"cmax":985}]},{"id":"aluminaFeeder","kind":"table","title":"فیدر آلومینا","full":"فرم اندازه‌گیری فیدر آلومینا (Alumina Feeder Measurement)","cat":"فیدر","icon":"feeder","color":"var(--chart-6)","wide":true,"desc":"شماره دیگ هر ردیف را وارد کنید؛ وضعیت و دوز ۶ فیدر (سالم = استاندارد ۱٫۸ kg، خرابی = ۰، مقدار دستی = عدد واردشده).","foot":["avg","sum","lo","hi","acc","io"],"manual":true,"allOk":true,"cols":[{"k":"f1","l":"فیدر ۱","u":"kg","t":"feeder","std":1.8,"p":2,"lo":1.7,"hi":1.9,"cmin":1,"cmax":2.5},{"k":"f2","l":"فیدر ۲","u":"kg","t":"feeder","std":1.8,"p":2,"lo":1.7,"hi":1.9,"cmin":1,"cmax":2.5},{"k":"f3","l":"فیدر ۳","u":"kg","t":"feeder","std":1.8,"p":2,"lo":1.7,"hi":1.9,"cmin":1,"cmax":2.5},{"k":"f4","l":"فیدر ۴","u":"kg","t":"feeder","std":1.8,"p":2,"lo":1.7,"hi":1.9,"cmin":1,"cmax":2.5},{"k":"f5","l":"فیدر ۵","u":"kg","t":"feeder","std":1.8,"p":2,"lo":1.7,"hi":1.9,"cmin":1,"cmax":2.5},{"k":"f6","l":"فیدر ۶","u":"kg","t":"feeder","std":1.8,"p":2,"lo":1.7,"hi":1.9,"cmin":1,"cmax":2.5}]},{"id":"fluorideFeeder","kind":"table","title":"فیدر فلوراید","full":"فرم اندازه‌گیری فیدر فلوراید (Fluoride Feeder Measurement)","cat":"فیدر","icon":"drop","color":"var(--chart-6)","desc":"شماره دیگ هر ردیف را وارد کنید؛ وضعیت و دوز فیدر ۱ و ۲ فلوراید (سالم = استاندارد ۲٫۶ kg، خرابی = ۰، مقدار دستی = عدد واردشده).","foot":["avg","sum","lo","hi","acc","io"],"manual":true,"allOk":true,"cols":[{"k":"f1","l":"فیدر ۱","u":"kg","t":"feeder","std":2.6,"p":2,"lo":2.4,"hi":2.8,"cmin":1.5,"cmax":3.8},{"k":"f2","l":"فیدر ۲","u":"kg","t":"feeder","std":2.6,"p":2,"lo":2.4,"hi":2.8,"cmin":1.5,"cmax":3.8}]},{"id":"anode-control","kind":"table","title":"ACD / افت کلمپ / کاور (۴۸–۷۲ ساعت)","full":"کنترل آند ۴۸/۷۲ ساعته — ACD، افت کلمپ و وضعیت کاور","cat":"آند","icon":"wrench","color":"var(--chart-3)","wide":true,"desc":"دیگ و جفت آند تعویض‌شده را وارد کنید؛ برای آند اول و سپس آند دوم: ACD، افت کلمپ و کاور.","foot":["avg","lo","hi","acc","io"],"manual":true,"cols":[{"k":"pair","l":"جفت آند","t":"text","ph":"A1-A2","w":76,"req":1,"re":{"re":"^[A-Za-z]\\d{1,2}(\\s*[-،,/\\s]\\s*[A-Za-z]?\\d{1,2})?$","flags":""},"reMsg":"جفت آند را مثل A1-A2 وارد کنید."},{"k":"acd","l":"ACD آند اول","u":"cm","t":"num","p":2,"req":1,"min":1.7,"max":3.2,"lo":1.7,"hi":3.2,"vk":["ای سی دی","آ سی دی","acd","a c d"]},{"k":"clamp","l":"افت کلمپ آند اول","u":"mV","t":"num","p":1,"req":1,"max":10,"maxEx":true,"hi":10,"vk":["افت کلمپ","افت کلامپ","کلمپ","clamp"]},{"k":"cover","l":"کاور آند اول","t":"select","req":1,"vk":["وضعیت کاور","کاور","cover"],"opts":[["approved","تأیید",["تایید","اوکی","approved","ok"]],["notApproved","عدم تأیید",["عدم تایید","تایید نشده","تأیید نشده","رد","not approved"]],["unknown","نامشخص",["معلوم نیست","unknown"]]]},{"k":"acd2","l":"ACD آند دوم","u":"cm","t":"num","p":2,"req":1,"min":1.7,"max":3.2,"lo":1.7,"hi":3.2,"vk":["ای سی دی","آ سی دی","acd","a c d"]},{"k":"clamp2","l":"افت کلمپ آند دوم","u":"mV","t":"num","p":1,"req":1,"max":10,"maxEx":true,"hi":10,"vk":["افت کلمپ","افت کلامپ","کلمپ","clamp"]},{"k":"cover2","l":"کاور آند دوم","t":"select","req":1,"vk":["وضعیت کاور","کاور","cover"],"opts":[["approved","تأیید",["تایید","اوکی","approved","ok"]],["notApproved","عدم تأیید",["عدم تایید","تایید نشده","تأیید نشده","رد","not approved"]],["unknown","نامشخص",["معلوم نیست","unknown"]]]},{"k":"notes","l":"توضیحات","t":"text","w":120}]},{"id":"bath-metal","kind":"table","offAsk":1,"allRows":1,"enterSkip":["notes"],"topTick":{"k":"before","l":"قبل از تپ","hint":"با زدن این تیک، اندازه‌گیری همه دیگ‌های این فرم «قبل از تپ» ثبت می‌شود."},"title":"ارتفاع بت و فلز","full":"ارتفاع بت و فلز","cat":"اندازه‌گیری","icon":"gauge","color":"var(--chart-6)","desc":"ارتفاع بت و فلز هر دیگ سکشن به میلی‌متر (mm).","foot":["avg","lo","hi","acc","io"],"cols":[{"k":"bath","l":"ارتفاع بت","u":"mm","t":"num","p":0,"req":1,"min":80,"max":350,"lo":140,"hi":230,"cmin":120,"cmax":260,"cx":1,"vk":["ارتفاع بت","بت","bath"]},{"k":"metal","l":"ارتفاع فلز","u":"mm","t":"num","p":0,"req":1,"min":100,"max":550,"lo":250,"hi":370,"cmin":220,"cmax":400,"cx":1,"vk":["ارتفاع فلز","فلز","متال","metal"]},{"k":"notes","l":"توضیحات","t":"text","w":110}]},{"id":"tapping","kind":"table","offAsk":1,"allRows":1,"tapMerge":1,"title":"عملیات Tap","full":"عملیات Tap (کیلوگرم)","cat":"عملیات","icon":"tap","color":"var(--chart-4)","wide":true,"desc":"Tap برنامه‌ای و واقعی هر دیگ؛ اختلاف به kg؛ راندمان برنامه‌ای، واقعی و اختلاف آن‌ها.","foot":["avg","sum","eff"],"tap":true,"cols":[{"k":"planned","l":"تپ برنامه‌ای","u":"kg","t":"num","p":0,"req":1,"min":0,"max":4200,"vk":["تپ برنامه ای","تپ برنامه","برنامه ای"]},{"k":"actual","l":"تپ واقعی","u":"kg","t":"num","p":0,"req":1,"min":1500,"max":4200,"lo":3044,"hi":3298,"cmin":2909,"cmax":3315,"cx":1,"vk":["تپ واقعی","وزن واقعی","واقعی"]},{"k":"diff","l":"اختلاف","u":"kg","t":"calc","p":0,"signed":true,"devPct":5,"formula":"actual - planned"},{"k":"crucible","l":"کروسیبل","t":"text","vx":1,"vk":["شماره کروسیبل","کروسیبل","کروزیبل","پاتیل"],"w":70,"req":1,"re":{"re":"^[A-Za-z0-9\\-]{1,12}$","flags":""},"reMsg":"شماره کروسیبل فقط حروف لاتین، عدد و «-» (حداکثر ۱۲ نویسه)."},{"k":"notes","l":"توضیحات","t":"text","w":110}]},{"id":"plan-tap","title":"فرم تپ برنامه‌ای","full":"فرم تپ برنامه‌ای","cat":"عملیات","icon":"tap","color":"var(--chart-4)","kindLabel":"سالن","init":"mountPlanTap","desc":"با انتخاب سالن، تپ برنامه‌ای هر دیگ سه سکشن (تپ کمتر از ۲۸۰۰ قرمز)، تیک دو مرحله‌ای و توضیحات هر سکشن؛ میانگین، مجموع و راندمان هر سکشن. میانگین جریان روزانه هر روز پرسیده می‌شود.","kind":"custom","props":{"low":2800,"k":8.053,"colors":{"1":["#1d4ed8","#dbe7ff","#eef3ff"],"2":["#0f766e","#d3f2ec","#ecfaf6"],"3":["#7c3aed","#e9ddff","#f5f0ff"]}}},{"id":"ramming-redshell","kind":"events","title":"مواد کوبی و رد شل","full":"مواد کوبی و رد شل","cat":"عملیات دیگ","icon":"ram","color":"var(--chart-7)","desc":"دیگ، نوع، ناحیه، میله کاتدی، ساعت و توضیحات.","fields":[{"k":"pot","l":"شماره دیگ","t":"pot","req":1},{"k":"kind","l":"نوع","t":"seg","req":1,"sum":1,"def":"ramming","opts":[["ramming","مواد کوبی",["کوبی"]],["redshell","رد شل",["ردشل","red shell"]],["normal","نرمال",["عادی","normal"]]]},{"k":"zone","l":"ناحیه","t":"select","req":1,"reqUnless":["kind","normal","whole"],"sum":1,"opts":[["long-a","طولی سمت A"],["long-b","طولی سمت B"],["end-1","سر ۱"],["end-2","سر ۲"],["corner-a1","گوشه A-سر ۱"],["corner-a2","گوشه A-سر ۲"],["corner-b1","گوشه B-سر ۱"],["corner-b2","گوشه B-سر ۲"],["cathode-bar","میله کاتدی"],["whole","کل دیگ"]]},{"k":"cathodeSide","l":"سمت میله کاتدی","t":"seg","def":"A","showIf":["zone","cathode-bar"],"vk":["سمت میله کاتدی","سمت میله","سمت"],"opts":[["A","A"],["B","B"]]},{"k":"cathodeBar","l":"شماره میله کاتدی","t":"int","showIf":["zone","cathode-bar"],"vk":["شماره میله کاتدی","شماره میله"],"min":1,"max":26,"reqIf":["zone","cathode-bar","برای ناحیه «میله کاتدی» شماره میله لازم است."]},{"k":"zoneText","l":"توضیح ناحیه","t":"text","vk":["توضیح ناحیه"]},{"k":"time","l":"ساعت","t":"time","req":1},{"k":"notes","l":"توضیحات","t":"text","wide":1,"vk":["توضیحات","یادداشت"]}]},{"id":"compressed-air","kind":"events","title":"هوای فشرده","full":"فرم هوای فشرده","cat":"عملیات دیگ","icon":"air","color":"var(--chart-2)","desc":"نوع، ساید، محدوده از/تا (کلکتوربار: یک شماره)، ناحیه، بخش، شانت و وضعیت.","fields":[{"k":"pot","l":"شماره دیگ","t":"pot","req":1},{"k":"airType","l":"نوع","t":"seg","req":1,"sum":1,"opts":[["potshell","پات‌شل",["پات شل","پاتشل"]],["collectorBar","کلکتوربار",["کلکتور بار","کلکتور"]],["tap","تپ"],["duct","داکت"],["potBottom","کف دیگ"]]},{"k":"potSide","hideIf":["airType",["tap","duct"]],"l":"ساید دیگ","t":"seg","vk":["ساید دیگ","ساید"],"opts":[["A","A"],["B","B"]]},{"k":"rangeFrom","hideIf":["airType",["tap","duct","collectorBar"]],"l":"محدوده از","t":"int","req":1,"min":0,"vk":["محدوده از","از"]},{"k":"rangeTo","hideIf":["airType",["tap","duct","collectorBar"]],"l":"محدوده تا","t":"int","req":1,"min":0,"vk":["محدوده تا","تا"]},{"k":"pos","hideIf":["airType",["","tap","duct","potshell","potBottom"]],"l":"شماره کلکتوربار","t":"int","req":1,"min":1,"max":26,"vk":["شماره کلکتور","شماره"]},{"k":"area","l":"ناحیه","t":"seg","req":1,"opts":[["up","بالا"],["down","پایین"]]},{"k":"part","l":"بخش","t":"seg","req":1,"opts":"part"},{"k":"side","l":"سمت","t":"seg","opts":[["A","A"],["B","B"],["A&B","A&B"]]},{"k":"shunts","l":"تعداد شانت","t":"int","min":0,"def":"0","vk":["تعداد شانت","شانت"]},{"k":"status","l":"وضعیت","t":"seg","req":1,"sum":1,"opts":[["open","باز"],["closed","بسته"]]}]},{"id":"burnoff-spike","kind":"events","potQueue":true,"turns":["صبح","عصر","شب","روزکار"],"title":"برن‌آف / اسپایک","full":"برن‌آف / اسپایک","cat":"آند","icon":"spike","color":"var(--chart-3)","desc":"رخداد آند: دیگ، شماره آند، تاریخ ست، آند جایگزین.","fields":[{"k":"kind","l":"نوع","t":"seg","req":1,"sum":1,"opts":[["burnoff","برن‌آف",["برن آف","برناف","burn off"]],["spike","اسپایک",["اسپایگ","spike"]]]},{"k":"pot","l":"شماره دیگ","t":"pot","req":1},{"k":"anodeNo","l":"شماره آند","t":"int","req":1,"min":1,"max":60,"vk":["شماره آند","آند"]},{"k":"setDate","l":"تاریخ ست","t":"text","ph":"۱۴۰۵/۰۹/۱۵","vk":[],"re":{"re":"^1[34]\\d\\d\\/(0?[1-9]|1[0-2])\\/(0?[1-9]|[12]\\d|3[01])$","flags":""},"reMsg":"تاریخ ست را مثل ۱۴۰۵/۰۹/۱۵ وارد کنید."},{"k":"replacedWith","l":"تعویض با نوع آند","t":"text","vk":["تعویض با نوع آند","تعویض با","آند جایگزین","جایگزین"]},{"k":"notes","l":"توضیحات","t":"text","wide":1,"vk":["توضیحات","یادداشت"]}]}]}</script>
+<script type="application/json" id="kodno-schema">{"schema":1,"version":2,"updated":"2026-12-27T06:55:12.386Z","hidden":["air-burn","blackness"],"forms":[{"id":"hopper","legacy":"hopper","title":"شارژ و کنترل هاپر فلوراید","cat":"فلوراید","icon":"filter","color":"var(--chart-2)","desc":"هر دیگ دو هاپر؛ علامت‌گذاری شارژ و کنترل.","kind":"custom"},{"id":"pot-record","legacy":"potrecord","title":"شناسنامه دیگ","cat":"عملیات دیگ","icon":"pot","color":"var(--chart-1)","desc":"اسپایک، برن‌آف و مواد کوبی با عکس.","kind":"custom"},{"id":"air-burn","title":"فرم هواسوزی","full":"گزارش هواسوزی آند","cat":"عملیات دیگ","icon":"flame","color":"var(--chart-3)","kindLabel":"ثبت مورد","init":"mountPotLog","desc":"دیگ و شیفت آن، بخش‌های A، B، Tap و Duct با عکس و توضیحات، و توضیحات کلی دیگ.","kind":"custom"},{"id":"blackness","title":"فرم سیاهی","full":"گزارش سیاهی دیگ‌ها","cat":"عملیات دیگ","icon":"pot","color":"var(--chart-2)","kindLabel":"انتخاب دیگ","init":"mountPotLog","desc":"دیگ‌های سیاه هر سکشن، با توضیحات و عکس هر دیگ.","kind":"custom"},{"id":"inspect","title":"گزارش بازرسی دیگ‌ها و درخواست انجام کار","full":"گزارش بازرسی دیگ‌ها و درخواست انجام کار","cat":"عملیات دیگ","icon":"pot","color":"var(--chart-3)","kindLabel":"هواسوزی، سیاهی، درخواست کار","init":"mountInspect","desc":"هواسوزی، سیاهی و درخواست انجام کار در یک فرم؛ گزارش هر روز باز می‌ماند و کارهای هر سکشن به‌صورت انجام شده / انجام نشده ثبت می‌شود.","kind":"custom"},{"id":"ctrl-pots","title":"دیگ‌های تحت کنترل","full":"فرم دیگ‌های تحت کنترل","cat":"عملیات دیگ","icon":"pot","color":"var(--chart-4)","kindLabel":"افزودن دیگ","init":"mountCtrlPots","desc":"سالن AB و CD جدا؛ مشکل دیگ، نمونه و اندازه‌گیری، آهن و سیلیس دیروز و امروز، توضیحات و عکس.","kind":"custom","props":{"feHigh":0.3,"feLow":0.2}},{"id":"collectorBarTemp","kind":"grid","title":"دمای کلکتور بار","full":"فرم دمای کلکتور بار کاتدی (Collector Bar Temperature)","cat":"اندازه‌گیری دما","icon":"therm","color":"var(--chart-5)","desc":"کلکتور ۱ تا ۲۶ در سمت‌های A و B، ردیف بالا و پایین.","unit":"°C","p":1,"n":26,"prefix":"کلکتور","rows":[{"id":"A1","l":"A بالا"},{"id":"A2","l":"A پایین"},{"id":"B1","l":"B بالا"},{"id":"B2","l":"B پایین"}],"lo":240,"hi":410,"cmin":170,"cmax":470},{"id":"potshellTemp","kind":"grid","title":"دمای پاتشل","full":"فرم دمای پاتشل (Potshell Temperature)","cat":"اندازه‌گیری دما","icon":"shell","color":"var(--chart-5)","desc":"پاتشل ۱ تا ۲۶ در دیواره طولی A (داکت) و B (تپینگ).","unit":"°C","p":1,"n":26,"prefix":"پاتشل","rows":[{"id":"A","l":"سمت A"},{"id":"B","l":"سمت B"}],"lo":290,"hi":385,"cmin":230,"cmax":445},{"id":"potBottomTemp","kind":"grid","title":"دمای کف دیگ","full":"فرم دمای کاتد و کف دیگ (Pot Bottom Temperature)","cat":"اندازه‌گیری دما","icon":"layers","color":"var(--chart-5)","desc":"کاتد ۱ تا ۲۶ در سه محور: A، وسط، B.","unit":"°C","p":1,"n":26,"prefix":"کاتد","rows":[{"id":"A","l":"سمت A"},{"id":"M","l":"وسط"},{"id":"B","l":"سمت B"}],"lo":140,"hi":235,"cmin":85,"cmax":295},{"id":"anodeCurrentACD","kind":"grid","title":"ACD جریان آند","full":"فرم توزیع جریان آند ACD (Anode Current Distribution)","cat":"آند","icon":"bolt","color":"var(--chart-3)","desc":"آند ۱ تا ۲۴ در سمت‌های A و B.","unit":"A","p":0,"n":24,"prefix":"آند","rows":[{"id":"A","l":"سمت A"},{"id":"B","l":"سمت B"}],"lo":850,"hi":1350,"cmin":550,"cmax":1650},{"id":"clampVoltageDrop","kind":"grid","title":"افت کلمپ","full":"فرم اندازه‌گیری افت ولتاژ کلمپ آند (Clamp Voltage Drop)","cat":"آند","icon":"clamp","color":"var(--chart-3)","desc":"کلمپ ۱ تا ۲۴ در سمت‌های A و B.","unit":"mV","p":1,"n":24,"prefix":"کلمپ","rows":[{"id":"A","l":"سمت A"},{"id":"B","l":"سمت B"}],"lo":12,"hi":38,"cmin":0,"cmax":68},{"id":"liningVoltageDrop","kind":"table","offAsk":1,"title":"افت لاینینگ (LID)","full":"فرم اندازه‌گیری افت ولتاژ لاینینگ (Lining Voltage Drop - LID)","cat":"اندازه‌گیری","icon":"wave","color":"var(--chart-4)","desc":"با انتخاب تاریخ و نوبت کار، فقط دیگ‌های همان نوبت نمایش داده می‌شود؛ افت سمت A و B هر دیگ، LID خودکار.","foot":["avg","lo","hi","acc","io"],"who":1,"sched":{"days":{"0":["CD","2"],"1":["AB","2"],"2":["CD","1"],"3":["AB","1"],"5":["CD","3"],"6":["AB","3"]},"turns":{"شب":[1,15],"صبح":[16,30],"عصر":[31,43]}},"cols":[{"k":"a","l":"افت A","u":"mV","t":"num","p":1,"lo":230,"hi":360,"cmin":150,"cmax":480},{"k":"b","l":"افت B","u":"mV","t":"num","p":1,"lo":230,"hi":360,"cmin":150,"cmax":480},{"k":"lid","l":"LID","u":"mV","t":"calc","p":1,"lo":230,"hi":360,"cmin":150,"cmax":480,"formula":"(a + b) / 2"}]},{"id":"bathTemp","kind":"table","offAsk":1,"title":"دمای بت","full":"فرم اندازه‌گیری دمای بت و الکترولیت (Bath Temperature Measurement)","cat":"اندازه‌گیری دما","icon":"therm","color":"var(--chart-5)","desc":"دمای الکترولیت هر دیگ سکشن.","foot":["avg","lo","hi","acc","io"],"who":1,"cols":[{"k":"t","l":"دمای بت","u":"°C","t":"num","p":1,"lo":948,"hi":965,"cmin":930,"cmax":985}]},{"id":"aluminaFeeder","kind":"table","title":"فیدر آلومینا","full":"فرم اندازه‌گیری فیدر آلومینا (Alumina Feeder Measurement)","cat":"فیدر","icon":"feeder","color":"var(--chart-6)","wide":true,"desc":"شماره دیگ هر ردیف را وارد کنید؛ وضعیت و دوز ۶ فیدر (سالم = استاندارد ۱٫۸ kg، خرابی = ۰، مقدار دستی = عدد واردشده).","foot":["avg","sum","lo","hi","acc","io"],"manual":true,"allOk":true,"cols":[{"k":"f1","l":"فیدر ۱","u":"kg","t":"feeder","std":1.8,"p":2,"lo":1.7,"hi":1.9,"cmin":1,"cmax":2.5},{"k":"f2","l":"فیدر ۲","u":"kg","t":"feeder","std":1.8,"p":2,"lo":1.7,"hi":1.9,"cmin":1,"cmax":2.5},{"k":"f3","l":"فیدر ۳","u":"kg","t":"feeder","std":1.8,"p":2,"lo":1.7,"hi":1.9,"cmin":1,"cmax":2.5},{"k":"f4","l":"فیدر ۴","u":"kg","t":"feeder","std":1.8,"p":2,"lo":1.7,"hi":1.9,"cmin":1,"cmax":2.5},{"k":"f5","l":"فیدر ۵","u":"kg","t":"feeder","std":1.8,"p":2,"lo":1.7,"hi":1.9,"cmin":1,"cmax":2.5},{"k":"f6","l":"فیدر ۶","u":"kg","t":"feeder","std":1.8,"p":2,"lo":1.7,"hi":1.9,"cmin":1,"cmax":2.5}]},{"id":"fluorideFeeder","kind":"table","title":"فیدر فلوراید","full":"فرم اندازه‌گیری فیدر فلوراید (Fluoride Feeder Measurement)","cat":"فیدر","icon":"drop","color":"var(--chart-6)","desc":"شماره دیگ هر ردیف را وارد کنید؛ وضعیت و دوز فیدر ۱ و ۲ فلوراید (سالم = استاندارد ۲٫۶ kg، خرابی = ۰، مقدار دستی = عدد واردشده).","foot":["avg","sum","lo","hi","acc","io"],"manual":true,"allOk":true,"cols":[{"k":"f1","l":"فیدر ۱","u":"kg","t":"feeder","std":2.6,"p":2,"lo":2.4,"hi":2.8,"cmin":1.5,"cmax":3.8},{"k":"f2","l":"فیدر ۲","u":"kg","t":"feeder","std":2.6,"p":2,"lo":2.4,"hi":2.8,"cmin":1.5,"cmax":3.8}]},{"id":"anode-control","kind":"table","title":"ACD / افت کلمپ / کاور (۴۸–۷۲ ساعت)","full":"کنترل آند ۴۸/۷۲ ساعته — ACD، افت کلمپ و وضعیت کاور","cat":"آند","icon":"wrench","color":"var(--chart-3)","wide":true,"desc":"دیگ و جفت آند تعویض‌شده را وارد کنید؛ برای آند اول و سپس آند دوم: ACD، افت کلمپ و کاور.","foot":["avg","lo","hi","acc","io"],"manual":true,"cols":[{"k":"pair","l":"جفت آند","t":"text","ph":"A1-A2","w":76,"req":1,"re":{"re":"^[A-Za-z]\\d{1,2}(\\s*[-،,/\\s]\\s*[A-Za-z]?\\d{1,2})?$","flags":""},"reMsg":"جفت آند را مثل A1-A2 وارد کنید."},{"k":"acd","l":"ACD آند اول","u":"cm","t":"num","p":2,"req":1,"min":1.7,"max":3.2,"lo":1.7,"hi":3.2,"vk":["ای سی دی","آ سی دی","acd","a c d"]},{"k":"clamp","l":"افت کلمپ آند اول","u":"mV","t":"num","p":1,"req":1,"max":10,"maxEx":true,"hi":10,"vk":["افت کلمپ","افت کلامپ","کلمپ","clamp"]},{"k":"cover","l":"کاور آند اول","t":"select","req":1,"vk":["وضعیت کاور","کاور","cover"],"opts":[["approved","تأیید",["تایید","اوکی","approved","ok"]],["notApproved","عدم تأیید",["عدم تایید","تایید نشده","تأیید نشده","رد","not approved"]],["unknown","نامشخص",["معلوم نیست","unknown"]]]},{"k":"acd2","l":"ACD آند دوم","u":"cm","t":"num","p":2,"req":1,"min":1.7,"max":3.2,"lo":1.7,"hi":3.2,"vk":["ای سی دی","آ سی دی","acd","a c d"]},{"k":"clamp2","l":"افت کلمپ آند دوم","u":"mV","t":"num","p":1,"req":1,"max":10,"maxEx":true,"hi":10,"vk":["افت کلمپ","افت کلامپ","کلمپ","clamp"]},{"k":"cover2","l":"کاور آند دوم","t":"select","req":1,"vk":["وضعیت کاور","کاور","cover"],"opts":[["approved","تأیید",["تایید","اوکی","approved","ok"]],["notApproved","عدم تأیید",["عدم تایید","تایید نشده","تأیید نشده","رد","not approved"]],["unknown","نامشخص",["معلوم نیست","unknown"]]]},{"k":"notes","l":"توضیحات","t":"text","w":120}]},{"id":"bath-metal","kind":"table","offAsk":1,"allRows":1,"enterSkip":["notes"],"topTick":{"k":"before","l":"قبل از تپ","hint":"با زدن این تیک، اندازه‌گیری همه دیگ‌های این فرم «قبل از تپ» ثبت می‌شود."},"title":"ارتفاع بت و فلز","full":"ارتفاع بت و فلز","cat":"اندازه‌گیری","icon":"gauge","color":"var(--chart-6)","desc":"ارتفاع بت و فلز هر دیگ سکشن به میلی‌متر (mm).","foot":["avg","lo","hi","acc","io"],"cols":[{"k":"bath","l":"ارتفاع بت","u":"mm","t":"num","p":0,"req":1,"min":80,"max":350,"lo":140,"hi":230,"cmin":120,"cmax":260,"cx":1,"vk":["ارتفاع بت","بت","bath"]},{"k":"metal","l":"ارتفاع فلز","u":"mm","t":"num","p":0,"req":1,"min":100,"max":550,"lo":250,"hi":370,"cmin":220,"cmax":400,"cx":1,"vk":["ارتفاع فلز","فلز","متال","metal"]},{"k":"notes","l":"توضیحات","t":"text","w":110}]},{"id":"tapping","kind":"table","offAsk":1,"allRows":1,"tapMerge":1,"title":"عملیات Tap","full":"عملیات Tap (کیلوگرم)","cat":"عملیات","icon":"tap","color":"var(--chart-4)","wide":true,"desc":"Tap برنامه‌ای و واقعی هر دیگ؛ اختلاف به kg؛ راندمان برنامه‌ای، واقعی و اختلاف آن‌ها.","foot":["avg","sum","eff"],"tap":true,"cols":[{"k":"planned","l":"تپ برنامه‌ای","u":"kg","t":"num","p":0,"req":1,"min":0,"max":4200,"vk":["تپ برنامه ای","تپ برنامه","برنامه ای"]},{"k":"actual","l":"تپ واقعی","u":"kg","t":"num","p":0,"req":1,"min":1500,"max":4200,"lo":3044,"hi":3298,"cmin":2909,"cmax":3315,"cx":1,"vk":["تپ واقعی","وزن واقعی","واقعی"]},{"k":"diff","l":"اختلاف","u":"kg","t":"calc","p":0,"signed":true,"devPct":5,"formula":"actual - planned"},{"k":"crucible","l":"کروسیبل","t":"text","vx":1,"vk":["شماره کروسیبل","کروسیبل","کروزیبل","پاتیل"],"w":70,"req":1,"re":{"re":"^[A-Za-z0-9\\-]{1,12}$","flags":""},"reMsg":"شماره کروسیبل فقط حروف لاتین، عدد و «-» (حداکثر ۱۲ نویسه)."},{"k":"notes","l":"توضیحات","t":"text","w":110}]},{"id":"plan-tap","title":"فرم تپ برنامه‌ای","full":"فرم تپ برنامه‌ای","cat":"عملیات","icon":"tap","color":"var(--chart-4)","kindLabel":"سالن","init":"mountPlanTap","desc":"با انتخاب سالن، تپ برنامه‌ای هر دیگ سه سکشن (تپ کمتر از ۲۸۰۰ قرمز)، تیک دو مرحله‌ای و توضیحات هر سکشن؛ میانگین، مجموع و راندمان هر سکشن. میانگین جریان روزانه هر روز پرسیده می‌شود.","kind":"custom","props":{"low":2800,"k":8.053,"colors":{"1":["#1d4ed8","#dbe7ff","#eef3ff"],"2":["#0f766e","#d3f2ec","#ecfaf6"],"3":["#7c3aed","#e9ddff","#f5f0ff"]}}},{"id":"ramming-redshell","kind":"events","title":"مواد کوبی و رد شل","full":"مواد کوبی و رد شل","cat":"عملیات دیگ","icon":"ram","color":"var(--chart-7)","desc":"دیگ، نوع، ناحیه، میله کاتدی، ساعت و توضیحات.","fields":[{"k":"pot","l":"شماره دیگ","t":"pot","req":1},{"k":"kind","l":"نوع","t":"seg","req":1,"sum":1,"def":"ramming","opts":[["ramming","مواد کوبی",["کوبی"]],["redshell","رد شل",["ردشل","red shell"]],["normal","نرمال",["عادی","normal"]]]},{"k":"zone","l":"ناحیه","t":"select","req":1,"reqUnless":["kind","normal","whole"],"sum":1,"opts":[["long-a","طولی سمت A"],["long-b","طولی سمت B"],["end-1","سر ۱"],["end-2","سر ۲"],["corner-a1","گوشه A-سر ۱"],["corner-a2","گوشه A-سر ۲"],["corner-b1","گوشه B-سر ۱"],["corner-b2","گوشه B-سر ۲"],["cathode-bar","میله کاتدی"],["whole","کل دیگ"]]},{"k":"cathodeSide","l":"سمت میله کاتدی","t":"seg","def":"A","showIf":["zone","cathode-bar"],"vk":["سمت میله کاتدی","سمت میله","سمت"],"opts":[["A","A"],["B","B"]]},{"k":"cathodeBar","l":"شماره میله کاتدی","t":"int","showIf":["zone","cathode-bar"],"vk":["شماره میله کاتدی","شماره میله"],"min":1,"max":26,"reqIf":["zone","cathode-bar","برای ناحیه «میله کاتدی» شماره میله لازم است."]},{"k":"zoneText","l":"توضیح ناحیه","t":"text","vk":["توضیح ناحیه"]},{"k":"time","l":"ساعت","t":"time","req":1},{"k":"notes","l":"توضیحات","t":"text","wide":1,"vk":["توضیحات","یادداشت"]}]},{"id":"compressed-air","kind":"events","title":"هوای فشرده","full":"فرم هوای فشرده","cat":"عملیات دیگ","icon":"air","color":"var(--chart-2)","desc":"نوع، ساید، محدوده از/تا (کلکتوربار: یک شماره)، ناحیه، بخش، شانت و وضعیت.","fields":[{"k":"pot","l":"شماره دیگ","t":"pot","req":1},{"k":"airType","l":"نوع","t":"seg","req":1,"sum":1,"opts":[["potshell","پات‌شل",["پات شل","پاتشل"]],["collectorBar","کلکتوربار",["کلکتور بار","کلکتور"]],["tap","تپ"],["duct","داکت"],["potBottom","کف دیگ"]]},{"k":"potSide","hideIf":["airType",["tap","duct"]],"l":"ساید دیگ","t":"seg","vk":["ساید دیگ","ساید"],"opts":[["A","A"],["B","B"]]},{"k":"rangeFrom","hideIf":["airType",["tap","duct","collectorBar"]],"l":"محدوده از","t":"int","req":1,"min":0,"vk":["محدوده از","از"]},{"k":"rangeTo","hideIf":["airType",["tap","duct","collectorBar"]],"l":"محدوده تا","t":"int","req":1,"min":0,"vk":["محدوده تا","تا"]},{"k":"pos","hideIf":["airType",["","tap","duct","potshell","potBottom"]],"l":"شماره کلکتوربار","t":"int","req":1,"min":1,"max":26,"vk":["شماره کلکتور","شماره"]},{"k":"area","l":"ناحیه","t":"seg","req":1,"opts":[["up","بالا"],["down","پایین"]]},{"k":"part","l":"بخش","t":"seg","req":1,"opts":"part"},{"k":"side","l":"سمت","t":"seg","opts":[["A","A"],["B","B"],["A&B","A&B"]]},{"k":"shunts","l":"تعداد شانت","t":"int","min":0,"def":"0","vk":["تعداد شانت","شانت"]},{"k":"status","l":"وضعیت","t":"seg","req":1,"sum":1,"opts":[["open","باز"],["closed","بسته"]]}]},{"id":"burnoff-spike","kind":"events","potQueue":true,"turns":["صبح","عصر","شب","روزکار"],"title":"برن‌آف / اسپایک","full":"برن‌آف / اسپایک","cat":"آند","icon":"spike","color":"var(--chart-3)","desc":"رخداد آند: دیگ، شماره آند، تاریخ ست، آند جایگزین.","fields":[{"k":"kind","l":"نوع","t":"seg","req":1,"sum":1,"opts":[["burnoff","برن‌آف",["برن آف","برناف","burn off"]],["spike","اسپایک",["اسپایگ","spike"]]]},{"k":"pot","l":"شماره دیگ","t":"pot","req":1},{"k":"anodeNo","l":"شماره آند","t":"int","req":1,"min":1,"max":60,"vk":["شماره آند","آند"]},{"k":"setDate","l":"تاریخ ست","t":"text","ph":"۱۴۰۵/۰۹/۱۵","vk":[],"re":{"re":"^1[34]\\d\\d\\/(0?[1-9]|1[0-2])\\/(0?[1-9]|[12]\\d|3[01])$","flags":""},"reMsg":"تاریخ ست را مثل ۱۴۰۵/۰۹/۱۵ وارد کنید."},{"k":"replacedWith","l":"تعویض با نوع آند","t":"text","vk":["تعویض با نوع آند","تعویض با","آند جایگزین","جایگزین"]},{"k":"notes","l":"توضیحات","t":"text","wide":1,"vk":["توضیحات","یادداشت"]}]},{"id":"shift-eval","title":"ارزیابی عملکرد نفرات","full":"ارزیابی عملکرد نفرات شیفت (درصد، رتبه، ماهانه و چرخه کاری)","cat":"ارزیابی","icon":"gauge","color":"var(--chart-2)","kindLabel":"ارزیابی","init":"mountShiftEval","noRec":true,"desc":"سرپرست برای هر نفرِ شیفت و سکشن، آند افکت، فلیکر، نظافت و پارامترهای دیگر را ثبت می‌کند؛ درصد ۰ تا ۱۰۰ با ضریب‌ها، رتبه، گزارش ماه و چرخه کاری و نمودارها.","kind":"custom","props":{"base":"","crews":{"A":"صبح","B":"عصر","C":"شب","D":"استراحت"},"roles":["اپراتور","سرشیفت"],"params":[{"id":"ae","l":"آند افکت","t":"cnt","w":1},{"id":"flk","l":"فلیکر","t":"cnt","w":1},{"id":"cln","l":"نظافت","t":"score","w":1,"max":5}],"roster":{}}}]}</script>
 <script>var KODNO_NO_STUDIO = true;</script>
 <script>
 /* Kodno — only the admin edits forms. Full edition: studio routes need the admin password.
@@ -2935,6 +2935,12 @@ if (typeof module !== "undefined") module.exports = KodnoStudioUI;
         else notes.push("فرم «" + r.title + "»: اطلاعاتش در فایل خراب شده و خوانده نشد.");
       });
       Object.keys(readable).forEach(function (id) { if (byId[id]) return; var o = unflat(readable[id].rows, localObj(mainKey(id))); if (o) add(id, readable[id].name, o, "sheet"); });
+      /* other sheet layouts a form understands (e.g. the evaluation sheet «نام | عملکرد | تعداد»): window.KodnoXchgReaders */
+      var rd = window.KodnoXchgReaders || [], used = {}; Object.keys(readable).forEach(function (id) { used[readable[id].name] = 1; });
+      if (rd.length) sheets.forEach(function (s) {
+        if (s.hidden || s.name === "_kodno" || s.name === "قبل از تپ" || s.name === "قواعد شیفت" || used[s.name]) return;
+        rd.forEach(function (fn) { var r = null; try { r = fn(s, { local: localObj }); } catch (e) { r = null; } if (!r) return; (r.notes || []).forEach(function (n) { notes.push(n); }); if (r.id && r.obj && !byId[r.id]) { add(r.id, r.title, r.obj, "sheet"); kod = kod || null; } });
+      });
       if (!kod && forms.length) notes.push("بخش پنهان فایل (پس از باز و ذخیره شدن در برنامهٔ دیگری) پیدا نشد؛ فرم‌ها از برگه‌های خوانا پر شد.");
       if (!forms.length) throw fail("empty", notes.length ? notes.join(" ") : "در این فایل اطلاعات هیچ فرمی پیدا نشد. اگر این اکسلِ گزارش یک فرم با نسخهٔ قبلی برنامه است، اطلاعات فرم داخلش ذخیره نشده؛ از «ارسال به شیفت بعد» فایل تازه بسازید.");
       return { meta: meta, forms: forms, notes: notes };
@@ -3112,7 +3118,7 @@ if (typeof module !== "undefined") module.exports = KodnoStudioUI;
     return '<Worksheet ss:Name="_kodno"><Table>' + rows.map(function (r) { return "<Row>" + r.map(function (v) { return '<Cell><Data ss:Type="String">' + xe(v) + "</Data></Cell>"; }).join("") + "</Row>"; }).join("") +
       '</Table><WorksheetOptions xmlns="urn:schemas-microsoft-com:office:excel"><Visible>SheetHidden</Visible></WorksheetOptions></Worksheet>';
   }
-  window.KodnoXchg = { buildExport: buildExport, readExchange: readExchange, plan: plan, apply: apply, merge: merge, mergeForm: mergeForm, dueInfo: dueInfo, sum: sum, VER: VER, runImport: runImport, undoLast: undoLast, uploadButton: uploadButton, wireUpload: wireUpload, smlSheet: smlSheet, inflateRaw: inflateRaw, unflat: unflat };
+  window.KodnoXchg = { buildExport: buildExport, readExchange: readExchange, plan: plan, apply: apply, merge: merge, mergeForm: mergeForm, dueInfo: dueInfo, sum: sum, VER: VER, runImport: runImport, undoLast: undoLast, uploadButton: uploadButton, wireUpload: wireUpload, smlSheet: smlSheet, inflateRaw: inflateRaw, unflat: unflat, readSheets: readWorkbook };
 })();
 
 </script>
@@ -4063,6 +4069,724 @@ var KodnoAssistUI = (function () {
   }
   return { button: button, homeCard: homeCard, open: open, close: close, enabled: function () { return !NO; }, CSS: CSS };
 })();
+
+</script>
+<script>
+/* Kodno — «ارزیابی عملکرد نفرات» (form id shift-eval, owner 2026-12-30).
+   Crews A–D on a 16-day cycle (4 morning + 4 evening + 4 night + 4 off); people differ per crew × hall × section; the
+   supervisor («سرپرست» = ارزیاب) is required on every evaluation. Parameters with a coefficient (ضریب) each:
+   «تعداد — کمتر بهتر» (آند افکت، فلیکر) or «امتیاز — بیشتر بهتر» (نظافت ۱ تا ۵).
+   CONFIG (admin only, full edition, behind the studio password; reaches everyone with «انتشار برای همه»):
+     forms.json → form "shift-eval" → props { base: "YYYY-MM-DD" (Gregorian, first day of a 4-day block),
+       crews: {A: "صبح"|"عصر"|"شب"|"استراحت", …} (each crew's block on the base date, one each),
+       roles: ["اپراتور", "سرشیفت", …], params: [{id, l, t: "cnt"|"score", w, max}], roster: {"A|AB|1": [{id, n, r}], …} }
+   DATA (one key, never wiped by the day logic): localStorage «aluma-web-shift-eval-v1» = {h: header of the open entry,
+     d: {recs: {"<date en>|<crew>|<hall>|<sec>": {date, crew, hall, sec, turn, sup, at, done, people: [{id, n, r}],
+     v: {pid: {p: {paramId: "value"}, abs: 1, note: ""}}}}}}. A record keeps the people it was made with, so a later roster
+     change never rewrites history. The shift exchange (.xlsx) and the form's own Excel carry the whole key (merge by key).
+   SCORE (percent 0–100, documented in the form and in every report):
+     per shift, among the people present (absent / leave ticked = left out of the shift entirely):
+       count, lower better:  with a limit (max) set: s = 100 × max(0, 1 − x ÷ max)
+                             without a limit: s = 100 × (worst − x) ÷ (worst − best) of that shift's group (all equal → 100)
+       score, higher better: s = 100 × x ÷ max   (max default 5; e.g. نظافت 4 of 5 → 80)
+     person's shift percent = Σ(ضریب × s) ÷ Σ(ضریب) over the parameters that have a value for him
+     rank = 1 for the highest percent of the group (ties share a rank: 1, 1, 3)
+     month / work cycle: person's percent = mean of his shift percents in the period; rank among his crew × section;
+     trend = this month vs the previous month (▲ more than 1 point up, ▼ more than 1 point down, ● about the same). */
+"use strict";
+var KodnoEval = (function () {
+  var ID = "shift-eval", KEY = "aluma-web-shift-eval-v1", SUPK = "aluma-web-eval-sup";
+  var CREWS = ["A", "B", "C", "D"], HALLS_E = ["AB", "CD"], SECS_E = ["1", "2", "3"], TURNS_E = ["صبح", "عصر", "شب"], OFF = "استراحت";
+  var BLOCK = { "صبح": 0, "عصر": 4, "شب": 8, "استراحت": 12 }, BLOCKS = ["صبح", "عصر", "شب", OFF];
+  var DEF = { base: "", crews: { A: "صبح", B: "عصر", C: "شب", D: OFF }, roles: ["اپراتور", "سرشیفت"],
+    params: [{ id: "ae", l: "آند افکت", t: "cnt", w: 1 }, { id: "flk", l: "فلیکر", t: "cnt", w: 1 }, { id: "cln", l: "نظافت", t: "score", w: 1, max: 5 }], roster: {} };
+  var FORMULA = "درصد هر نفر در هر شیفت = میانگین وزنی (با ضریب هر پارامتر) امتیاز ۰ تا ۱۰۰ پارامترها. پارامتر «تعداد، کمتر بهتر»: اگر حد تعیین شده باشد ۱۰۰ × (۱ − تعداد ÷ حد)، وگرنه نسبت به نفرات حاضر همان شیفت (کمترین تعداد = ۱۰۰، بیشترین = ۰، همه برابر = ۱۰۰). پارامتر «امتیاز، بیشتر بهتر»: ۱۰۰ × امتیاز ÷ بیشترین امتیاز. غایب/مرخصی حساب نمی‌شود. ماه و چرخه کاری: میانگین درصد شیفت‌ها؛ رتبه ۱ = بیشترین درصد.";
+  function clone(o) { return JSON.parse(JSON.stringify(o)); }
+  function S(v) { return String(v == null ? "" : v).trim(); }
+  function gkey(crew, hall, sec) { return crew + "|" + hall + "|" + sec; }
+
+  /* ---------- configuration (forms.json props) ---------- */
+  function normCfg(p) {
+    p = p && typeof p === "object" ? p : {};
+    var c = clone(DEF);
+    if (typeof p.base === "string" && /^\d{4}-\d\d-\d\d$/.test(p.base)) c.base = p.base;
+    if (p.crews && typeof p.crews === "object") { var cr = {}, used = {}, ok = true; CREWS.forEach(function (k) { var v = p.crews[k]; if (BLOCK[v] == null || used[v]) ok = false; used[v] = 1; cr[k] = v; }); if (ok) c.crews = cr; }
+    if (Array.isArray(p.roles)) { var rl = p.roles.map(S).filter(Boolean); if (rl.length) c.roles = rl; }
+    if (Array.isArray(p.params)) {
+      var seen = {}, ps = p.params.filter(function (x) { return x && /^[a-z][\w-]{0,30}$/.test(x.id) && S(x.l) && (x.t === "cnt" || x.t === "score") && !seen[x.id] && (seen[x.id] = 1); })
+        .map(function (x) { var o = { id: x.id, l: S(x.l), t: x.t, w: isFinite(+x.w) && +x.w > 0 ? +x.w : 1 }; var mx = +x.max; if (isFinite(mx) && mx > 0) o.max = mx; if (o.t === "score" && !o.max) o.max = 5; return o; });
+      if (ps.length) c.params = ps;
+    }
+    if (p.roster && typeof p.roster === "object") Object.keys(p.roster).forEach(function (k) {
+      if (!/^[ABCD]\|(AB|CD)\|[123]$/.test(k) || !Array.isArray(p.roster[k])) return;
+      var ids = {}; c.roster[k] = p.roster[k].filter(function (x) { return x && /^[\w-]{1,40}$/.test(x.id) && S(x.n) && !ids[x.id] && (ids[x.id] = 1); }).map(function (x) { return { id: x.id, n: S(x.n), r: S(x.r) }; });
+    });
+    return c;
+  }
+  function schemaForm(doc) { return ((doc || KodnoSchema.current() || {}).forms || []).filter(function (f) { return f.id === ID; })[0] || null; }
+  function cfg() { var f = schemaForm(); return normCfg(f && f.props); }
+
+  /* ---------- calendar: Jalali date → day number, 16-day cycle ---------- */
+  var FJ = null; try { FJ = new Intl.DateTimeFormat("en-US-u-ca-persian-nu-latn", { timeZone: "UTC", year: "numeric", month: "numeric", day: "numeric" }); } catch (e) {}
+  function gDay(iso) { var p = String(iso).split("-").map(Number); return Math.floor(Date.UTC(p[0], p[1] - 1, p[2]) / 864e5); }
+  function jOfDay(n) { var r = {}; FJ.formatToParts(new Date(n * 864e5 + 432e5)).forEach(function (x) { if (x.type === "year" || x.type === "month" || x.type === "day") r[x.type.charAt(0)] = parseInt(x.value, 10); }); return r; }
+  function ord(m, d) { return (m <= 6 ? (m - 1) * 31 : 186 + (m - 7) * 30) + d; }
+  var JC = {};
+  function jDay(v) {
+    var p = en(v).split("/").map(Number); if (p.length !== 3 || !p[0] || !p[1] || !p[2] || !FJ) return null;
+    var k = p.join("/"); if (k in JC) return JC[k];
+    var est = gDay((p[0] + 621) + "-03-21") + ord(p[1], p[2]) - 1;
+    for (var i = 0; i < 12; i++) { var j = jOfDay(est), dd = (p[0] - j.y) * 365 + ord(p[1], p[2]) - ord(j.m, j.d); if (!dd) break; est += dd; }
+    return (JC[k] = est);
+  }
+  function jParts(v) { var p = en(v).split("/").map(Number); return { y: p[0], m: p[1], d: p[2] }; }
+  function vOfDay(n) { var j = jOfDay(n); return fa(j.y + "/" + pad2(j.m) + "/" + pad2(j.d)); }
+  function mod(a, n) { return ((a % n) + n) % n; }
+  /** {turn, day (1–4 of the block), cyc (cycle number)} of a crew on a date, or null when no base date is set */
+  function turnOf(dateV, crew, c) {
+    c = c || cfg(); var n = jDay(dateV); if (!c.base || n == null || !c.crews[crew]) return null;
+    var x = n - gDay(c.base) + BLOCK[c.crews[crew]], ph = mod(x, 16);
+    return { turn: BLOCKS[Math.floor(ph / 4)], day: ph % 4 + 1, cyc: Math.floor(x / 16), start: n - ph };
+  }
+
+  /* ---------- data ---------- */
+  function load() { try { var s = JSON.parse(localStorage.getItem(KEY) || "null"); if (s && typeof s === "object") { s.h = s.h || {}; s.d = s.d && typeof s.d === "object" ? s.d : {}; s.d.recs = s.d.recs && typeof s.d.recs === "object" ? s.d.recs : {}; return s; } } catch (e) {} return { h: {}, d: { recs: {} } }; }
+  function store(s) { try { localStorage.setItem(KEY, JSON.stringify(s)); return true; } catch (e) { return false; } }
+  function rkey(date, crew, hall, sec) { return en(date) + "|" + crew + "|" + hall + "|" + sec; }
+  /** the people of a record: the roster of its group (in roster order) + people of the record no longer in the roster */
+  function peopleOf(rec, c) {
+    var ro = (c.roster[gkey(rec.crew, rec.hall, rec.sec)] || []), out = ro.map(function (x) { return { id: x.id, n: x.n, r: x.r }; }), have = {};
+    out.forEach(function (x) { have[x.id] = 1; });
+    (rec.people || []).forEach(function (x) { if (x && x.id && !have[x.id]) { have[x.id] = 1; var v = rec.v && rec.v[x.id]; if (rec.done || (v && (hasVal(v) || v.abs || S(v.note)))) out.push({ id: x.id, n: x.n, r: x.r, old: 1 }); } });
+    return out;
+  }
+  function hasVal(v) { return !!(v && v.p && Object.keys(v.p).some(function (k) { return S(v.p[k]) !== ""; })); }
+  function val(v, k) { var x = v && v.p ? num(v.p[k]) : null; return x == null || isNaN(x) ? null : x; }
+
+  /* ---------- score ---------- */
+  function scoreRec(rec, c, people) {
+    people = people || peopleOf(rec, c);
+    var V = rec.v || {}, pres = people.filter(function (x) { var v = V[x.id]; return v && !v.abs && hasVal(v); }), out = {};
+    var sp = {};
+    c.params.forEach(function (P) {
+      var xs = pres.map(function (x) { return val(V[x.id], P.id); }).filter(function (x) { return x != null; });
+      var mn = Math.min.apply(null, xs), mx = Math.max.apply(null, xs);
+      sp[P.id] = function (x) {
+        if (x == null) return null;
+        if (P.t === "score") return Math.max(0, Math.min(100, 100 * x / (P.max || 5)));
+        if (P.max) return 100 * Math.max(0, 1 - x / P.max);
+        return mx === mn ? 100 : 100 * (mx - x) / (mx - mn);
+      };
+    });
+    pres.forEach(function (x) {
+      var sw = 0, s = 0, ss = {};
+      c.params.forEach(function (P) { var y = sp[P.id](val(V[x.id], P.id)); if (y == null) return; ss[P.id] = y; sw += P.w; s += P.w * y; });
+      out[x.id] = { pct: sw ? s / sw : null, s: ss };
+    });
+    rankIn(out);
+    return out;
+  }
+  function rankIn(o) {
+    var ks = Object.keys(o).filter(function (k) { return o[k].pct != null; });
+    ks.forEach(function (k) { o[k].rank = 1 + ks.filter(function (j) { return o[j].pct > o[k].pct + 1e-9; }).length; });
+  }
+  function p1(v) { return v == null || isNaN(v) ? "—" : fnum(Math.round(v * 10) / 10) + "٪"; }
+
+  /* ---------- periods ---------- */
+  function allRecs(s) { return Object.keys(s.d.recs).map(function (k) { return s.d.recs[k]; }).filter(function (r) { return r && r.date && r.crew && r.hall && r.sec; }); }
+  function inPeriod(r, per, c) {
+    if (r.crew !== per.crew) return false;
+    if (per.scope !== "all" && (r.hall !== per.hall || r.sec !== per.sec)) return false;
+    if (per.kind === "shift") return en(r.date) === en(per.date);
+    if (per.kind === "month") { var a = jParts(r.date), b = jParts(per.date); return a.y === b.y && a.m === b.m; }
+    if (per.kind === "pmonth") { var a2 = jParts(r.date), b2 = jParts(per.date), pm = b2.m === 1 ? { y: b2.y - 1, m: 12 } : { y: b2.y, m: b2.m - 1 }; return a2.y === pm.y && a2.m === pm.m; }
+    if (per.kind === "cycle") { var t1 = turnOf(r.date, r.crew, c), t2 = turnOf(per.date, per.crew, c); return !!(t1 && t2 && t1.cyc === t2.cyc); }
+    return false;
+  }
+  function periodName(per, c) {
+    if (per.kind === "shift") return "شیفت " + fa(per.date);
+    if (per.kind === "month") { var j = jParts(per.date); return "ماه " + (MONTHS_FA[j.m - 1] || fa(j.m)) + " " + fa(j.y); }
+    var t = turnOf(per.date, per.crew, c); if (!t) return "چرخه کاری";
+    return "چرخه کاری " + fa(vOfDay(t.start)) + " تا " + fa(vOfDay(t.start + 15));
+  }
+  var MONTHS_FA = ["فروردین", "اردیبهشت", "خرداد", "تیر", "مرداد", "شهریور", "مهر", "آبان", "آذر", "دی", "بهمن", "اسفند"];
+  /** per group (crew|hall|sec): people with shifts, absences, mean raw values, mean percent, rank */
+  function aggregate(recs, c) {
+    var G = {};
+    recs.slice().sort(function (a, b) { return jDay(a.date) - jDay(b.date); }).forEach(function (r) {
+      var g = G[gkey(r.crew, r.hall, r.sec)] = G[gkey(r.crew, r.hall, r.sec)] || { crew: r.crew, hall: r.hall, sec: r.sec, people: {}, order: [], shifts: 0 };
+      var pp = peopleOf(r, c), sc = scoreRec(r, c, pp), any = false;
+      pp.forEach(function (x) {
+        var v = (r.v || {})[x.id], q = g.people[x.id];
+        if (!v || (!v.abs && !sc[x.id])) return; // not evaluated in this shift
+        if (!q) { q = g.people[x.id] = { id: x.id, n: x.n, r: x.r, n1: 0, abs: 0, pcts: [], raw: {}, s: {}, hist: [] }; g.order.push(x.id); }
+        q.n = x.n; q.r = x.r;
+        if (v && v.abs) { q.abs++; q.hist.push({ date: r.date, turn: r.turn, abs: 1, note: S(v.note) }); any = true; return; }
+        var o = sc[x.id]; if (!o) return;
+        any = true; q.n1++; if (o.pct != null) q.pcts.push(o.pct);
+        c.params.forEach(function (P) { var y = val(v, P.id); if (y != null) (q.raw[P.id] = q.raw[P.id] || []).push(y); if (o.s[P.id] != null) (q.s[P.id] = q.s[P.id] || []).push(o.s[P.id]); });
+        q.hist.push({ date: r.date, turn: r.turn, pct: o.pct, rank: o.rank, p: clone((v && v.p) || {}), note: S(v && v.note) });
+      });
+      if (any) g.shifts++;
+    });
+    Object.keys(G).forEach(function (k) {
+      var g = G[k], o = {};
+      g.order.forEach(function (id) { var q = g.people[id]; q.pct = q.pcts.length ? q.pcts.reduce(function (a, b) { return a + b; }, 0) / q.pcts.length : null; o[id] = q; });
+      rankIn(o);
+    });
+    return G;
+  }
+  function mean(a) { return a && a.length ? a.reduce(function (x, y) { return x + y; }, 0) / a.length : null; }
+  function trend(now, prev) { if (now == null || prev == null) return { t: "—", k: "" }; var d = now - prev; return d > 1 ? { t: "▲ " + fnum(Math.round(d * 10) / 10), k: "up" } : d < -1 ? { t: "▼ " + fnum(Math.round(-d * 10) / 10), k: "dn" } : { t: "●", k: "eq" }; }
+
+  /* ---------- charts (inline SVG; the same in the app and the PDF) ---------- */
+  var COLS = ["#1d6fb8", "#0f9d8a", "#7c5cc4", "#d0661f", "#c2410c", "#0e7490"];
+  function cWrap(title, leg, svg) {
+    return '<div class="x-cchart x-evch" style="border:1px solid #d3dde8;border-radius:14px;padding:10px 12px 6px;margin:10px 0 6px;background:#fff;box-shadow:0 2px 8px rgba(18,53,91,.07);break-inside:avoid">' +
+      '<div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:4px;padding-bottom:6px;border-bottom:1px solid #edf1f5"><b style="font-size:13px;color:#0b1f33;flex:1">' + esc(title) + "</b>" +
+      (leg ? '<span style="display:inline-flex;gap:12px;font-size:10.5px;color:#55687d;flex-wrap:wrap">' + leg + "</span>" : "") + "</div>" + svg + "</div>";
+  }
+  function leg(items) { return items.map(function (x) { return '<span style="display:inline-flex;align-items:center;gap:4px"><i style="display:inline-block;width:11px;height:11px;border-radius:3px;background:' + x[1] + '"></i>' + esc(x[0]) + "</span>"; }).join(""); }
+  function svgOpen(W, H) { return '<svg xmlns="http://www.w3.org/2000/svg" width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + " " + H + '" font-family="VazirPDF, Tahoma, sans-serif" style="display:block;direction:ltr;max-width:100%;height:auto">'; }
+  /** horizontal percent bars, one per row (name on the right), the highlighted row in a strong colour */
+  function hbars(title, items, legend) {
+    var W = 700, rowH = 24, P = { l: 46, r: 170, t: 18, b: 22 }, H = P.t + P.b + rowH * Math.max(1, items.length), iw = W - P.l - P.r, g = "";
+    for (var t = 0; t <= 100; t += 20) { var x = W - P.r - iw * t / 100; g += '<line x1="' + x.toFixed(1) + '" x2="' + x.toFixed(1) + '" y1="' + P.t + '" y2="' + (H - P.b) + '" stroke="#e6ecf2"/><text x="' + x.toFixed(1) + '" y="' + (H - P.b + 14) + '" font-size="10" fill="#55687d" text-anchor="middle">' + fa(t) + "٪</text>"; }
+    items.forEach(function (it, i) {
+      var y = P.t + i * rowH, w = it.v == null ? 0 : iw * Math.max(0, Math.min(100, it.v)) / 100, col = it.col || (it.hl ? "#c2410c" : "#1d6fb8");
+      g += '<text x="' + (W - 6) + '" y="' + (y + 16) + '" font-size="11.5" font-weight="' + (it.hl ? 800 : 600) + '" fill="#12355b" text-anchor="end">' + esc(it.l.length > 26 ? it.l.slice(0, 25) + "…" : it.l) + "</text>";
+      if (it.v == null) { g += '<text x="' + (W - P.r - 6) + '" y="' + (y + 16) + '" font-size="10.5" fill="#94a3b8" text-anchor="end">' + esc(it.empty || "—") + "</text>"; return; }
+      g += '<rect x="' + (W - P.r - w).toFixed(1) + '" y="' + (y + 4) + '" width="' + Math.max(1.5, w).toFixed(1) + '" height="' + (rowH - 8) + '" rx="4" fill="' + col + '"/>' +
+        '<text x="' + Math.max(P.l - 4, W - P.r - w - 5).toFixed(1) + '" y="' + (y + 16) + '" font-size="11" font-weight="700" fill="' + col + '" text-anchor="end">' + fnum(Math.round(it.v)) + "٪</text>";
+    });
+    return cWrap(title, legend || "", svgOpen(W, H) + g + "</svg>");
+  }
+  /** percent over time (the first shift on the right, like the tables) */
+  function line(title, pts) {
+    var W = 700, H = 210, P = { l: 40, r: 26, t: 16, b: 34 }, n = pts.length, iw = W - P.l - P.r, ih = H - P.t - P.b, g = "";
+    var x = function (i) { return n > 1 ? W - P.r - iw * i / (n - 1) : W / 2; }, y = function (v) { return P.t + ih * (1 - v / 100); };
+    for (var t = 0; t <= 100; t += 20) g += '<line x1="' + P.l + '" x2="' + (W - P.r) + '" y1="' + y(t).toFixed(1) + '" y2="' + y(t).toFixed(1) + '" stroke="#e6ecf2"/><text x="' + (P.l - 6) + '" y="' + (y(t) + 3.5).toFixed(1) + '" font-size="10" fill="#55687d" text-anchor="end">' + fa(t) + "</text>";
+    var d = "", pen = false, step = Math.max(1, Math.ceil(n / 12));
+    pts.forEach(function (p, i) {
+      if (i % step === 0 || i === n - 1) g += '<text x="' + x(i).toFixed(1) + '" y="' + (H - P.b + 14) + '" font-size="9.5" fill="#55687d" text-anchor="middle">' + esc(p.x) + "</text>";
+      if (p.v == null) { pen = false; return; } d += (pen ? "L" : "M") + x(i).toFixed(1) + " " + y(p.v).toFixed(1) + " "; pen = true;
+    });
+    g += '<path d="' + d + '" fill="none" stroke="#1d6fb8" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>';
+    pts.forEach(function (p, i) { if (p.v == null) g += '<text x="' + x(i).toFixed(1) + '" y="' + (y(0) - 4).toFixed(1) + '" font-size="9" fill="#b45309" text-anchor="middle">غایب</text>'; else g += '<circle cx="' + x(i).toFixed(1) + '" cy="' + y(p.v).toFixed(1) + '" r="3.4" fill="#fff" stroke="#1d6fb8" stroke-width="1.8"/><text x="' + x(i).toFixed(1) + '" y="' + (y(p.v) - 7).toFixed(1) + '" font-size="9.5" font-weight="700" fill="#12355b" text-anchor="middle">' + fnum(Math.round(p.v)) + "</text>"; });
+    g += '<text x="' + (P.l - 6) + '" y="' + (P.t - 4) + '" font-size="10" font-weight="700" fill="#55687d" text-anchor="end">٪</text>';
+    return cWrap(title, "", svgOpen(W, H) + g + "</svg>");
+  }
+  /** grouped vertical bars (0–100), first category on the right */
+  function gbars(title, cats, series) {
+    var W = 700, H = 230, P = { l: 34, r: 14, t: 22, b: 40 }, n = cats.length, k = series.length, ih = H - P.t - P.b, cw = (W - P.l - P.r) / Math.max(1, n), bw = Math.max(8, Math.min(44, cw * 0.7 / k)), g = "";
+    var y = function (v) { return P.t + ih - Math.max(0, Math.min(100, v)) / 100 * ih; };
+    for (var t = 0; t <= 100; t += 20) g += '<line x1="' + P.l + '" x2="' + (W - P.r) + '" y1="' + y(t).toFixed(1) + '" y2="' + y(t).toFixed(1) + '" stroke="#e6ecf2"/><text x="' + (P.l - 6) + '" y="' + (y(t) + 3.5).toFixed(1) + '" font-size="10" fill="#55687d" text-anchor="end">' + fa(t) + "</text>";
+    cats.forEach(function (c0, i) {
+      var cx = W - P.r - cw * (i + 0.5);
+      if (i % 2) g += '<rect x="' + (cx - cw / 2).toFixed(1) + '" y="' + P.t + '" width="' + cw.toFixed(1) + '" height="' + ih + '" fill="#f6f9fc"/>';
+      series.forEach(function (s, j) {
+        var v = s.vals[i], x0 = cx + (k / 2 - j - 1) * bw;
+        if (v == null) { g += '<text x="' + (x0 + bw / 2 - 1).toFixed(1) + '" y="' + (P.t + ih - 4) + '" font-size="10" fill="#94a3b8" text-anchor="middle">—</text>'; return; }
+        g += '<rect x="' + x0.toFixed(1) + '" y="' + y(v).toFixed(1) + '" width="' + (bw - 2).toFixed(1) + '" height="' + Math.max(2, P.t + ih - y(v)).toFixed(1) + '" rx="3" fill="' + s.col + '"/>' +
+          '<text x="' + (x0 + bw / 2 - 1).toFixed(1) + '" y="' + (y(v) - 4).toFixed(1) + '" font-size="10.5" font-weight="700" fill="' + s.col + '" text-anchor="middle">' + fnum(Math.round(v)) + "</text>";
+      });
+      g += '<text x="' + cx.toFixed(1) + '" y="' + (H - P.b + 16) + '" font-size="11" font-weight="700" fill="#12355b" text-anchor="middle">' + esc(c0) + "</text>";
+    });
+    g += '<line x1="' + P.l + '" x2="' + (W - P.r) + '" y1="' + (P.t + ih) + '" y2="' + (P.t + ih) + '" stroke="#8a9bb0" stroke-width="1.2"/>';
+    return cWrap(title, leg(series.map(function (s) { return [s.name, s.col]; })), svgOpen(W, H) + g + "</svg>");
+  }
+
+  /* ---------- the form ---------- */
+  var CSS = ".x-ev-tabs{display:flex;gap:6px;margin:6px 0 10px}.x-ev-tabs button{flex:1;padding:10px 8px;border-radius:12px;border:1px solid var(--stroke-secondary,#cbd5e1);background:#fff;font:inherit;font-weight:700;color:var(--text-secondary,#475569)}" +
+    ".x-ev-tabs button[aria-pressed=true]{background:var(--acc,#1d6fb8);border-color:var(--acc,#1d6fb8);color:#fff}" +
+    ".x-ev-turn{margin:4px 0 8px;padding:8px 10px;border-radius:10px;background:#eef6ff;border:1px solid #bfdbfe;font-size:14px;line-height:1.7}.x-ev-turn.is-off{background:#fff7ed;border-color:#fdba74}" +
+    ".x-ev-list{list-style:none;margin:0;padding:0;display:grid;gap:10px}.x-ev-p{border:1px solid var(--stroke-secondary,#cbd5e1);border-radius:14px;padding:10px;background:#fff}.x-ev-p.is-abs{background:#f8fafc;opacity:.8}" +
+    ".x-ev-ph{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.x-ev-ph b{font-size:15px}.x-ev-ph small{color:var(--text-secondary,#64748b)}.x-ev-ph em{margin-inline-start:auto;font-style:normal;font-weight:800;color:#0f766e;white-space:nowrap}" +
+    ".x-ev-abs{display:inline-flex;align-items:center;gap:4px;font-size:13px;padding:4px 8px;border:1px solid #e2e8f0;border-radius:9px;background:#fff}.x-ev-abs input{width:16px;height:16px;margin:0}" +
+    ".x-ev-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:8px;margin-top:8px}.x-ev-g label{display:flex;flex-direction:column;gap:3px;font-size:12.5px;color:var(--text-secondary,#475569)}" +
+    ".x-ev-g input,.x-ev-g select,.x-ev-note{width:100%;box-sizing:border-box;min-height:40px;padding:6px 8px;border:1px solid var(--stroke-secondary,#cbd5e1);border-radius:9px;font:inherit;font-size:16px;background:#fff}.x-ev-note{margin-top:8px;min-height:36px;font-size:15px}" +
+    ".x-ev-g input[aria-invalid=true]{border-color:#dc2626;outline:2px solid #dc2626}.x-ev-empty{padding:14px;border:1px dashed #cbd5e1;border-radius:12px;text-align:center;color:#64748b}" +
+    ".x-ev-rep .x-ev-ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(130px,100%),1fr));gap:8px;margin-bottom:8px}.x-ev-tw{overflow-x:auto}.x-ev-tbl{width:100%;border-collapse:collapse;font-size:13px}" +
+    ".x-ev-tbl th,.x-ev-tbl td{border:1px solid #e2e8f0;padding:5px 6px;text-align:center}.x-ev-tbl th{background:#12355b;color:#fff;font-weight:700}.x-ev-tbl td.n{text-align:right}.x-ev-tbl .up{color:#047857;font-weight:800}.x-ev-tbl .dn{color:#b91c1c;font-weight:800}" +
+    "#ev-rep,#ev-entry,.x-ev-rep .x-panel,.x-ev-rep .x-panel>*,#ev-entry .x-panel>*,.x-ev-list,.x-ev-p{min-width:0;max-width:100%}.x-ev-tw{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}.x-ev-tbl td.n{min-width:84px}.x-ev-turn{overflow-wrap:anywhere}.x-ev-ctl>*{min-width:0}.x-ev-ctl select{width:100%;max-width:100%;min-width:0}" +
+    ".x-ev-sec{margin:12px 0 4px;font-weight:800;color:#12355b}.x-ev-btns{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.x-evch svg{width:100%;height:auto}.x-ev-fx{font-size:12.5px;line-height:1.8;color:#475569;margin:8px 0}";
+  function mount(def, root) {
+    var c = cfg(), st = load(), saveT = 0, toastT = 0, pdfCache = null, last = null, tab = "entry";
+    var $ = function (id) { return root.querySelector("#" + id); };
+    var dateOpts = '<option value="" disabled>تاریخ</option>' + DATE_OPTS.map(function (o) { return '<option value="' + o.v + '">' + o.t + "</option>"; }).join("");
+    root.innerHTML = '<div class="page" id="top"><main class="main"><form class="x-form" id="form" autocomplete="off" onsubmit="return false" style="--acc:' + def.color + '">' +
+      '<style>' + CSS + "</style>" +
+      '<header class="x-head"><div class="x-band"><span class="x-logo" aria-hidden="true">' + icon(def.icon, 26) + "</span><div><h1>" + esc(def.title) + '</h1><p class="x-sub">' + esc(def.full || "") + "</p></div></div></header>" +
+      '<div class="x-ev-tabs" role="tablist"><button type="button" data-tab="entry" aria-pressed="true">ثبت ارزیابی شیفت</button><button type="button" data-tab="rep" aria-pressed="false">گزارش ماه، چرخه و نمودارها</button></div>' +
+      '<label class="x-field"><span>نام سرپرست (ارزیاب) — الزامی</span><input class="x-f x-name" id="h-sup" type="text" required autocomplete="name" maxlength="80" placeholder="نام سرپرست (ارزیاب)" aria-label="نام سرپرست (ارزیاب)" /></label>' +
+      '<section class="x-filters" aria-label="مشخصات شیفت">' +
+      '<select class="x-f x-date" id="h-date" required aria-label="تاریخ">' + dateOpts + "</select>" +
+      '<select class="x-f" id="h-shift" required aria-label="شیفت"><option value="" selected disabled>شیفت</option>' + CREWS.map(function (x) { return "<option>" + x + "</option>"; }).join("") + "</select>" +
+      '<select class="x-f" id="h-hall" required aria-label="سالن"><option value="" selected disabled>سالن</option>' + HALLS_E.map(function (x) { return "<option>" + x + "</option>"; }).join("") + "</select>" +
+      '<select class="x-f" id="h-sec" required aria-label="سکشن"><option value="" selected disabled>سکشن</option>' + SECS_E.map(function (x) { return '<option value="' + x + '">' + fa(x) + "</option>"; }).join("") + "</select>" +
+      '<select class="x-f" id="h-turn" aria-label="نوبت کار"><option value="" selected disabled>نوبت</option>' + TURNS_E.map(function (x) { return "<option>" + x + "</option>"; }).join("") + "</select>" +
+      "</section>" +
+      '<div class="x-ev-turn" id="ev-turn" role="status"></div>' +
+      '<div id="ev-entry"><div class="x-panel" id="panel"><p class="x-ptitle"><i>' + icon(def.icon, 16) + "</i>" + esc(def.desc || "") + '</p><ul class="x-ev-list" id="ev-list"></ul>' +
+      '<p class="x-ev-fx"><b>روش محاسبه:</b> ' + esc(FORMULA) + "</p></div>" +
+      '<button type="button" class="x-submit" id="submit">' + SV('<path d="M20 6 9 17l-5-5"/>').replace(/14/g, "18") + "ثبت گزارش</button>" +
+      '<p class="x-msg" id="msg" role="status"></p>' + outMarkup() + "</div>" +
+      '<div id="ev-rep" class="x-ev-rep" hidden><div class="x-panel"><div class="x-ev-ctl">' +
+      '<label class="x-field"><span>دوره</span><select class="x-f" id="ev-kind"><option value="shift">همین شیفت</option><option value="month" selected>ماه</option><option value="cycle">چرخه کاری (۱۶ روز)</option></select></label>' +
+      '<label class="x-field"><span>سکشن‌ها</span><select class="x-f" id="ev-scope"><option value="one">همین سالن و سکشن</option><option value="all">همهٔ سکشن‌های این شیفت</option></select></label>' +
+      '<label class="x-field"><span>نفر (برای نمودار و گزارش فردی)</span><select class="x-f" id="ev-person"></select></label></div>' +
+      '<div id="ev-sum"></div><div class="x-ev-btns"><button type="button" class="btn" id="ev-pdf">PDF گزارش دوره</button><button type="button" class="btn" id="ev-xls">اکسل گزارش دوره</button><button type="button" class="btn" id="ev-ppdf">PDF گزارش این نفر</button><button type="button" class="btn" id="ev-pxls">اکسل این نفر</button></div>' +
+      '<div id="ev-charts"></div><p class="x-msg" id="ev-msg" role="status"></p></div></div>' +
+      '<p style="text-align:center;margin:12px 0"><a class="btn" data-edit-form href="#/studio-eval">⚙ تنظیمات ارزیابی (مدیر): چرخه، پارامترها، ضریب‌ها و نفرات</a></p>' +
+      "</form>" + '<p class="x-toast" id="toast" role="alert" aria-live="assertive" hidden></p></main><footer class="foot"><p class="x-sig">تهیه‌کننده فرم: مهدی امینی</p></footer></div>';
+    ["dlnote"].forEach(function () {});
+    var sh = $("share"); if (sh) sh.parentNode.removeChild(sh); // no photos in this form
+    function H() { return { "h-sup": S($("h-sup").value), "h-date": $("h-date").value, "h-shift": $("h-shift").value, "h-hall": $("h-hall").value, "h-sec": $("h-sec").value, "h-turn": $("h-turn").value }; }
+    function curKey() { var h = H(); return h["h-date"] && h["h-shift"] && h["h-hall"] && h["h-sec"] ? rkey(h["h-date"], h["h-shift"], h["h-hall"], h["h-sec"]) : ""; }
+    function curRec(make) {
+      var k = curKey(); if (!k) return null; var r = st.d.recs[k];
+      if (!r && make) { var h = H(); r = st.d.recs[k] = { date: h["h-date"], crew: h["h-shift"], hall: h["h-hall"], sec: h["h-sec"], turn: h["h-turn"], sup: h["h-sup"], people: [], v: {} }; }
+      return r || null;
+    }
+    function persist() { st.h = H(); var ok = store(st); if (st.h["h-sup"]) try { localStorage.setItem(SUPK, st.h["h-sup"]); } catch (e) {} if (!ok) msg("حافظهٔ گوشی پر است؛ ذخیره نشد. از «پشتیبان اطلاعات» یا «ارسال به شیفت بعد» نسخه بگیرید.", "err"); }
+    function save() { clearTimeout(saveT); saveT = setTimeout(persist, 250); pdfCache = null; }
+    function msg(t, type) {
+      $("msg").textContent = t; var el = $("toast"); clearTimeout(toastT);
+      el.hidden = true; el.className = "x-toast" + (type ? " x-toast--" + type : ""); el.textContent = t; void el.offsetWidth; el.hidden = !t;
+      if (t) toastT = setTimeout(function () { el.hidden = true; }, type === "err" ? 5000 : 4000);
+    }
+    function bad(el, t) { if (el) { el.setAttribute("aria-invalid", "true"); try { el.scrollIntoView({ block: "center" }); } catch (e) {} try { el.focus({ preventScroll: true }); } catch (e) {} } msg(t, "err"); }
+    function syncTurn() {
+      var h = H(), t = h["h-date"] && h["h-shift"] ? turnOf(h["h-date"], h["h-shift"], c) : null, box = $("ev-turn"), ts = $("h-turn");
+      box.classList.remove("is-off");
+      if (!c.base) { ts.disabled = false; box.textContent = "چرخهٔ شیفت‌ها هنوز تنظیم نشده (مدیر در «تنظیمات ارزیابی» تاریخ مبنا را وارد کند)؛ نوبت کار را خودتان انتخاب کنید."; return; }
+      if (!t) { ts.disabled = false; box.textContent = "تاریخ و شیفت را انتخاب کنید تا نوبت کار از چرخهٔ ۱۶ روزه خودکار تعیین شود."; return; }
+      if (t.turn === OFF) { ts.disabled = false; box.classList.add("is-off"); box.textContent = "طبق چرخه، شیفت " + h["h-shift"] + " در این روز «استراحت» است (روز " + fa(t.day) + " از ۴). اگر اضافه‌کار بوده، نوبت کار را انتخاب کنید."; return; }
+      ts.value = t.turn; ts.disabled = true;
+      box.textContent = "نوبت کار خودکار از چرخه: شیفت " + h["h-shift"] + " — " + t.turn + " (روز " + fa(t.day) + " از ۴؛ چرخه: ۴ صبح، ۴ عصر، ۴ شب، ۴ استراحت)";
+    }
+    function people() { var r = curRec(false) || (curKey() ? { crew: H()["h-shift"], hall: H()["h-hall"], sec: H()["h-sec"], people: [], v: {} } : null); return r ? peopleOf(r, c) : []; }
+    function inputHtml(P, pid, v) {
+      var x = v && v.p ? S(v.p[P.id]) : "", dis = v && v.abs ? " disabled" : "", lab = esc(P.l) + (P.t === "score" ? " (۱ تا " + fa(P.max) + ")" : " (تعداد)");
+      if (P.t === "score") return '<label><span>' + lab + '</span><select data-pid="' + pid + '" data-k="' + P.id + '"' + dis + '><option value="">—</option>' + Array.apply(null, { length: Math.floor(P.max) }).map(function (_, i) { var n = String(i + 1); return '<option value="' + n + '"' + (en(x) === n ? " selected" : "") + ">" + fa(n) + "</option>"; }).join("") + "</select></label>";
+      return '<label><span>' + lab + '</span><input data-pid="' + pid + '" data-k="' + P.id + '" inputmode="numeric" dir="ltr" autocomplete="off" enterkeyhint="next" value="' + esc(x) + '"' + dis + " /></label>";
+    }
+    function renderEntry() {
+      syncTurn();
+      var h = H(), list = $("ev-list");
+      if (!curKey()) { list.innerHTML = '<li class="x-ev-empty">تاریخ، شیفت، سالن و سکشن را انتخاب کنید تا فهرست نفرات همان شیفت و سکشن بیاید.</li>'; return; }
+      var ps = people(), r = curRec(false) || { v: {} };
+      if (!ps.length) { list.innerHTML = '<li class="x-ev-empty">برای شیفت ' + esc(h["h-shift"]) + "، سالن " + esc(h["h-hall"]) + " و سکشن " + fa(h["h-sec"]) + " هنوز نفری تعریف نشده است. مدیر در «تنظیمات ارزیابی» نفرات را وارد و منتشر کند.</li>"; return; }
+      var sc = scoreRec(Object.assign({}, r, { crew: h["h-shift"], hall: h["h-hall"], sec: h["h-sec"] }), c, ps);
+      list.innerHTML = ps.map(function (x, i) {
+        var v = (r.v || {})[x.id] || {}, o = sc[x.id];
+        return '<li class="x-ev-p' + (v.abs ? " is-abs" : "") + '" data-person="' + esc(x.id) + '"><div class="x-ev-ph"><b>' + fa(i + 1) + ") " + esc(x.n) + "</b><small>" + esc(x.r || "") + (x.old ? " · در فهرست فعلی نیست" : "") + "</small>" +
+          '<label class="x-ev-abs"><input type="checkbox" data-abs="' + esc(x.id) + '"' + (v.abs ? " checked" : "") + " />غایب / مرخصی</label>" +
+          '<em data-pct="' + esc(x.id) + '">' + (v.abs ? "حساب نمی‌شود" : o && o.pct != null ? p1(o.pct) + " · رتبه " + fa(o.rank) : "") + "</em></div>" +
+          '<div class="x-ev-g">' + c.params.map(function (P) { return inputHtml(P, x.id, v); }).join("") + "</div>" +
+          '<input class="x-ev-note" data-note="' + esc(x.id) + '" type="text" dir="auto" maxlength="300" placeholder="یادداشت سرپرست (اختیاری)" aria-label="یادداشت سرپرست برای ' + esc(x.n) + '" value="' + esc(v.note || "") + '" /></li>';
+      }).join("");
+    }
+    function paintScores() {
+      var r = curRec(false); if (!r) return; var ps = people(), sc = scoreRec(r, c, ps);
+      ps.forEach(function (x) { var el = root.querySelector('[data-pct="' + x.id + '"]'), v = (r.v || {})[x.id] || {}, o = sc[x.id]; if (el) el.textContent = v.abs ? "حساب نمی‌شود" : o && o.pct != null ? p1(o.pct) + " · رتبه " + fa(o.rank) : ""; });
+    }
+    function setVal(pid, k, value) {
+      var r = curRec(true); r.v = r.v || {}; var v = r.v[pid] = r.v[pid] || { p: {} }; v.p = v.p || {};
+      if (S(value) === "") delete v.p[k]; else v.p[k] = value;
+      r.people = people().map(function (x) { return { id: x.id, n: x.n, r: x.r }; }); r.turn = H()["h-turn"]; r.sup = H()["h-sup"]; r.at = Date.now();
+      save(); paintScores();
+    }
+    /* ---------- outputs of one shift ---------- */
+    function shiftRows(r) {
+      var ps = peopleOf(r, c), sc = scoreRec(r, c, ps), V = r.v || {};
+      return ps.map(function (x) { return { x: x, v: V[x.id] || {}, o: sc[x.id] || null }; }).filter(function (q) { return q.v.abs || hasVal(q.v) || S(q.v.note); })
+        .sort(function (a, b) { if (a.v.abs !== b.v.abs) return a.v.abs ? 1 : -1; var x = a.o && a.o.pct != null ? a.o.pct : -1, y = b.o && b.o.pct != null ? b.o.pct : -1; return y - x; });
+    }
+    function report(r) {
+      var L = ["گزارش ارزیابی عملکرد نفرات", "━━━━━━━━━━━━━━", "تاریخ: " + fa(r.date), "شیفت: " + r.crew + "   نوبت: " + (r.turn || "—"), "سالن: " + r.hall + "   سکشن: " + fa(r.sec), "سرپرست (ارزیاب): " + r.sup, "━━━━━━━━━━━━━━"];
+      var rows = shiftRows(r), n = 0;
+      rows.forEach(function (q) {
+        if (q.v.abs) { L.push("• " + q.x.n + (q.x.r ? " (" + q.x.r + ")" : "") + ": غایب / مرخصی" + (S(q.v.note) ? " — " + S(q.v.note) : "")); return; }
+        n++;
+        L.push(fa(n) + ") " + q.x.n + (q.x.r ? " (" + q.x.r + ")" : "") + ": " + (q.o && q.o.pct != null ? p1(q.o.pct) + " — رتبه " + fa(q.o.rank) : "—"));
+        L.push("   " + c.params.map(function (P) { var y = val(q.v, P.id); return P.l + " " + (y == null ? "—" : fnum(y)); }).join("، ") + (S(q.v.note) ? " | یادداشت: " + S(q.v.note) : ""));
+      });
+      var pc = rows.filter(function (q) { return q.o && q.o.pct != null; }).map(function (q) { return q.o.pct; });
+      L.push("──────────────", "حاضر: " + fa(pc.length) + " نفر، غایب/مرخصی: " + fa(rows.filter(function (q) { return q.v.abs; }).length) + " نفر، میانگین: " + p1(mean(pc)));
+      L.push("ضریب‌ها: " + c.params.map(function (P) { return P.l + " " + fnum(P.w); }).join("، "));
+      return L.join("\n");
+    }
+    function infoOf(r) { return [["سرپرست (ارزیاب)", esc(r.sup || "—")], ["تاریخ", fa(esc(r.date))], ["شیفت", Ltr(r.crew)], ["نوبت کار", esc(r.turn || "—")], ["سالن", Ltr(r.hall)], ["سکشن", fa(esc(r.sec))]]; }
+    var PCSS = "<style>.x-ptab td.nm{text-align:right;padding-right:6px;white-space:normal}.x-ptab td.ab{color:#92400e;background:#fff7ed!important}.x-ptab td.pc{font-weight:800;color:#0f5132}.x-ptab td.up{color:#047857;font-weight:800}.x-ptab td.dn{color:#b91c1c;font-weight:800}.x-ptab td.nt{text-align:right;white-space:normal;font-size:10.5px}.x-evfx{font-size:10px;color:#55687d;line-height:1.6;margin:6px 2px}</style>";
+    function shiftDoc(r) {
+      var rows = shiftRows(r), pc = rows.filter(function (q) { return q.o && q.o.pct != null; }), best = pc[0];
+      var doc = { kicker: "ارزیابی عملکرد", title: "گزارش ارزیابی عملکرد نفرات — شیفت", info: infoOf(r), formId: ID,
+        stats: [["نفرات حاضر", fa(pc.length) + " نفر"], ["غایب / مرخصی", fa(rows.length - pc.length) + " نفر"], ["میانگین درصد", p1(mean(pc.map(function (q) { return q.o.pct; })))], ["بهترین", best ? esc(best.x.n) + " · " + p1(best.o.pct) : "—"]],
+        runInfo: fa(esc(r.date)) + " · شیفت " + Ltr(r.crew) + " · " + esc(r.turn || "—"), blocks: [] };
+      var cols = ["ردیف", "نام", "سمت"].concat(c.params.map(function (P) { return esc(P.l) + '<br><small>ضریب ' + fnum(P.w) + "</small>"; }), ["درصد", "رتبه", "یادداشت"]), n = 0;
+      var trs = rows.map(function (q) {
+        if (q.v.abs) return [{ h: "—", c: "n" }, { h: esc(q.x.n), c: "nm" }, esc(q.x.r || "—")].concat(c.params.map(function () { return { h: "—", c: "ab" }; }), [{ h: "غایب/مرخصی", c: "ab" }, { h: "—", c: "ab" }, { h: esc(S(q.v.note) || "—"), c: "nt" }]);
+        return [{ h: fa(++n), c: "n" }, { h: esc(q.x.n), c: "nm" }, esc(q.x.r || "—")].concat(c.params.map(function (P) { var y = val(q.v, P.id); return y == null ? "—" : fnum(y); }), [{ h: q.o && q.o.pct != null ? p1(q.o.pct) : "—", c: "pc" }, q.o && q.o.rank ? fa(q.o.rank) : "—", { h: esc(S(q.v.note) || "—"), c: "nt" }]);
+      });
+      doc.blocks.push({ table: { lead: PCSS + '<div class="x-psec"><i>۱</i><h2>سالن ' + esc(r.hall) + " · سکشن " + fa(r.sec) + "</h2><em>" + fa(rows.length) + " نفر</em></div>", cols: cols, rows: trs, tail: '<p class="x-evfx">' + esc(FORMULA) + "</p>" } });
+      if (pc.length) doc.blocks.push({ html: '<div class="x-psec"><i>۲</i><h2>نمودار</h2></div>' + hbars("درصد عملکرد نفرات این شیفت", pc.map(function (q, i) { return { l: q.x.n, v: q.o.pct, col: COLS[i % 2 ? 1 : 0] }; })) });
+      return doc;
+    }
+    function shiftSheets(r) {
+      var rows = shiftRows(r);
+      return [{ name: "ارزیابی شیفت", cols: ["تاریخ", "شیفت", "نوبت", "سالن", "سکشن", "سرپرست (ارزیاب)", "نام", "سمت", "حضور"].concat(c.params.map(function (P) { return P.l + " (ضریب " + P.w + ")"; }), ["درصد", "رتبه", "یادداشت سرپرست"]),
+        num: [0, 0, 0, 0, 0, 0, 0, 0, 0].concat(c.params.map(function () { return 1; }), [1, 1, 0]),
+        rows: rows.map(function (q) { return [r.date, r.crew, r.turn || "", r.hall, r.sec, r.sup || "", q.x.n, q.x.r || "", q.v.abs ? "غایب/مرخصی" : "حاضر"].concat(c.params.map(function (P) { var y = q.v.abs ? null : val(q.v, P.id); return y == null ? "" : String(y); }), [q.o && q.o.pct != null ? String(Math.round(q.o.pct * 10) / 10) : "", q.o && q.o.rank ? String(q.o.rank) : "", S(q.v.note)]); }) }];
+    }
+    function xmeta(r, title) { return { title: title || "ارزیابی عملکرد نفرات", date: r.date, shift: r.crew, turn: r.turn, name: r.sup, extra: ["سالن: " + r.hall, "سکشن: " + r.sec, "سرپرست (ارزیاب): " + (r.sup || "—")] }; }
+    function fileBase(r) { return "ارزیابی-" + asciiDate(r.date) + "-" + r.crew + "-" + r.hall + "-" + r.sec; }
+    function pdfOut(docFn, name, btn, msgFn) {
+      msgFn = msgFn || msg; if (btn && btn.disabled) return Promise.resolve();
+      if (btn) btn.disabled = true; msgFn("در حال ساخت PDF…");
+      return genPdf(docFn()).then(function (b) { if (btn) btn.disabled = false; saveBlob(b, name, function () { var n = $("dlnote"); if (n) n.hidden = false; }); msgFn("PDF آماده شد."); return b; },
+        function (e) { if (btn) btn.disabled = false; var b2 = e && e.b; if (b2 && b2.pages && b2.pages.length) printView(b2, msgFn); else msgFn("ساخت PDF ممکن نشد؛ دوباره تلاش کنید."); });
+    }
+    function submit() {
+      [].forEach.call(root.querySelectorAll('[aria-invalid="true"]'), function (e) { e.removeAttribute("aria-invalid"); });
+      var h = H();
+      if (!h["h-sup"]) { bad($("h-sup"), "نام سرپرست (ارزیاب) را وارد کنید؛ ارزیابی بدون ارزیاب ثبت نمی‌شود."); return; }
+      if (!h["h-date"]) { bad($("h-date"), "تاریخ را انتخاب کنید."); return; }
+      if (!h["h-shift"]) { bad($("h-shift"), "شیفت (A، B، C یا D) را انتخاب کنید."); return; }
+      if (!h["h-hall"]) { bad($("h-hall"), "سالن را انتخاب کنید."); return; }
+      if (!h["h-sec"]) { bad($("h-sec"), "سکشن را انتخاب کنید."); return; }
+      if (!h["h-turn"]) { bad($("h-turn"), "نوبت کار را انتخاب کنید."); return; }
+      var ps = people(); if (!ps.length) { msg("برای این شیفت و سکشن نفری تعریف نشده است؛ مدیر در «تنظیمات ارزیابی» نفرات را وارد کند.", "err"); return; }
+      var r = curRec(true), V = r.v || {};
+      for (var i = 0; i < ps.length; i++) {
+        var v = V[ps[i].id]; if (!v || v.abs) continue;
+        for (var j = 0; j < c.params.length; j++) {
+          var P = c.params[j], raw = v.p ? S(v.p[P.id]) : ""; if (!raw) continue; var x = num(raw);
+          var el = root.querySelector('[data-pid="' + ps[i].id + '"][data-k="' + P.id + '"]');
+          if (x == null || isNaN(x) || x < 0 || (P.t === "cnt" && Math.floor(x) !== x)) { bad(el, "«" + P.l + "» " + ps[i].n + " باید عدد صحیح و مثبت باشد."); return; }
+          if (P.t === "score" && (x < 1 || x > P.max)) { bad(el, "«" + P.l + "» " + ps[i].n + " باید از ۱ تا " + fa(P.max) + " باشد."); return; }
+        }
+      }
+      if (!ps.some(function (x) { var v = V[x.id]; return v && (v.abs || hasVal(v)); })) { bad(root.querySelector("[data-pid]"), "دست‌کم برای یک نفر مقدار وارد کنید (یا غایب/مرخصی را بزنید)."); return; }
+      r.people = ps.map(function (x) { return { id: x.id, n: x.n, r: x.r }; }); r.turn = h["h-turn"]; r.sup = h["h-sup"]; r.at = Date.now(); r.done = 1;
+      persist(); last = r;
+      $("report").value = report(r);
+      try { if (window.shiftLogAdd) shiftLogAdd({ root: root, form: ID, title: def.title, h: { "h-name": r.sup, "h-date": r.date, "h-shift": r.crew, "h-turn": r.turn, "h-hall": r.hall, "h-sec": r.sec }, text: $("report").value, sheets: shiftSheets(r), photos: [] }); } catch (e) {}
+      $("out").hidden = false; msg("گزارش آماده است.", "ok");
+      try { $("out").scrollIntoView({ behavior: "smooth", block: "start" }); } catch (e) {}
+      var sig = JSON.stringify(r); pdfCache = { sig: sig, job: genPdf(shiftDoc(r)).then(function (b) { return b; }, function () { return null; }) };
+    }
+    /* ---------- period report ---------- */
+    function per() { var h = H(); return { kind: $("ev-kind").value, scope: $("ev-scope").value, date: h["h-date"], crew: h["h-shift"], hall: h["h-hall"], sec: h["h-sec"] }; }
+    function perAgg(p) { var recs = allRecs(st).filter(function (r) { return inPeriod(r, p, c); }); return { recs: recs, G: aggregate(recs, c) }; }
+    function prevAgg(p) { return perAgg(Object.assign({}, p, { kind: "pmonth" })).G; }
+    function groupsOf(G) { return Object.keys(G).sort(function (a, b) { return a.localeCompare(b); }).map(function (k) { return G[k]; }); }
+    function secLabel(g) { return "سالن " + g.hall + " · سکشن " + fa(g.sec); }
+    function rowsOf(g, PG) {
+      var pv = PG && PG[gkey(g.crew, g.hall, g.sec)];
+      return g.order.map(function (id) { var q = g.people[id], o = pv && pv.people[id]; return { q: q, tr: trend(q.pct, o ? o.pct : null) }; })
+        .sort(function (a, b) { var x = a.q.pct == null ? -1 : a.q.pct, y = b.q.pct == null ? -1 : b.q.pct; return y - x; });
+    }
+    function perOK(p, say) {
+      if (!p.date || !p.crew) { say("تاریخ و شیفت را بالای صفحه انتخاب کنید."); return false; }
+      if (p.scope !== "all" && (!p.hall || !p.sec)) { say("سالن و سکشن را انتخاب کنید (یا «همهٔ سکشن‌های این شیفت»)."); return false; }
+      if (p.kind === "cycle" && !c.base) { say("چرخهٔ شیفت‌ها هنوز تنظیم نشده است؛ مدیر در «تنظیمات ارزیابی» تاریخ مبنا را وارد کند."); return false; }
+      return true;
+    }
+    function renderRep() {
+      var p = per(), box = $("ev-sum"), ch = $("ev-charts"), say = function (t) { box.innerHTML = '<p class="x-ev-empty">' + esc(t) + "</p>"; ch.innerHTML = ""; fillPersons([]); };
+      $("ev-msg").textContent = "";
+      if (!perOK(p, say)) return;
+      var A = perAgg(p), gs = groupsOf(A.G), PG = p.kind === "month" ? prevAgg(p) : null;
+      if (!gs.length) { say("در " + periodName(p, c) + " برای شیفت " + p.crew + " ارزیابی ثبت نشده است."); return; }
+      box.innerHTML = '<p class="x-ev-sec">' + esc(periodName(p, c)) + " — شیفت " + esc(p.crew) + "</p>" + gs.map(function (g) {
+        return '<p class="x-ev-sec">' + esc(secLabel(g)) + " · " + fa(g.shifts) + ' شیفت ثبت‌شده</p><div class="x-ev-tw"><table class="x-ev-tbl"><thead><tr><th>رتبه</th><th>نام</th><th>سمت</th><th>حضور</th><th>غیبت</th>' + c.params.map(function (P) { return "<th>" + esc(P.l) + "</th>"; }).join("") + "<th>درصد</th>" + (PG ? "<th>روند ماه</th>" : "") + "</tr></thead><tbody>" +
+          rowsOf(g, PG).map(function (x) { var q = x.q; return "<tr><td>" + (q.rank ? fa(q.rank) : "—") + '</td><td class="n">' + esc(q.n) + "</td><td>" + esc(q.r || "") + "</td><td>" + fa(q.n1) + "</td><td>" + fa(q.abs) + "</td>" + c.params.map(function (P) { var m = mean(q.raw[P.id]); return "<td>" + (m == null ? "—" : fnum(Math.round(m * 10) / 10)) + "</td>"; }).join("") + "<td><b>" + p1(q.pct) + "</b></td>" + (PG ? '<td class="' + x.tr.k + '">' + esc(x.tr.t) + "</td>" : "") + "</tr>"; }).join("") + "</tbody></table></div>";
+      }).join("");
+      var ppl = []; gs.forEach(function (g) { g.order.forEach(function (id) { ppl.push({ id: id, g: g, n: g.people[id].n + (gs.length > 1 ? " — " + secLabel(g) : "") }); }); });
+      fillPersons(ppl);
+      ch.innerHTML = chartsFor(p, A, PG, true).join("");
+    }
+    function fillPersons(ppl) {
+      var sel = $("ev-person"), cur = sel.value;
+      sel.innerHTML = ppl.length ? ppl.map(function (x) { return '<option value="' + esc(gkey(x.g.crew, x.g.hall, x.g.sec) + "#" + x.id) + '">' + esc(x.n) + "</option>"; }).join("") : '<option value="">—</option>';
+      if (cur && [].some.call(sel.options, function (o) { return o.value === cur; })) sel.value = cur;
+    }
+    function selPerson(A) { var v = $("ev-person").value, i = v.indexOf("#"); if (i < 0) return null; var g = A.G[v.slice(0, i)]; return g && g.people[v.slice(i + 1)] ? { g: g, q: g.people[v.slice(i + 1)] } : null; }
+    /** the four charts: person's own, person vs others, this month vs previous month, section vs other sections */
+    function chartsFor(p, A, PG, withPerson) {
+      var out = [], gs = groupsOf(A.G), sp = withPerson ? selPerson(A) : null;
+      if (sp) out = out.concat(personCharts(p, sp, PG));
+      gs.forEach(function (g) { out.push(hbars("درصد نفرات — " + secLabel(g) + " — " + periodName(p, c), rowsOf(g, PG).map(function (x) { return { l: x.q.n, v: x.q.pct, hl: sp && sp.q.id === x.q.id, empty: x.q.abs ? "غایب/مرخصی" : "—" }; }))); });
+      var secs = []; HALLS_E.forEach(function (hl) { SECS_E.forEach(function (s) { secs.push({ hall: hl, sec: s }); }); });
+      var allA = aggregate(allRecs(st).filter(function (r) { return inPeriod(r, Object.assign({}, p, { scope: "all" }), c); }), c);
+      var sv = secs.map(function (s) { var g = allA[gkey(p.crew, s.hall, s.sec)]; if (!g) return null; var a = g.order.map(function (id) { return g.people[id].pct; }).filter(function (v) { return v != null; }); return mean(a); });
+      if (sv.some(function (v) { return v != null; })) out.push(gbars("مقایسهٔ سکشن‌ها (میانگین درصد نفرات) — شیفت " + p.crew + " — " + periodName(p, c), secs.map(function (s) { return s.hall + "-" + fa(s.sec); }), [{ name: "میانگین درصد", col: "#0f9d8a", vals: sv }]));
+      return out;
+    }
+    function personCharts(p, sp, PG) {
+      var out = [], q = sp.q, g = sp.g;
+      out.push(line("روند درصد " + q.n + " در هر شیفت — " + periodName(p, c), q.hist.map(function (x) { var j = jParts(x.date); return { x: fa(j.m + "/" + j.d), v: x.abs ? null : x.pct }; })));
+      out.push(hbars(q.n + " در مقایسه با نفرات دیگر — " + secLabel(g), rowsOf(g, PG).map(function (x) { return { l: x.q.n, v: x.q.pct, hl: x.q.id === q.id, empty: "—" }; }), leg([["این نفر", "#c2410c"], ["دیگران", "#1d6fb8"]])));
+      var pm = perAgg(Object.assign({}, p, { kind: "pmonth", scope: "one", hall: g.hall, sec: g.sec })).G[gkey(g.crew, g.hall, g.sec)], pq = pm && pm.people[q.id];
+      var tm = p.kind === "month" ? q : (perAgg(Object.assign({}, p, { kind: "month", scope: "one", hall: g.hall, sec: g.sec })).G[gkey(g.crew, g.hall, g.sec)] || { people: {} }).people[q.id];
+      var cats = c.params.map(function (P) { return P.l; }).concat(["درصد کل"]);
+      var vals = function (x) { return x ? c.params.map(function (P) { return mean(x.s[P.id]); }).concat([x.pct]) : cats.map(function () { return null; }); };
+      out.push(gbars(q.n + ": این ماه در برابر ماه قبل (امتیاز ۰ تا ۱۰۰ هر پارامتر)", cats, [{ name: "این ماه", col: "#1d6fb8", vals: vals(tm) }, { name: "ماه قبل", col: "#94a3b8", vals: vals(pq) }]));
+      return out;
+    }
+    function periodDoc() {
+      var p = per(), A = perAgg(p), gs = groupsOf(A.G), PG = p.kind === "month" ? prevAgg(p) : null, h = H();
+      var doc = { kicker: "ارزیابی عملکرد", title: "گزارش ارزیابی عملکرد نفرات — " + periodName(p, c), formId: ID,
+        info: [["سرپرست (ارزیاب)", esc(h["h-sup"] || "—")], ["دوره", esc(periodName(p, c))], ["شیفت", Ltr(p.crew)], ["سکشن‌ها", esc(p.scope === "all" ? "همهٔ سکشن‌ها" : secLabel({ hall: p.hall, sec: p.sec }))]],
+        stats: [["شیفت‌های ثبت‌شده", fa(gs.reduce(function (a, g) { return a + g.shifts; }, 0))], ["نفرات", fa(gs.reduce(function (a, g) { return a + g.order.length; }, 0)) + " نفر"]],
+        runInfo: esc(periodName(p, c)) + " · شیفت " + Ltr(p.crew), blocks: [] };
+      gs.forEach(function (g, i) {
+        var rs = rowsOf(g, PG), cols = ["رتبه", "نام", "سمت", "حضور", "غیبت"].concat(c.params.map(function (P) { return "میانگین " + esc(P.l); }), ["درصد"], PG ? ["روند ماه"] : []);
+        doc.blocks.push({ table: { lead: (i ? "" : PCSS) + '<div class="x-psec"><i>' + fa(i + 1) + "</i><h2>" + esc(secLabel(g)) + "</h2><em>" + fa(g.shifts) + " شیفت · " + fa(rs.length) + " نفر</em></div>", cols: cols,
+          rows: rs.map(function (x) { var q = x.q; return [q.rank ? fa(q.rank) : "—", { h: esc(q.n), c: "nm" }, esc(q.r || "—"), fa(q.n1), q.abs ? { h: fa(q.abs), c: "ab" } : fa(0)].concat(c.params.map(function (P) { var m = mean(q.raw[P.id]); return m == null ? "—" : fnum(Math.round(m * 10) / 10); }), [{ h: p1(q.pct), c: "pc" }], PG ? [{ h: esc(x.tr.t), c: x.tr.k }] : []); }) } });
+      });
+      if (!gs.length) doc.blocks.push({ html: '<div class="x-pempty">در این دوره ارزیابی ثبت نشده است.</div>' });
+      doc.blocks.push({ html: '<p class="x-evfx">' + esc(FORMULA) + "</p>" });
+      var chs = gs.length ? chartsFor(p, A, PG, false) : [];
+      chs.forEach(function (x, i) { doc.blocks.push({ html: (i ? "" : '<div class="x-psec"><i>' + fa(gs.length + 1) + "</i><h2>نمودارها</h2></div>") + x }); });
+      return doc;
+    }
+    function periodSheets() {
+      var p = per(), A = perAgg(p), gs = groupsOf(A.G), PG = p.kind === "month" ? prevAgg(p) : null, out = [];
+      out.push({ name: "خلاصه دوره", cols: ["دوره", "شیفت", "سالن", "سکشن", "رتبه", "نام", "سمت", "حضور", "غیبت"].concat(c.params.map(function (P) { return "میانگین " + P.l; }), ["درصد"], PG ? ["روند ماه"] : []),
+        num: [0, 0, 0, 0, 1, 0, 0, 1, 1].concat(c.params.map(function () { return 1; }), [1], PG ? [0] : []),
+        rows: [].concat.apply([], gs.map(function (g) { return rowsOf(g, PG).map(function (x) { var q = x.q; return [periodName(p, c), g.crew, g.hall, g.sec, q.rank ? String(q.rank) : "", q.n, q.r || "", String(q.n1), String(q.abs)].concat(c.params.map(function (P) { var m = mean(q.raw[P.id]); return m == null ? "" : String(Math.round(m * 100) / 100); }), [q.pct == null ? "" : String(Math.round(q.pct * 10) / 10)], PG ? [x.tr.t] : []); }); })) });
+      var det = []; A.recs.slice().sort(function (a, b) { return jDay(a.date) - jDay(b.date); }).forEach(function (r) { det = det.concat(shiftSheets(r)[0].rows); });
+      out.push({ name: "جزئیات شیفت‌ها", cols: shiftSheets({ v: {}, people: [], crew: p.crew, hall: p.hall, sec: p.sec })[0].cols, num: shiftSheets({ v: {}, people: [], crew: p.crew, hall: p.hall, sec: p.sec })[0].num, rows: det });
+      return out;
+    }
+    function personDoc() {
+      var p = per(), A = perAgg(p), sp = selPerson(A), PG = prevAgg(p);
+      var q = sp.q, g = sp.g, pg = PG[gkey(g.crew, g.hall, g.sec)], tr = trend(q.pct, pg && pg.people[q.id] ? pg.people[q.id].pct : null);
+      var doc = { kicker: "ارزیابی عملکرد", title: "گزارش فردی ارزیابی: " + q.n, formId: ID,
+        info: [["نام", esc(q.n)], ["سمت", esc(q.r || "—")], ["شیفت", Ltr(g.crew)], ["سالن و سکشن", esc(secLabel(g))], ["دوره", esc(periodName(p, c))]],
+        stats: [["درصد دوره", p1(q.pct)], ["رتبه در سکشن", q.rank ? fa(q.rank) + " از " + fa(g.order.length) : "—"], ["حضور / غیبت", fa(q.n1) + " / " + fa(q.abs)], ["روند نسبت به ماه قبل", esc(tr.t)]],
+        runInfo: esc(q.n) + " · " + esc(periodName(p, c)), blocks: [] };
+      var cols = ["تاریخ", "نوبت"].concat(c.params.map(function (P) { return esc(P.l); }), ["درصد", "رتبه در شیفت", "یادداشت سرپرست"]);
+      doc.blocks.push({ table: { lead: PCSS + '<div class="x-psec"><i>۱</i><h2>ارزیابی هر شیفت</h2><em>' + fa(q.hist.length) + " شیفت</em></div>", cols: cols,
+        rows: q.hist.map(function (x) { return [fa(esc(x.date)), esc(x.turn || "—")].concat(x.abs ? c.params.map(function () { return { h: "—", c: "ab" }; }).concat([{ h: "غایب/مرخصی", c: "ab" }, "—"]) : c.params.map(function (P) { var y = num(x.p[P.id]); return y == null || isNaN(y) ? "—" : fnum(y); }).concat([{ h: p1(x.pct), c: "pc" }, x.rank ? fa(x.rank) : "—"]), [{ h: esc(x.note || "—"), c: "nt" }]); }), tail: '<p class="x-evfx">' + esc(FORMULA) + "</p>" } });
+      personCharts(p, sp, PG).forEach(function (x, i) { doc.blocks.push({ html: (i ? "" : '<div class="x-psec"><i>۲</i><h2>نمودارها</h2></div>') + x }); });
+      return doc;
+    }
+    function personSheets() {
+      var p = per(), sp = selPerson(perAgg(p)), q = sp.q;
+      return [{ name: "ارزیابی فردی", cols: ["نام", "سمت", "تاریخ", "نوبت", "حضور"].concat(c.params.map(function (P) { return P.l; }), ["درصد", "رتبه در شیفت", "یادداشت سرپرست"]), num: [0, 0, 0, 0, 0].concat(c.params.map(function () { return 1; }), [1, 1, 0]),
+        rows: q.hist.map(function (x) { return [q.n, q.r || "", x.date, x.turn || "", x.abs ? "غایب/مرخصی" : "حاضر"].concat(c.params.map(function (P) { return x.abs ? "" : S(x.p[P.id]); }), [x.pct == null ? "" : String(Math.round(x.pct * 10) / 10), x.rank ? String(x.rank) : "", x.note || ""]); }) }];
+    }
+    function xls(sheets, meta, name) { saveBlob(new Blob(["\ufeff" + xlsXml(sheets, meta)], { type: "application/vnd.ms-excel;charset=utf-8" }), name + ".xls", function () {}); }
+    /* ---------- load + wiring ---------- */
+    (function () {
+      var h = st.h || {};
+      $("h-sup").value = h["h-sup"] || localStorage.getItem(SUPK) || "";
+      var dv = h["h-date"] || TODAY_V; if ([].some.call($("h-date").options, function (o) { return o.value === dv; })) $("h-date").value = dv; else $("h-date").value = TODAY_V;
+      ["h-shift", "h-hall", "h-sec", "h-turn"].forEach(function (k) { var e = $(k), v = h[k] || ""; e.value = v; if (e.value !== v) e.value = ""; });
+    })();
+    renderEntry();
+    root.addEventListener("input", function (e) {
+      var t = e.target;
+      if (t.id === "h-sup") { if (S(t.value)) t.removeAttribute("aria-invalid"); var r = curRec(false); if (r) r.sup = S(t.value); save(); return; }
+      if (t.dataset && t.dataset.pid && t.tagName === "INPUT") { t.removeAttribute("aria-invalid"); setVal(t.dataset.pid, t.dataset.k, t.value); return; }
+      if (t.dataset && t.dataset.note) { var r2 = curRec(true); var v = r2.v[t.dataset.note] = r2.v[t.dataset.note] || { p: {} }; v.note = t.value; r2.people = people().map(function (x) { return { id: x.id, n: x.n, r: x.r }; }); save(); return; }
+    });
+    root.addEventListener("change", function (e) {
+      var t = e.target;
+      if (t.dataset && t.dataset.pid && t.tagName === "SELECT") { setVal(t.dataset.pid, t.dataset.k, t.value); return; }
+      if (t.dataset && t.dataset.abs) {
+        var r = curRec(true), v = r.v[t.dataset.abs] = r.v[t.dataset.abs] || { p: {} };
+        if (t.checked) v.abs = 1; else delete v.abs;
+        r.people = people().map(function (x) { return { id: x.id, n: x.n, r: x.r }; }); save(); renderEntry(); return;
+      }
+      if (["h-date", "h-shift", "h-hall", "h-sec"].indexOf(t.id) >= 0) { t.removeAttribute("aria-invalid"); $("out").hidden = true; save(); renderEntry(); if (tab === "rep") renderRep(); return; }
+      if (t.id === "h-turn") { var r3 = curRec(false); if (r3) r3.turn = t.value; t.removeAttribute("aria-invalid"); save(); return; }
+      if (t.id === "ev-kind" || t.id === "ev-scope") { renderRep(); return; }
+      if (t.id === "ev-person") { var p = per(); if (perOK(p, function () {})) { var A = perAgg(p); $("ev-charts").innerHTML = chartsFor(p, A, p.kind === "month" ? prevAgg(p) : null, true).join(""); } return; }
+    });
+    root.addEventListener("click", function (e) {
+      var t = e.target;
+      var tb = t.closest && t.closest("[data-tab]");
+      if (tb) { tab = tb.dataset.tab; [].forEach.call(root.querySelectorAll("[data-tab]"), function (b) { b.setAttribute("aria-pressed", String(b === tb)); }); $("ev-entry").hidden = tab !== "entry"; $("ev-rep").hidden = tab !== "rep"; if (tab === "rep") renderRep(); try { tb.scrollIntoView({ block: "start" }); } catch (x) {} return; }
+      if (t.closest("#toast")) { $("toast").hidden = true; return; }
+      if (t.closest("#submit")) { submit(); return; }
+      var rm = function (t2) { $("ev-msg").textContent = t2; };
+      if (t.closest("#pdf") || t.closest("#pdf-share")) {
+        var r = last || curRec(false); if (!r) return;
+        var share = !!t.closest("#pdf-share"), go = function (b) { if (!b) return; var f = null; try { f = new File([b], fileBase(r) + ".pdf", { type: "application/pdf" }); } catch (x) {} if (share && sharable([f])) navigator.share({ files: [f], title: def.title }).then(function () { msg("فایل به اشتراک گذاشته شد."); }, function (err) { if (err && err.name !== "AbortError") saveBlob(b, fileBase(r) + ".pdf"); }); else { if (share) msg(NOSHARE); saveBlob(b, fileBase(r) + ".pdf", function () { $("dlnote").hidden = false; }); msg("PDF گزارش آماده شد."); } };
+        if (pdfCache && pdfCache.sig === JSON.stringify(r)) pdfCache.job.then(function (b) { if (b) go(b); else pdfOut(function () { return shiftDoc(r); }, fileBase(r) + ".pdf", $("pdf")); });
+        else { pdfCache = null; $("pdf").disabled = true; msg("در حال ساخت PDF…"); genPdf(shiftDoc(r)).then(function (b) { $("pdf").disabled = false; go(b); }, function (x) { $("pdf").disabled = false; var b2 = x && x.b; if (b2 && b2.pages && b2.pages.length) printView(b2, msg); else msg("ساخت PDF ممکن نشد."); }); }
+        return;
+      }
+      if (t.closest("#xls") || t.closest("#xls-share")) { var r4 = last || curRec(false); if (r4) xls(shiftSheets(r4), xmeta(r4), fileBase(r4)); return; }
+      if (t.closest("#copy")) { copyText($("report").value, "گزارش کپی شد.", msg); return; }
+      if (t.closest("#tsv")) { var r5 = last || curRec(false); if (r5) copyText(tsvText(shiftSheets(r5)), "جدول کپی شد؛ در اکسل جای‌گذاری کنید.", msg); return; }
+      if (t.closest("#reset")) { $("out").hidden = true; $("report").value = ""; last = null; window.scrollTo({ top: 0, behavior: "smooth" }); msg("برای شیفت دیگر، تاریخ/شیفت/سکشن را عوض کنید؛ ارزیابی‌های قبلی محفوظ است."); return; }
+      var p = per();
+      if (t.closest("#ev-pdf")) { if (perOK(p, rm)) pdfOut(periodDoc, "ارزیابی-دوره-" + p.kind + "-" + asciiDate(p.date) + "-" + p.crew + ".pdf", $("ev-pdf"), rm); return; }
+      if (t.closest("#ev-xls")) { if (perOK(p, rm)) xls(periodSheets(), { title: "ارزیابی عملکرد نفرات — " + periodName(p, c), shift: p.crew, name: H()["h-sup"], extra: [] }, "ارزیابی-دوره-" + p.kind + "-" + asciiDate(p.date) + "-" + p.crew); return; }
+      if (t.closest("#ev-ppdf") || t.closest("#ev-pxls")) {
+        if (!perOK(p, rm)) return; var sp = selPerson(perAgg(p)); if (!sp) { rm("در این دوره نفری برای گزارش فردی نیست."); return; }
+        if (t.closest("#ev-ppdf")) pdfOut(personDoc, "ارزیابی-فردی-" + asciiDate(p.date) + "-" + sp.q.id + ".pdf", $("ev-ppdf"), rm);
+        else xls(personSheets(), { title: "ارزیابی فردی: " + sp.q.n + " — " + periodName(p, c), shift: p.crew, name: H()["h-sup"], extra: [secLabel(sp.g)] }, "ارزیابی-فردی-" + sp.q.id);
+        return;
+      }
+    });
+    window.KODNO_FORM_ID = ID;
+    return { hasVoice: false, vxList: function () { return []; }, cleanup: function () { clearTimeout(saveT); clearTimeout(toastT); persist(); } };
+  }
+
+  /* ---------- admin: #/studio-eval (full edition, studio password) ---------- */
+  function admin(holder) {
+    var doc0 = KodnoSchema.current(), f0 = schemaForm(doc0);
+    if (!f0) { holder.textContent = "فرم ارزیابی در فهرست فرم‌ها نیست."; return null; }
+    var C = normCfg(f0.props), saved = JSON.stringify(C), G = { crew: "A", hall: "AB", sec: "1" };
+    function dirty() { return JSON.stringify(C) !== saved; }
+    function gk() { return gkey(G.crew, G.hall, G.sec); }
+    function uid() { return "p" + Date.now().toString(36) + Math.floor(Math.random() * 1e4).toString(36); }
+    function opt(list, v, lab) { return list.map(function (x) { return '<option value="' + esc(x) + '"' + (x === v ? " selected" : "") + ">" + esc(lab ? lab(x) : x) + "</option>"; }).join(""); }
+    function preview() {
+      if (!C.base) return "تاریخ مبنا وارد نشده؛ در فرم، نوبت کار دستی انتخاب می‌شود.";
+      var n = jDay(TODAY_V); if (n == null) return "";
+      return "امروز: " + CREWS.map(function (k) { var t = turnOf(TODAY_V, k, C); return k + " " + (t ? t.turn + " (روز " + fa(t.day) + ")" : "—"); }).join(" · ");
+    }
+    function draw(m, cls) {
+      var ro = C.roster[gk()] || [];
+      holder.innerHTML = '<div class="x-form" style="max-width:900px;margin:0 auto"><style>' + CSS + ".x-ea section{margin:12px 0;padding:12px;border:1px solid #cbd5e1;border-radius:14px;background:#fff}.x-ea h3{margin:0 0 8px;font-size:16px}.x-ea .row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0}.x-ea input,.x-ea select{padding:7px 9px;border:1px solid #cbd5e1;border-radius:9px;font:inherit;font-size:15px;min-width:0}.x-ea .btn{white-space:nowrap}.x-ea small{color:#64748b}.x-ea .msg{font-weight:700}.x-ea .msg.ok{color:#047857}.x-ea .msg.bad{color:#b91c1c}</style>" +
+        '<div class="x-ea"><p>این تنظیمات برای همهٔ گوشی‌هاست: بعد از «ذخیره»، با «انتشار برای همه» (بالای همین صفحه) به همه می‌رسد. داده‌های ثبت‌شده دست نمی‌خورد.</p>' +
+        '<section><h3>چرخهٔ شیفت‌ها (۱۶ روز: ۴ صبح، ۴ عصر، ۴ شب، ۴ استراحت)</h3><div class="row"><label>تاریخ مبنا (روز اول یک دورهٔ ۴ روزه) <input type="date" data-ea="base" value="' + esc(C.base) + '" /></label></div>' +
+        '<div class="row">' + CREWS.map(function (k) { return "<label>شیفت " + k + ' در تاریخ مبنا <select data-ea="crew" data-c="' + k + '">' + opt(BLOCKS, C.crews[k]) + "</select></label>"; }).join("") + '</div><small data-ea-prev>' + esc(preview()) + "</small></section>" +
+        '<section><h3>سمت‌ها</h3>' + C.roles.map(function (r, i) { return '<div class="row"><input data-ea="role" data-i="' + i + '" value="' + esc(r) + '" maxlength="40" aria-label="سمت ' + fa(i + 1) + '" /><button type="button" class="btn" data-ea-delrole="' + i + '">حذف</button></div>'; }).join("") +
+        '<div class="row"><input data-ea-newrole placeholder="سمت تازه" maxlength="40" /><button type="button" class="btn" data-ea-addrole>+ افزودن سمت</button></div></section>' +
+        '<section><h3>پارامترها و ضریب‌ها</h3><small>«تعداد، کمتر بهتر» مثل آند افکت و فلیکر؛ «امتیاز، بیشتر بهتر» مثل نظافت (۱ تا حداکثر). حد برای «تعداد» اختیاری است (خالی = مقایسه با نفرات همان شیفت).</small>' +
+        C.params.map(function (P, i) { return '<div class="row" data-prow="' + i + '"><input data-ea="pl" data-i="' + i + '" value="' + esc(P.l) + '" maxlength="40" aria-label="نام پارامتر" /><select data-ea="pt" data-i="' + i + '"><option value="cnt"' + (P.t === "cnt" ? " selected" : "") + '>تعداد — کمتر بهتر</option><option value="score"' + (P.t === "score" ? " selected" : "") + '>امتیاز — بیشتر بهتر</option></select>' +
+          '<label>ضریب <input data-ea="pw" data-i="' + i + '" value="' + fnum(P.w) + '" inputmode="decimal" size="4" /></label><label>' + (P.t === "score" ? "بیشترین امتیاز" : "حد (اختیاری)") + ' <input data-ea="pm" data-i="' + i + '" value="' + (P.max ? fnum(P.max) : "") + '" inputmode="decimal" size="4" /></label>' +
+          '<button type="button" class="btn" data-ea-pup="' + i + '">▲</button><button type="button" class="btn" data-ea-pdel="' + i + '">حذف</button></div>'; }).join("") +
+        '<div class="row"><button type="button" class="btn" data-ea-padd>+ افزودن پارامتر</button></div></section>' +
+        '<section><h3>نفرات هر شیفت و سکشن</h3><div class="row"><label>شیفت <select data-ea="g" data-g="crew">' + opt(CREWS, G.crew) + '</select></label><label>سالن <select data-ea="g" data-g="hall">' + opt(HALLS_E, G.hall) + '</select></label><label>سکشن <select data-ea="g" data-g="sec">' + opt(SECS_E, G.sec, fa) + "</select></label></div>" +
+        (ro.length ? ro.map(function (x, i) { return '<div class="row"><b>' + fa(i + 1) + '</b><input data-ea="pn" data-i="' + i + '" value="' + esc(x.n) + '" maxlength="80" aria-label="نام نفر ' + fa(i + 1) + '" /><select data-ea="pr" data-i="' + i + '"><option value="">سمت</option>' + opt(C.roles.indexOf(x.r) < 0 && x.r ? C.roles.concat([x.r]) : C.roles, x.r) + '</select><button type="button" class="btn" data-ea-up="' + i + '">▲</button><button type="button" class="btn" data-ea-down="' + i + '">▼</button><button type="button" class="btn" data-ea-del="' + i + '">حذف</button></div>'; }).join("") : "<p><small>برای این شیفت و سکشن هنوز نفری نیست.</small></p>") +
+        '<div class="row"><input data-ea-newname placeholder="نام نفر تازه" maxlength="80" /><select data-ea-newrole2>' + opt(C.roles, C.roles[0]) + '</select><button type="button" class="btn" data-ea-add>+ افزودن نفر</button></div>' +
+        '<div class="row"><label>کپی نفرات از <select data-ea-copyfrom>' + Object.keys(C.roster).filter(function (k) { return k !== gk() && C.roster[k].length; }).map(function (k) { return '<option value="' + k + '">' + esc(k.replace(/\|/g, " · ")) + "</option>"; }).join("") + '</select></label><button type="button" class="btn" data-ea-copy>کپی به این فهرست</button>' +
+        '<label class="btn">افزودن نام‌ها از فایل اکسل<input type="file" data-ea-xls accept=".xlsx,.xls,.xml" hidden /></label></div></section>' +
+        '<div class="row"><button type="button" class="btn x-rec__new" data-ea-save>ذخیره</button><button type="button" class="btn" data-ea-undo>برگرداندن تغییرهای ذخیره‌نشده</button><span class="msg ' + (cls || "") + '" data-ea-msg role="status">' + esc(m || (dirty() ? "تغییر ذخیره‌نشده دارید." : "")) + "</span></div></div></div>";
+    }
+    function say(t, cls) { var e = holder.querySelector("[data-ea-msg]"); if (e) { e.textContent = t; e.className = "msg " + (cls || ""); } }
+    holder.addEventListener("input", function (e) {
+      var t = e.target, i = +t.dataset.i, w = t.dataset.ea;
+      if (w === "role") { var old = C.roles[i]; C.roles[i] = t.value; Object.keys(C.roster).forEach(function (k) { C.roster[k].forEach(function (x) { if (x.r === old) x.r = t.value; }); }); }
+      else if (w === "pl") C.params[i].l = t.value;
+      else if (w === "pw") C.params[i].w = num(t.value);
+      else if (w === "pm") { var m = num(t.value); if (m == null || isNaN(m) || m <= 0) delete C.params[i].max; else C.params[i].max = m; }
+      else if (w === "pn") C.roster[gk()][i].n = t.value;
+      else return;
+      say("تغییر ذخیره‌نشده دارید.");
+    });
+    holder.addEventListener("change", function (e) {
+      var t = e.target, i = +t.dataset.i, w = t.dataset.ea;
+      if (w === "base") C.base = /^\d{4}-\d\d-\d\d$/.test(t.value) ? t.value : "";
+      else if (w === "crew") C.crews[t.dataset.c] = t.value;
+      else if (w === "pt") { C.params[i].t = t.value; if (t.value === "score" && !C.params[i].max) C.params[i].max = 5; }
+      else if (w === "pr") C.roster[gk()][i].r = t.value;
+      else if (w === "g") G[t.dataset.g] = t.value;
+      else if (t.hasAttribute("data-ea-xls")) { var fl = t.files && t.files[0]; t.value = ""; if (fl) importNames(fl); return; }
+      else return;
+      draw();
+    });
+    function importNames(file) {
+      var rd = new FileReader();
+      rd.onload = function () {
+        (window.KodnoXchg && KodnoXchg.readSheets ? KodnoXchg.readSheets(rd.result) : Promise.reject()).then(function (sheets) {
+          var names = []; sheets.forEach(function (s) { var t = sheetTable(s.rows); if (t) t.names.forEach(function (n) { if (names.indexOf(n) < 0) names.push(n); }); });
+          if (!names.length) { say("در این فایل ستونی با عنوان «نام» پیدا نشد.", "bad"); return; }
+          var ro = C.roster[gk()] = C.roster[gk()] || [], have = {}; ro.forEach(function (x) { have[x.n] = 1; });
+          var add = names.filter(function (n) { return !have[n]; }); add.forEach(function (n) { ro.push({ id: uid(), n: n, r: C.roles[0] || "" }); });
+          draw(fa(add.length) + " نام به فهرست " + gk().replace(/\|/g, " · ") + " اضافه شد" + (names.length > add.length ? " (" + fa(names.length - add.length) + " نام از قبل بود)" : "") + ". «ذخیره» را بزنید.", "ok");
+        }, function () { say("فایل اکسل خوانده نشد.", "bad"); });
+      };
+      rd.readAsArrayBuffer(file);
+    }
+    holder.addEventListener("click", function (e) {
+      var b = e.target.closest && e.target.closest("button"); if (!b) return;
+      var d = b.dataset, ro = C.roster[gk()] = C.roster[gk()] || [], i;
+      if ("eaAddrole" in d) { var nr = S(holder.querySelector("[data-ea-newrole]").value); if (nr && C.roles.indexOf(nr) < 0) C.roles.push(nr); }
+      else if ("eaDelrole" in d) { if (C.roles.length > 1) C.roles.splice(+d.eaDelrole, 1); else { say("دست‌کم یک سمت لازم است.", "bad"); return; } }
+      else if ("eaPadd" in d) { var n0 = 1; while (C.params.some(function (P) { return P.id === "p" + n0; })) n0++; C.params.push({ id: "p" + n0, l: "پارامتر تازه", t: "cnt", w: 1 }); }
+      else if ("eaPdel" in d) { if (C.params.length < 2) { say("دست‌کم یک پارامتر لازم است.", "bad"); return; } if (!confirm("پارامتر «" + C.params[+d.eaPdel].l + "» حذف شود؟ مقدارهای ثبت‌شدهٔ قبلی در حافظه می‌ماند ولی در گزارش‌ها حساب نمی‌شود.")) return; C.params.splice(+d.eaPdel, 1); }
+      else if ("eaPup" in d) { i = +d.eaPup; if (i > 0) C.params.splice(i - 1, 0, C.params.splice(i, 1)[0]); }
+      else if ("eaAdd" in d) { var nn = S(holder.querySelector("[data-ea-newname]").value); if (!nn) { say("نام نفر را بنویسید.", "bad"); return; } ro.push({ id: uid(), n: nn, r: holder.querySelector("[data-ea-newrole2]").value }); }
+      else if ("eaDel" in d) { i = +d.eaDel; if (!confirm("«" + ro[i].n + "» از این فهرست حذف شود؟ ارزیابی‌های قبلی او در گزارش‌ها می‌ماند.")) return; ro.splice(i, 1); }
+      else if ("eaUp" in d) { i = +d.eaUp; if (i > 0) ro.splice(i - 1, 0, ro.splice(i, 1)[0]); }
+      else if ("eaDown" in d) { i = +d.eaDown; if (i < ro.length - 1) ro.splice(i + 1, 0, ro.splice(i, 1)[0]); }
+      else if ("eaCopy" in d) { var from = holder.querySelector("[data-ea-copyfrom]").value; if (!from) return; var have = {}; ro.forEach(function (x) { have[x.n] = 1; }); (C.roster[from] || []).forEach(function (x) { if (!have[x.n]) ro.push({ id: uid(), n: x.n, r: x.r }); }); }
+      else if ("eaUndo" in d) { C = normCfg(JSON.parse(saved)); draw("تغییرهای ذخیره‌نشده برگردانده شد.", "ok"); return; }
+      else if ("eaSave" in d) {
+        var bad0 = C.params.filter(function (P) { return !S(P.l) || !(P.w > 0) || (P.t === "score" && !(P.max >= 1)); })[0];
+        if (bad0) { say("پارامتر «" + (S(bad0.l) || "بی‌نام") + "»: نام، ضریب مثبت و (برای امتیاز) بیشترین امتیاز لازم است.", "bad"); return; }
+        var used = {}, okc = CREWS.every(function (k) { if (used[C.crews[k]]) return false; used[C.crews[k]] = 1; return true; });
+        if (!okc) { say("در تاریخ مبنا هر شیفت باید نوبت جدا داشته باشد (یکی صبح، یکی عصر، یکی شب، یکی استراحت).", "bad"); return; }
+        Object.keys(C.roster).forEach(function (k) { C.roster[k] = C.roster[k].filter(function (x) { return S(x.n); }); if (!C.roster[k].length) delete C.roster[k]; });
+        var doc = clone(KodnoSchema.current()), f = schemaForm(doc); f.props = normCfg(C); doc.version = (+doc.version || 0) + 1; doc.updated = new Date().toISOString();
+        if (!KodnoSchema.keep(doc)) { say("ذخیره نشد (حافظهٔ گوشی پر است).", "bad"); return; }
+        C = normCfg(f.props); saved = JSON.stringify(C); draw("ذخیره شد. برای رسیدن به همه، «انتشار برای همه» را بزنید.", "ok"); return;
+      } else return;
+      draw();
+    });
+    draw();
+    return { isDirty: dirty };
+  }
+
+  /* ---------- the owner's sample sheet (نام | عملکرد | تعداد …): read through the shift exchange import ---------- */
+  function normT(s) { return S(s).replace(/ي/g, "ی").replace(/ك/g, "ک").replace(/[\u200c\s]+/g, ""); }
+  /** {names, vals: {name: {paramLabel: count}}} of a sheet with the headers «نام», «عملکرد» and «تعداد», else null */
+  function sheetTable(rows) {
+    for (var i = 0; i < Math.min(rows.length, 12); i++) {
+      var r = rows[i] || [], nc = -1, pc = -1, vc = -1;
+      r.forEach(function (x, j) { var t = normT(x); if (t === "نام" && nc < 0) nc = j; else if (t === "عملکرد" && pc < 0) pc = j; else if (t === "تعداد" && vc < 0) vc = j; });
+      if (nc < 0) continue;
+      var names = [], vals = {}, cur = "";
+      for (var k = i + 1; k < rows.length; k++) {
+        var q = rows[k] || [], n = S(q[nc]); if (n) cur = n; if (!cur) continue;
+        if (names.indexOf(cur) < 0) { names.push(cur); vals[cur] = {}; }
+        if (pc >= 0 && vc >= 0 && S(q[pc]) && S(q[vc]) !== "") vals[cur][S(q[pc])] = S(q[vc]);
+      }
+      return names.length ? { names: names, vals: vals, counts: pc >= 0 && vc >= 0 } : null;
+    }
+    return null;
+  }
+  function xchgReader(sheet, ctx) {
+    var t = sheetTable(sheet.rows); if (!t || !t.counts) return null;
+    var c = cfg(), loc = ctx.local(KEY) || {}, h = loc.h || {}, notes = [];
+    var crew = h["h-shift"], hall = h["h-hall"], sec = h["h-sec"], date = h["h-date"] || TODAY_V;
+    var match = function (k) { var ro = c.roster[k] || []; return t.names.filter(function (n) { return ro.some(function (x) { return normT(x.n) === normT(n); }); }).length; };
+    if (!(crew && hall && sec) || !match(gkey(crew, hall, sec))) {
+      var best = null, bn = 0; Object.keys(c.roster).forEach(function (k) { var m = match(k); if (m > bn) { bn = m; best = k; } });
+      if (!best) return { notes: ["برگهٔ «" + sheet.name + "» (نام، عملکرد، تعداد) پیدا شد ولی هیچ‌کدام از نام‌هایش در فهرست نفرات ارزیابی نیست. مدیر اول نفرات را در «تنظیمات ارزیابی» (یا با «افزودن نام‌ها از فایل اکسل») وارد و منتشر کند."] };
+      var p = best.split("|"); crew = p[0]; hall = p[1]; sec = p[2];
+    }
+    var ro = c.roster[gkey(crew, hall, sec)] || [], P = {};
+    c.params.forEach(function (x) { P[normT(x.l)] = x.id; });
+    var v = {}, miss = [], unk = {};
+    t.names.forEach(function (n) {
+      var x = ro.filter(function (y) { return normT(y.n) === normT(n); })[0]; if (!x) { miss.push(n); return; }
+      var pp = {}; Object.keys(t.vals[n]).forEach(function (lab) { var id = P[normT(lab)]; if (id) pp[id] = en(t.vals[n][lab]); else unk[lab] = 1; });
+      if (Object.keys(pp).length) v[x.id] = { p: pp };
+    });
+    if (miss.length) notes.push("ارزیابی: این نام‌ها در فهرست شیفت " + crew + " سالن " + hall + " سکشن " + sec + " نیستند و وارد نشدند: " + miss.join("، ") + ".");
+    if (Object.keys(unk).length) notes.push("ارزیابی: این عملکردها در پارامترها تعریف نشده‌اند: " + Object.keys(unk).join("، ") + ".");
+    if (!Object.keys(v).length) return { notes: notes.length ? notes : ["ارزیابی: مقداری از برگهٔ «" + sheet.name + "» وارد نشد."] };
+    var k = rkey(date, crew, hall, sec), tu = turnOf(date, crew, c), rec = { date: date, crew: crew, hall: hall, sec: sec, turn: tu && tu.turn !== OFF ? tu.turn : h["h-turn"] || "", people: ro.map(function (x) { return { id: x.id, n: x.n, r: x.r }; }), v: v };
+    var recs = {}; recs[k] = rec;
+    notes.push("ارزیابی: مقدارهای برگهٔ «" + sheet.name + "» برای " + fa(Object.keys(v).length) + " نفر، تاریخ " + fa(date) + "، شیفت " + crew + "، سالن " + hall + "، سکشن " + sec + " وارد شد.");
+    return { id: ID, title: "ارزیابی عملکرد نفرات", obj: { h: { "h-date": date, "h-shift": crew, "h-hall": hall, "h-sec": sec }, d: { recs: recs } }, notes: notes };
+  }
+  (window.KodnoXchgReaders = window.KodnoXchgReaders || []).push(xchgReader);
+
+  return { mount: mount, admin: admin, cfg: cfg, normCfg: normCfg, turnOf: turnOf, jDay: jDay, scoreRec: scoreRec, aggregate: aggregate, inPeriod: inPeriod, peopleOf: peopleOf, sheetTable: sheetTable, KEY: KEY, FORMULA: FORMULA };
+})();
+function mountShiftEval(def, root) { return KodnoEval.mount(def, root); }
 
 </script>
 <script>
@@ -10627,7 +11351,7 @@ function mountCtrlPots(def, root) {
     cur = { def: def, api: api }; window.KODNO_FORM_ID = def.id;
     if (api) Voice.attach(api, w);
     document.title = def.title;
-    try { if (window.alumaRec) alumaRec.mount(def, w); } catch (e) {}
+    try { if (window.alumaRec && !def.noRec) alumaRec.mount(def, w); } catch (e) {} // shift-eval keeps all its days in one record (its own «گزارش ماه»)
   }
   /* forms shown on the home page: studio order + hidden list (schema homeOrder / homeHidden) */
   function homeForms() {
@@ -10690,6 +11414,21 @@ function mountCtrlPots(def, root) {
     cur = { def: null, api: null };
     document.title = "فرم‌های ثبت سالن احیا";
   }
+  /* «تنظیمات ارزیابی» (shift-eval config: cycle, roles, parameters + coefficients, roster per crew × section); admin only */
+  function mountEvalAdmin() {
+    document.body.classList.remove("x-on-home", "x-on-hopper");
+    var w = document.createElement("div"); w.className = "fs-std"; app.appendChild(w);
+    var holder = document.createElement("div"); w.appendChild(holder);
+    w.insertBefore(backbar({ title: "تنظیمات ارزیابی عملکرد نفرات" }), holder);
+    var bk = w.querySelector(".x-backbar a.btn"); if (bk) { bk.setAttribute("href", "#/f/shift-eval"); bk.textContent = "‹ فرم ارزیابی"; }
+    cur = { def: null, api: null };
+    var pub = document.createElement("div"); w.insertBefore(pub, holder);
+    var ed = KodnoEval.admin(holder);
+    if (window.KodnoPublish) KodnoPublish.mount(pub, { isDirty: function () { return !!(ed && ed.isDirty && ed.isDirty()); } });
+    window.kodnoStudioDirty = function () { return !!(ed && ed.isDirty && ed.isDirty()); };
+    document.title = "تنظیمات ارزیابی";
+    window.scrollTo(0, 0);
+  }
   function mountStudio(id) {
     document.body.classList.remove("x-on-home", "x-on-hopper");
     var w = document.createElement("div"); w.className = "fs-std"; app.appendChild(w);
@@ -10710,6 +11449,7 @@ function mountCtrlPots(def, root) {
     unmount();
     var m = /^#\/f\/([\w-]+)/.exec(location.hash), def = m && formById(m[1]);
     if (/^#\/studio-home/.test(location.hash)) { mountStudioHome(); return; }
+    if (/^#\/studio-eval/.test(location.hash) && window.KodnoEval) { mountEvalAdmin(); return; }
     var st = /^#\/studio\/([\w-]+)/.exec(location.hash);
     if (st) { mountStudio(st[1]); return; }
     var shift = !def && /^#\/shift/.test(location.hash) && window.mountShiftReport;
