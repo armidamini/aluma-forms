@@ -965,6 +965,15 @@ input, select, textarea { font-size: 16px; }
 .fs-std select.x-f option, .fs-hopper select.x-f option { color: var(--text-primary); }
 .fs-std .x-date, .fs-hopper .x-date { font-variant-numeric: tabular-nums; }
 .fs-std .x-name, .fs-hopper .x-name { display: block; text-align: right; }
+.fs-std .x-meas, .fs-hopper .x-meas { display: flex; align-items: center; gap: 8px; margin: 8px 0; }
+.fs-std .x-meas > span, .fs-hopper .x-meas > span { flex: 0 0 auto; font-size: 13px; font-weight: 700; color: var(--text-secondary); }
+.fs-std .x-meas .x-f, .fs-hopper .x-meas .x-f { flex: 1 1 auto; min-width: 0; text-align: right; }
+.fs-std .x-emb .x-meas { display: none !important; }
+.fs-hopper .x-hmeas { margin: 10px 0; padding: 10px; border: 1px solid var(--stroke-secondary); border-radius: var(--r-s); background: #fff; }
+.fs-hopper .x-hmeas[hidden] { display: none; }
+.fs-hopper .x-hmeas > b { display: block; margin-bottom: 4px; font-size: 14px; }
+.fs-hopper .x-hmeas .x-meas { margin: 6px 0 0; }
+.fs-hopper tr.x-msec td { background: var(--tint-1, #eef4fa); font-weight: 700; text-align: right; }
 .fs-hopper .x-name { margin: 14px 0 8px; }
 .fs-std .x-name::placeholder, .fs-hopper .x-name::placeholder { color: var(--text-secondary); }
 .fs-std .x-f[aria-invalid="true"], .fs-hopper .x-name[aria-invalid="true"] { border-color: var(--fill-system-red); outline: 2px solid var(--fill-system-red); outline-offset: 1px; }
@@ -1496,6 +1505,12 @@ body.x-on-home .vx { bottom: calc(16px + env(safe-area-inset-bottom, 0px)); }
             <option value="3">۳</option>
           </select>
         </section>
+        <div class="x-hmeas" id="hmeas" hidden>
+          <b>نام اندازه‌گیر (بخش کنترل) — هر سکشن جدا</b>
+          <label class="x-meas"><span>سکشن ۱</span><input class="x-f" id="hmeas-1" data-hmeas="1" type="text" autocomplete="off" autocorrect="off" spellcheck="false" maxlength="80" placeholder="نام اندازه‌گیر سکشن ۱" aria-label="نام اندازه‌گیر سکشن ۱" /></label>
+          <label class="x-meas"><span>سکشن ۲</span><input class="x-f" id="hmeas-2" data-hmeas="2" type="text" autocomplete="off" autocorrect="off" spellcheck="false" maxlength="80" placeholder="نام اندازه‌گیر سکشن ۲" aria-label="نام اندازه‌گیر سکشن ۲" /></label>
+          <label class="x-meas"><span>سکشن ۳</span><input class="x-f" id="hmeas-3" data-hmeas="3" type="text" autocomplete="off" autocorrect="off" spellcheck="false" maxlength="80" placeholder="نام اندازه‌گیر سکشن ۳" aria-label="نام اندازه‌گیر سکشن ۳" /></label>
+        </div>
 
         <section aria-labelledby="grid-title">
           <div class="x-sec-head">
@@ -5139,9 +5154,15 @@ var FOOT_FA = { avg: "میانگین", sum: "مجموع", min: "کمینه", max
 var SV = function (p) { return '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + p + "</svg>"; };
 var CAM = SV('<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>');
 
+/* «نام اندازه‌گیر» (owner 2026-12-30): who measured — a person apart from the recorder «ثبت‌کننده»; optional, never filled from
+   the recorder; the last name typed in this field is remembered on the device («aluma-web-meas») and prefilled on a new form.
+   Fluoride: the hopper form's control part has one per section instead (initHopper, d.meas). */
+var MEAS_FORMS = { aluminaFeeder: 1, "ramming-redshell": 1 }, MEAS_KEY = "aluma-web-meas";
+function hasMeas(def) { return !!(def && MEAS_FORMS[def.id]); }
 function headerMarkup(def) {
   var turns = (def && def.turns) || ["صبح", "عصر", "شب"];
   return '<input class="x-f x-name" id="h-name" type="text" required autocomplete="name" placeholder="نام ثبت‌کننده" aria-label="نام ثبت‌کننده" />' +
+    (hasMeas(def) ? '<label class="x-meas"><span>نام اندازه‌گیر</span><input class="x-f" id="h-meas" type="text" autocomplete="off" autocorrect="off" spellcheck="false" maxlength="80" placeholder="نام اندازه‌گیر" aria-label="نام اندازه‌گیر" /></label>' : "") +
     '<section class="x-filters" aria-label="مشخصات گزارش">' +
     '<select class="x-f x-date" id="h-date" required aria-label="تاریخ"><option value="" disabled>تاریخ</option>' + DATE_OPTS.map(function (o) { return '<option value="' + o.v + '"' + (o.v === TODAY_V ? " selected" : "") + ">" + o.t + "</option>"; }).join("") + "</select>" +
     '<select class="x-f" id="h-shift" required aria-label="شیفت"><option value="" selected disabled>شیفت</option><option>A</option><option>B</option><option>C</option><option>D</option></select>' +
@@ -5224,7 +5245,7 @@ function mountStd(def, root) {
   root.innerHTML = shellMarkup(def, bodyMarkup(def));
   applyTableLayout(def, root);
   var $ = function (id) { return root.querySelector("#" + id); };
-  var KEY = "aluma-web-" + def.id + "-v1", HEAD = ["h-name", "h-date", "h-shift", "h-turn", "h-hall", "h-sec"];
+  var KEY = "aluma-web-" + def.id + "-v1", HEAD = ["h-name", "h-date", "h-shift", "h-turn", "h-hall", "h-sec"].concat(hasMeas(def) ? ["h-meas"] : []);
   var S = { rows: {}, grid: {}, gpot: "", items: [], ph: [], phc: {}, mrows: [], mseq: 0, allb: {}, who: ["", "", ""], off: {}, why: {}, ask: false, rng: { f: "", t: "" }, mrg: [] }; // phc: «توضیح عکس» per photo id
   var timers = [], saveT = 0, footT = 0, pdfCache = null, pdfJob = null;
   var later = function (f, ms) { var t = setTimeout(f, ms); timers.push(t); return t; };
@@ -5233,11 +5254,12 @@ function mountStd(def, root) {
   function H() { var o = {}; HEAD.forEach(function (k) { o[k] = $(k).value.trim(); }); return o; }
   function save() { clearTimeout(saveT); saveT = later(saveNow, 250); }
   function saveNow() {
-    try { localStorage.setItem(KEY, JSON.stringify({ h: H(), d: S })); if (H()["h-name"]) localStorage.setItem("aluma-web-name", H()["h-name"]); } catch (e) {}
+    try { localStorage.setItem(KEY, JSON.stringify({ h: H(), d: S })); if (H()["h-name"]) localStorage.setItem("aluma-web-name", H()["h-name"]); if (H()["h-meas"]) localStorage.setItem(MEAS_KEY, H()["h-meas"]); } catch (e) {}
   }
   function load() {
     try {
       var s = JSON.parse(localStorage.getItem(KEY) || "null");
+      if (!s && hasMeas(def)) $("h-meas").value = localStorage.getItem(MEAS_KEY) || ""; // a new form: the last measurer of this device (a saved record keeps its own, old ones have none → «—»)
       if (s) {
         HEAD.forEach(function (k) { var e = $(k), v = s.h && s.h[k]; if (v != null && v !== "") { e.value = v; if (e.value !== v) e.value = k === "h-date" ? TODAY_V : ""; } });
         if (s.d) { S.rows = s.d.rows || {}; S.grid = s.d.grid || {}; S.gpot = s.d.gpot || ""; S.items = s.d.items || []; S.ph = s.d.ph || []; S.phc = s.d.phc || {}; S.mrows = s.d.mrows || []; S.mseq = s.d.mseq || 0; S.allb = s.d.allb || {}; S.who = s.d.who || ["", "", ""]; S.off = s.d.off || {}; S.why = s.d.why || {}; S.ask = !!s.d.ask; S.rng = s.d.rng || { f: "", t: "" }; S.mrg = s.d.mrg || []; }
@@ -5856,6 +5878,7 @@ function mountStd(def, root) {
     var L = ["گزارش " + title, "━━━━━━━━━━━━━━", "تاریخ: " + dash(h["h-date"]), "شیفت: " + dash(h["h-shift"]) + "   نوبت: " + dash(h["h-turn"])];
     if (def.kind !== "events" || h["h-hall"]) L.push("سالن: " + dash(h["h-hall"]) + "   سکشن: " + fa(dash(h["h-sec"])));
     L.push("ثبت‌کننده: " + dash(h["h-name"]));
+    if (hasMeas(def)) L.push("اندازه‌گیر: " + dash(h["h-meas"]));
     if (def.who) L.push("اندازه‌گیرها: " + dash(whoList().join("، ")));
     L.push("━━━━━━━━━━━━━━");
     return L;
@@ -5922,6 +5945,7 @@ function mountStd(def, root) {
     var h = H(), base = ["تاریخ", "شیفت", "نوبت", "سالن", "سکشن"], b = [h["h-date"], h["h-shift"], h["h-turn"], h["h-hall"], h["h-sec"]];
     if (def.kind === "table") {
       if (def.who) { base = base.concat(["اندازه‌گیرها"]); b = b.concat([whoList().join("، ")]); }
+      if (hasMeas(def)) { base = base.concat(["ثبت‌کننده", "اندازه‌گیر"]); b = b.concat([h["h-name"] || "—", h["h-meas"] || "—"]); }
       var nb = base.length;
       var pots = filledPots(), cols = base.concat(["دیگ"], def.cols.map(function (c) { return c.l + (c.u ? " (" + c.u + ")" : ""); }));
       /* feeder approval: two columns per feeder after the values («فیدر ۱ — تایید» تایید / عدم تایید, «فیدر ۱ — توضیحات») */
@@ -5968,8 +5992,8 @@ function mountStd(def, root) {
         return [h["h-date"], en(r.pot), rg, labelOf(F("airType"), r.airType), r.part || "", labelOf(F("area"), r.area), en(r.shunts || ""), labelOf(F("status"), r.status)].concat(XF.map(function (f) { return labelOf(f, r[f.k]); }));
       }) }];
     }
-    var AF = def.fields.concat(orphanFields()), ec = ["تاریخ", "شیفت", "نوبت", "سالن", "سکشن"].concat(AF.map(function (f) { return f.l; }));
-    return [{ name: def.title, cols: ec, rows: S.items.map(function (r) { return [h["h-date"], h["h-shift"], h["h-turn"], r.hall, r.sec].concat(AF.map(function (f) { return labelOf(f, r[f.k]); })); }), num: ec.map(function (c, i) { return i > 4 && ["pot", "int"].indexOf(AF[i - 5].t) >= 0; }) }];
+    var AF = def.fields.concat(orphanFields()), eb = ["تاریخ", "شیفت", "نوبت", "سالن", "سکشن"].concat(hasMeas(def) ? ["ثبت‌کننده", "اندازه‌گیر"] : []), ne = eb.length, ec = eb.concat(AF.map(function (f) { return f.l; }));
+    return [{ name: def.title, cols: ec, rows: S.items.map(function (r) { return [h["h-date"], h["h-shift"], h["h-turn"], r.hall, r.sec].concat(hasMeas(def) ? [h["h-name"] || "—", h["h-meas"] || "—"] : [], AF.map(function (f) { return labelOf(f, r[f.k]); })); }), num: ec.map(function (c, i) { return i >= ne && ["pot", "int"].indexOf(AF[i - ne].t) >= 0; }) }];
   }
   /** counts of every numeric value by status (normal / warning / critical-or-invalid) */
   function levelCounts() {
@@ -6004,6 +6028,7 @@ function mountStd(def, root) {
     if (def.tapMerge && S.mrg.length) info.push(["تپ‌کنندگان (ادغام فایل‌ها)", esc(S.mrg.map(mrgText).join("، "))]);
     if (def.tap) info.push(["میانگین جریان روزانه", tapCur() ? fnum(tapCur()) + ' <bdi dir="ltr">kA</bdi> · راندمان = میانگین تپ ÷ (جریان × ' + fnum(PT_K) + ') × ۱۰۰' : "—"]);
     if (def.who) info.push(["اندازه‌گیرها", esc(dash(whoList().join("، ")))]);
+    if (hasMeas(def)) info.splice(1, 0, ["اندازه‌گیر", esc(dash(h["h-meas"]))]);
     var doc = { wide: def.kind !== "events", kicker: def.cat, title: def.full || def.title, info: info, blocks: [],
       runInfo: fa(dash(h["h-date"])) + " · شیفت " + Ltr(h["h-shift"]) + " · " + esc(dash(h["h-turn"])) };
     var CW = (doc.wide ? 1123 : 794) - 80 - 24;
@@ -6169,7 +6194,7 @@ function mountStd(def, root) {
   }
   function pdfName() { var h = H(); return def.id + "-" + asciiDate(h["h-date"]) + "-" + (h["h-shift"] || "x") + "-" + (TURN_EN[h["h-turn"]] || "x") + ".pdf"; }
   function xlsName() { return def.id + "-" + asciiDate(H()["h-date"]) + ".xls"; }
-  function xmeta() { var h = H(); return { title: def.full || def.title, date: h["h-date"], shift: h["h-shift"], turn: h["h-turn"], name: h["h-name"], extra: [h["h-hall"] ? "سالن: " + h["h-hall"] : "", h["h-sec"] ? "سکشن: " + h["h-sec"] : ""].concat(def.topTick ? [def.topTick.l + ": " + (S.allb[def.topTick.k] ? "بله" : "خیر")] : [], partial() ? ["بخش: " + Math.min(+S.rng.f, +S.rng.t) + " تا " + Math.max(+S.rng.f, +S.rng.t)] : [], def.tapMerge && S.mrg.length ? ["ادغام: " + S.mrg.map(mrgText).join("، ")] : []) }; }
+  function xmeta() { var h = H(); return { title: def.full || def.title, date: h["h-date"], shift: h["h-shift"], turn: h["h-turn"], name: h["h-name"], extra: [hasMeas(def) ? "اندازه‌گیر: " + (h["h-meas"] || "—") : "", h["h-hall"] ? "سالن: " + h["h-hall"] : "", h["h-sec"] ? "سکشن: " + h["h-sec"] : ""].concat(def.topTick ? [def.topTick.l + ": " + (S.allb[def.topTick.k] ? "بله" : "خیر")] : [], partial() ? ["بخش: " + Math.min(+S.rng.f, +S.rng.t) + " تا " + Math.max(+S.rng.f, +S.rng.t)] : [], def.tapMerge && S.mrg.length ? ["ادغام: " + S.mrg.map(mrgText).join("، ")] : []) }; }
   function sig() { try { return JSON.stringify([H(), S]); } catch (e) { return String(Math.random()); } }
   function buildPdf() {
     var ps = S.ph.filter(Photos.has), imgs = {};
@@ -6187,7 +6212,7 @@ function mountStd(def, root) {
   function anyData() { return def.kind === "table" ? filledPots().length > 0 : def.kind === "grid" ? gpots().length > 0 : S.items.length > 0; }
   root.addEventListener("input", function (e) {
     var t = e.target;
-    if (t.id === "h-name") { if (t.value.trim()) t.removeAttribute("aria-invalid"); save(); return; }
+    if (t.id === "h-name" || t.id === "h-meas") { if (t.value.trim()) t.removeAttribute("aria-invalid"); save(); return; }
     if (t.dataset && t.dataset.cap) { if (t.value.trim()) S.phc[t.dataset.cap] = t.value; else delete S.phc[t.dataset.cap]; save(); return; }
     if (t.dataset && t.dataset.why) { S.why[t.dataset.why] = t.value; if (t.value.trim()) t.removeAttribute("aria-invalid"); save(); return; }
     if (def.kind === "table" && t.closest("#t-body")) {
@@ -7254,7 +7279,13 @@ function initHopper(root) {
           control: { grid: "دیگ‌های کنترل‌شده", part: "بخش دوم: دیگ‌های کنترل شده", total: "جمع کنترل" }
         };
         // Ticks per report type: pot number -> bits (1 = hopper 1, 2 = hopper 2).
-        var state = { type: "charge", shift: "", turn: "", hall: "", section: "", ticks: { charge: {}, control: {} }, ftype: {}, curF: "", ap: {}, apn: {} };
+        var state = { type: "charge", shift: "", turn: "", hall: "", section: "", ticks: { charge: {}, control: {} }, ftype: {}, curF: "", ap: {}, apn: {}, meas: { "1": "", "2": "", "3": "" } };
+        /* «نام اندازه‌گیر» of the control part, one per section (owner 2026-12-30): optional, apart from «ثبت‌کننده»;
+           the last name of each section is remembered on the device («aluma-web-meas-hopper») and prefilled on a new form */
+        var HMKEY = "aluma-web-meas-hopper";
+        function measOf(sec) { return String((state.meas || {})[sec] || "").trim(); }
+        function measFill() { ["1", "2", "3"].forEach(function (k) { var e = document.getElementById("hmeas-" + k); if (e) e.value = (state.meas || {})[k] || ""; }); }
+        function measBar() { var b = document.getElementById("hmeas"); if (b) b.hidden = state.type !== "control"; }
         /* approval of every controlled hopper: ap["1104:1"] = "y" | "n", apn["1104:1"] = optional note (owner 2026-12-29) */
         var HAPL = { y: "تایید", n: "عدم تایید" };
         function hapOf(p, h) { var a = state.ap[p + ":" + h]; return a === "y" || a === "n" ? a : ""; }
@@ -7319,6 +7350,7 @@ function initHopper(root) {
           if (nameEl.value.trim()) { nameEl.removeAttribute("aria-invalid"); }
         });
 
+        $("hmeas").addEventListener("input", function (e) { var k = e.target && e.target.dataset ? e.target.dataset.hmeas : ""; if (k) state.meas[k] = e.target.value; });
         function ticks() { return state.ticks[state.type]; }
         function pots(hall, sec) {
           var out = [];
@@ -7352,6 +7384,7 @@ function initHopper(root) {
           root.dataset.mode = state.type;
           $("type").querySelectorAll("button").forEach(function (o) { o.setAttribute("aria-pressed", o === b ? "true" : "false"); });
           $("grid-title").textContent = NAMES[state.type].grid;
+          measBar();
           hideError();
           renderGrid();
         });
@@ -7518,6 +7551,7 @@ function initHopper(root) {
               var t = totals(tk, list);
               lines.push(SEP);
               lines.push("سالن " + HALL_BY_DIGIT[k[0]] + " – سکشن " + fa(k[1]));
+              if (type === "control") lines.push("اندازه‌گیر سکشن " + fa(k[1]) + ": " + (measOf(k[1]) || "—"));
               list.forEach(function (p, n) {
                 var hop = tk[p] === 3 ? "هاپر ۱ و ۲" : tk[p] === 1 ? "هاپر ۱" : "هاپر ۲";
                 lines.push(fa(n + 1) + ") دیگ " + p + " – " + hop + (type === "charge" && state.ftype[p] ? " – " + state.ftype[p] : ""));
@@ -7533,8 +7567,9 @@ function initHopper(root) {
           });
           $("out").value = lines.join("\n");
           ["charge", "control"].forEach(function (type) {
-            var tk = state.ticks[type], rows = "";
+            var tk = state.ticks[type], rows = "", gk = "";
             Object.keys(tk).sort().forEach(function (p) {
+              if (type === "control" && p.slice(0, 2) !== gk) { gk = p.slice(0, 2); rows += '<tr class="x-msec"><td colspan="3">سالن ' + HALL_BY_DIGIT[gk[0]] + " · سکشن " + fa(gk[1]) + " — اندازه‌گیر: " + esc(measOf(gk[1]) || "—") + "</td></tr>"; }
               var hcell = function (h) { if (!(tk[p] & h)) return "–"; var x = type === "control" ? hapText(p, h) : ""; return "✓" + (x ? '<small class="x-hs' + (hapOf(p, h) === "n" ? " n" : "") + '">' + esc(x) + "</small>" : ""); };
               rows += '<tr' + (type === "control" && (hapOf(p, 1) === "n" || hapOf(p, 2) === "n") ? ' class="x-hrej"' : "") + '><th scope="row">' + p + '</th><td data-label="هاپر ۱">' + hcell(1) +
                 '</td><td data-label="هاپر ۲">' + hcell(2) + "</td></tr>";
@@ -7588,8 +7623,8 @@ function initHopper(root) {
           var d = validDate(), name = nameEl.value.trim();
           return ["charge", "control"].map(function (type) {
             var ch = type === "charge";
-            return { name: HOP_NAMES[type], cols: ["تاریخ", "شیفت", "نوبت", "ثبت‌کننده", "سالن", "سکشن", "دیگ", "هاپر ۱", "هاپر ۲"].concat(ch ? ["نوع فلوراید"] : ["هاپر ۱ — تایید", "هاپر ۱ — توضیحات", "هاپر ۲ — تایید", "هاپر ۲ — توضیحات"]), num: [0, 0, 0, 0, 0, 0, 1, 0, 0].concat(ch ? [0] : [0, 0, 0, 0]),
-              rows: hopRows(type).map(function (r) { return [d, state.shift, state.turn, name, r.hall, r.sec, r.pot, r.h1 ? "✓" : "", r.h2 ? "✓" : ""].concat(ch ? [r.ft] : [r.a1 ? HAPL[r.a1] : "", r.n1, r.a2 ? HAPL[r.a2] : "", r.n2]); }) };
+            return { name: HOP_NAMES[type], cols: ["تاریخ", "شیفت", "نوبت", "ثبت‌کننده", "سالن", "سکشن", "دیگ", "هاپر ۱", "هاپر ۲"].concat(ch ? ["نوع فلوراید"] : ["هاپر ۱ — تایید", "هاپر ۱ — توضیحات", "هاپر ۲ — تایید", "هاپر ۲ — توضیحات", "اندازه‌گیر سکشن"]), num: [0, 0, 0, 0, 0, 0, 1, 0, 0].concat(ch ? [0] : [0, 0, 0, 0, 0]),
+              rows: hopRows(type).map(function (r) { return [d, state.shift, state.turn, name, r.hall, r.sec, r.pot, r.h1 ? "✓" : "", r.h2 ? "✓" : ""].concat(ch ? [r.ft] : [r.a1 ? HAPL[r.a1] : "", r.n1, r.a2 ? HAPL[r.a2] : "", r.n2, measOf(r.sec) || "—"]); }) };
           });
         }
         function hopDoc() {
@@ -7612,7 +7647,7 @@ function initHopper(root) {
             var secs = []; rs.forEach(function (r) { var k = r.hall + "|" + r.sec; if (secs.indexOf(k) < 0) secs.push(k); });
             secs.forEach(function (k, si) {
               var sr = rs.filter(function (r) { return r.hall + "|" + r.sec === k; }), stt = totals(state.ticks[type], sr.map(function (r) { return r.pot; }));
-              var sub = '<div class="x-psub2">سالن ' + Ltr(k.split("|")[0]) + " · سکشن " + fa(k.split("|")[1]) + " — " + fa(stt.pots) + " دیگ، " + fa(stt.hops) + " هاپر</div>";
+              var sub = '<div class="x-psub2">سالن ' + Ltr(k.split("|")[0]) + " · سکشن " + fa(k.split("|")[1]) + " — " + fa(stt.pots) + " دیگ، " + fa(stt.hops) + " هاپر" + (ch ? "" : " · اندازه‌گیر: " + esc(measOf(k.split("|")[1]) || "—")) + "</div>";
               blocks.push({ table: { lead: (si ? "" : HPC + lead) + sub, cols: ["ردیف", "دیگ", "هاپر ۱", "هاپر ۲"].concat(ch ? ["نوع فلوراید"] : ["توضیحات"]),
                 rows: sr.map(function (r, n) {
                   var rej = r.a1 === "n" || r.a2 === "n", c = function (h, cl) { return { h: h, c: (cl || "") + (rej ? " hrej" : "") }; };
@@ -7624,6 +7659,7 @@ function initHopper(root) {
           return { wide: false, kicker: "فلوراید", title: "گزارش شارژ و کنترل هاپر فلوراید", info: info, stats: st, blocks: blocks,
             runInfo: fa(hopDash(validDate())) + " · شیفت " + Ltr(state.shift) + " · " + esc(hopDash(state.turn)) };
         }
+        function hopMeasLine() { return "اندازه‌گیر کنترل: " + ["1", "2", "3"].map(function (k) { return "سکشن " + k + " " + (measOf(k) || "—"); }).join("، "); }
         function hopMsg(t) { $("status").textContent = t; }
         function hopBase() { return "fluoride-hopper-" + asciiDate(validDate()) + "-" + (state.shift || "x") + "-" + (TURN_EN[state.turn] || "x"); }
         function hopNote() { $("dlnote").hidden = false; }
@@ -7639,10 +7675,10 @@ function initHopper(root) {
         }
         $("pdf").addEventListener("click", function () { hopPdf(false); });
         $("pdf-share").addEventListener("click", function () { hopPdf(true); });
-        $("xls").addEventListener("click", function () { saveBlob(new Blob(["\ufeff" + xlsXml(hopSheets(), { title: "شارژ و کنترل هاپر فلوراید", date: validDate(), shift: state.shift, turn: state.turn, name: nameEl.value.trim() })], { type: "application/vnd.ms-excel;charset=utf-8" }), hopBase() + ".xls", hopNote); });
+        $("xls").addEventListener("click", function () { saveBlob(new Blob(["\ufeff" + xlsXml(hopSheets(), { title: "شارژ و کنترل هاپر فلوراید", date: validDate(), shift: state.shift, turn: state.turn, name: nameEl.value.trim(), extra: [hopMeasLine()] })], { type: "application/vnd.ms-excel;charset=utf-8" }), hopBase() + ".xls", hopNote); });
         $("xls-share").addEventListener("click", function () {
-          var f = null; try { f = new File(["\ufeff" + xlsXml(hopSheets(), { title: "شارژ و کنترل هاپر فلوراید", date: validDate(), shift: state.shift, turn: state.turn, name: nameEl.value.trim() })], hopBase() + ".xls", { type: "application/vnd.ms-excel" }); } catch (e) {}
-          var fb = function () { saveBlob(new Blob(["\ufeff" + xlsXml(hopSheets(), { title: "شارژ و کنترل هاپر فلوراید", date: validDate(), shift: state.shift, turn: state.turn, name: nameEl.value.trim() })]), hopBase() + ".xls", hopNote); };
+          var f = null; try { f = new File(["\ufeff" + xlsXml(hopSheets(), { title: "شارژ و کنترل هاپر فلوراید", date: validDate(), shift: state.shift, turn: state.turn, name: nameEl.value.trim(), extra: [hopMeasLine()] })], hopBase() + ".xls", { type: "application/vnd.ms-excel" }); } catch (e) {}
+          var fb = function () { saveBlob(new Blob(["\ufeff" + xlsXml(hopSheets(), { title: "شارژ و کنترل هاپر فلوراید", date: validDate(), shift: state.shift, turn: state.turn, name: nameEl.value.trim(), extra: [hopMeasLine()] })]), hopBase() + ".xls", hopNote); };
           if (sharable([f])) navigator.share({ files: [f], title: hopBase() + ".xls" }).then(function () { hopMsg("فایل به اشتراک گذاشته شد."); }, function (err) { if (err && err.name === "AbortError") return; hopMsg(NOSHARE); fb(); });
           else { hopMsg(NOSHARE); fb(); }
         });
@@ -7652,8 +7688,11 @@ function initHopper(root) {
         var HKEY = "aluma-web-hopper-v1", hopT = 0;
         function hopSaveNow() {
           try {
-            localStorage.setItem(HKEY, JSON.stringify({ h: { "h-name": nameEl.value.trim(), "h-date": validDate(), "h-shift": state.shift, "h-turn": state.turn, "h-hall": state.hall, "h-sec": state.section }, d: { type: state.type, ticks: state.ticks, ftype: state.ftype, curF: state.curF, ap: state.ap, apn: state.apn } }));
+            localStorage.setItem(HKEY, JSON.stringify({ h: { "h-name": nameEl.value.trim(), "h-date": validDate(), "h-shift": state.shift, "h-turn": state.turn, "h-hall": state.hall, "h-sec": state.section }, d: { type: state.type, ticks: state.ticks, ftype: state.ftype, curF: state.curF, ap: state.ap, apn: state.apn, meas: state.meas } }));
             if (nameEl.value.trim()) localStorage.setItem("aluma-web-name", nameEl.value.trim());
+            var lm = {}; try { lm = JSON.parse(localStorage.getItem(HMKEY) || "{}") || {}; } catch (e) {}
+            var ch = false; ["1", "2", "3"].forEach(function (k) { var v = measOf(k); if (v && lm[k] !== v) { lm[k] = v; ch = true; } });
+            if (ch) localStorage.setItem(HMKEY, JSON.stringify(lm));
           } catch (e) {}
         }
         function hopSave() { clearTimeout(hopT); hopT = setTimeout(hopSaveNow, 250); }
@@ -7671,12 +7710,16 @@ function initHopper(root) {
               state.ticks = { charge: (s.d.ticks && s.d.ticks.charge) || {}, control: (s.d.ticks && s.d.ticks.control) || {} };
               state.ftype = s.d.ftype || {};
               state.ap = s.d.ap && typeof s.d.ap === "object" ? s.d.ap : {}; state.apn = s.d.apn && typeof s.d.apn === "object" ? s.d.apn : {}; // records before 2026-12-29 have neither
+              var sm = s.d.meas && typeof s.d.meas === "object" ? s.d.meas : {}; // records before 2026-12-30 have none → «—»
+              state.meas = { "1": String(sm["1"] || ""), "2": String(sm["2"] || ""), "3": String(sm["3"] || "") };
               if (s.d.curF) { state.curF = s.d.curF; $("ftype").querySelectorAll("button").forEach(function (o) { o.setAttribute("aria-pressed", o.dataset.v === s.d.curF ? "true" : "false"); }); }
               if (s.d.type === "control") { var tb = $("type").querySelector('button[data-v="control"]'); if (tb) tb.click(); }
             }
             renderGrid();
           }
           if (!nameEl.value) nameEl.value = localStorage.getItem("aluma-web-name") || "";
+          if (!s) { var lm = {}; try { lm = JSON.parse(localStorage.getItem(HMKEY) || "{}") || {}; } catch (e) {} ["1", "2", "3"].forEach(function (k) { state.meas[k] = typeof lm[k] === "string" ? lm[k] : ""; }); }
+          measFill(); measBar();
         })();
         root.addEventListener("change", hopSave); root.addEventListener("click", hopSave); root.addEventListener("input", hopSave);
 
