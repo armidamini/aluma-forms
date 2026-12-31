@@ -1700,27 +1700,147 @@ var AVoice=(()=>{var W=Object.defineProperty;var ae=Object.getOwnPropertyDescrip
 <script type="application/json" id="kodno-schema">{"schema":1,"version":3,"updated":"2026-12-27T06:55:12.386Z","hidden":["air-burn","blackness"],"forms":[{"id":"hopper","legacy":"hopper","title":"شارژ و کنترل هاپر فلوراید","cat":"فلوراید","icon":"filter","color":"var(--chart-2)","desc":"هر دیگ دو هاپر؛ علامت‌گذاری شارژ و کنترل.","kind":"custom"},{"id":"pot-record","legacy":"potrecord","title":"شناسنامه دیگ","cat":"عملیات دیگ","icon":"pot","color":"var(--chart-1)","desc":"اسپایک، برن‌آف و مواد کوبی با عکس.","kind":"custom"},{"id":"air-burn","title":"فرم هواسوزی","full":"گزارش هواسوزی آند","cat":"عملیات دیگ","icon":"flame","color":"var(--chart-3)","kindLabel":"ثبت مورد","init":"mountPotLog","desc":"دیگ و شیفت آن، بخش‌های A، B، Tap و Duct با عکس و توضیحات، و توضیحات کلی دیگ.","kind":"custom"},{"id":"blackness","title":"فرم سیاهی","full":"گزارش سیاهی دیگ‌ها","cat":"عملیات دیگ","icon":"pot","color":"var(--chart-2)","kindLabel":"انتخاب دیگ","init":"mountPotLog","desc":"دیگ‌های سیاه هر سکشن، با توضیحات و عکس هر دیگ.","kind":"custom"},{"id":"inspect","title":"گزارش بازرسی دیگ‌ها و درخواست انجام کار","full":"گزارش بازرسی دیگ‌ها و درخواست انجام کار","cat":"عملیات دیگ","icon":"pot","color":"var(--chart-3)","kindLabel":"هواسوزی، سیاهی، درخواست کار","init":"mountInspect","desc":"هواسوزی، سیاهی و درخواست انجام کار در یک فرم؛ گزارش هر روز باز می‌ماند و کارهای هر سکشن به‌صورت انجام شده / انجام نشده ثبت می‌شود.","kind":"custom"},{"id":"ctrl-pots","title":"دیگ‌های تحت کنترل","full":"فرم دیگ‌های تحت کنترل","cat":"عملیات دیگ","icon":"pot","color":"var(--chart-4)","kindLabel":"افزودن دیگ","init":"mountCtrlPots","desc":"سالن AB و CD جدا؛ مشکل دیگ، نمونه و اندازه‌گیری، آهن و سیلیس دیروز و امروز، توضیحات و عکس.","kind":"custom","props":{"feHigh":0.3,"feLow":0.2}},{"id":"collectorBarTemp","kind":"grid","title":"دمای کلکتور بار","full":"فرم دمای کلکتور بار کاتدی (Collector Bar Temperature)","cat":"اندازه‌گیری دما","icon":"therm","color":"var(--chart-5)","desc":"کلکتور ۱ تا ۲۶ در سمت‌های A و B، ردیف بالا و پایین.","unit":"°C","p":1,"n":26,"prefix":"کلکتور","rows":[{"id":"A1","l":"A بالا"},{"id":"A2","l":"A پایین"},{"id":"B1","l":"B بالا"},{"id":"B2","l":"B پایین"}],"lo":240,"hi":410,"cmin":170,"cmax":470},{"id":"potshellTemp","kind":"grid","title":"دمای پاتشل","full":"فرم دمای پاتشل (Potshell Temperature)","cat":"اندازه‌گیری دما","icon":"shell","color":"var(--chart-5)","desc":"پاتشل ۱ تا ۲۶ در دیواره طولی A (داکت) و B (تپینگ).","unit":"°C","p":1,"n":26,"prefix":"پاتشل","rows":[{"id":"A","l":"سمت A"},{"id":"B","l":"سمت B"}],"lo":290,"hi":385,"cmin":230,"cmax":445},{"id":"potBottomTemp","kind":"grid","title":"دمای کف دیگ","full":"فرم دمای کاتد و کف دیگ (Pot Bottom Temperature)","cat":"اندازه‌گیری دما","icon":"layers","color":"var(--chart-5)","desc":"کاتد ۱ تا ۲۶ در سه محور: A، وسط، B.","unit":"°C","p":1,"n":26,"prefix":"کاتد","rows":[{"id":"A","l":"سمت A"},{"id":"M","l":"وسط"},{"id":"B","l":"سمت B"}],"lo":140,"hi":235,"cmin":85,"cmax":295},{"id":"anodeCurrentACD","kind":"grid","title":"ACD جریان آند","full":"فرم توزیع جریان آند ACD (Anode Current Distribution)","cat":"آند","icon":"bolt","color":"var(--chart-3)","desc":"آند ۱ تا ۲۴ در سمت‌های A و B.","unit":"A","p":0,"n":24,"prefix":"آند","rows":[{"id":"A","l":"سمت A"},{"id":"B","l":"سمت B"}],"lo":850,"hi":1350,"cmin":550,"cmax":1650},{"id":"clampVoltageDrop","kind":"grid","title":"افت کلمپ","full":"فرم اندازه‌گیری افت ولتاژ کلمپ آند (Clamp Voltage Drop)","cat":"آند","icon":"clamp","color":"var(--chart-3)","desc":"کلمپ ۱ تا ۲۴ در سمت‌های A و B.","unit":"mV","p":1,"n":24,"prefix":"کلمپ","rows":[{"id":"A","l":"سمت A"},{"id":"B","l":"سمت B"}],"lo":12,"hi":38,"cmin":0,"cmax":68},{"id":"liningVoltageDrop","kind":"table","offAsk":1,"title":"افت لاینینگ (LID)","full":"فرم اندازه‌گیری افت ولتاژ لاینینگ (Lining Voltage Drop - LID)","cat":"اندازه‌گیری","icon":"wave","color":"var(--chart-4)","desc":"با انتخاب تاریخ و نوبت کار، فقط دیگ‌های همان نوبت نمایش داده می‌شود؛ افت سمت A و B هر دیگ، LID خودکار.","foot":["avg","lo","hi","acc","io"],"who":1,"sched":{"days":{"0":["CD","2"],"1":["AB","2"],"2":["CD","1"],"3":["AB","1"],"5":["CD","3"],"6":["AB","3"]},"turns":{"شب":[1,15],"صبح":[16,30],"عصر":[31,43]}},"cols":[{"k":"a","l":"افت A","u":"mV","t":"num","p":1,"lo":230,"hi":360,"cmin":150,"cmax":480},{"k":"b","l":"افت B","u":"mV","t":"num","p":1,"lo":230,"hi":360,"cmin":150,"cmax":480},{"k":"lid","l":"LID","u":"mV","t":"calc","p":1,"lo":230,"hi":360,"cmin":150,"cmax":480,"formula":"(a + b) / 2"}]},{"id":"bathTemp","kind":"table","offAsk":1,"title":"دمای بت","full":"فرم اندازه‌گیری دمای بت و الکترولیت (Bath Temperature Measurement)","cat":"اندازه‌گیری دما","icon":"therm","color":"var(--chart-5)","desc":"دمای الکترولیت هر دیگ سکشن.","foot":["avg","lo","hi","acc","io"],"who":1,"cols":[{"k":"t","l":"دمای بت","u":"°C","t":"num","p":1,"lo":948,"hi":965,"cmin":930,"cmax":985}]},{"id":"aluminaFeeder","kind":"table","title":"فیدر آلومینا","full":"فرم اندازه‌گیری فیدر آلومینا (Alumina Feeder Measurement)","cat":"فیدر","icon":"feeder","color":"var(--chart-6)","wide":true,"desc":"شماره دیگ هر ردیف را وارد کنید؛ وضعیت و دوز ۶ فیدر (سالم = استاندارد ۱٫۸ kg، خرابی = ۰، مقدار دستی = عدد واردشده).","foot":["avg","sum","lo","hi","acc","io"],"manual":true,"allOk":true,"cols":[{"k":"f1","l":"فیدر ۱","u":"kg","t":"feeder","std":1.8,"p":2,"lo":1.7,"hi":1.9,"cmin":1,"cmax":2.5},{"k":"f2","l":"فیدر ۲","u":"kg","t":"feeder","std":1.8,"p":2,"lo":1.7,"hi":1.9,"cmin":1,"cmax":2.5},{"k":"f3","l":"فیدر ۳","u":"kg","t":"feeder","std":1.8,"p":2,"lo":1.7,"hi":1.9,"cmin":1,"cmax":2.5},{"k":"f4","l":"فیدر ۴","u":"kg","t":"feeder","std":1.8,"p":2,"lo":1.7,"hi":1.9,"cmin":1,"cmax":2.5},{"k":"f5","l":"فیدر ۵","u":"kg","t":"feeder","std":1.8,"p":2,"lo":1.7,"hi":1.9,"cmin":1,"cmax":2.5},{"k":"f6","l":"فیدر ۶","u":"kg","t":"feeder","std":1.8,"p":2,"lo":1.7,"hi":1.9,"cmin":1,"cmax":2.5}]},{"id":"fluorideFeeder","kind":"table","title":"فیدر فلوراید","full":"فرم اندازه‌گیری فیدر فلوراید (Fluoride Feeder Measurement)","cat":"فیدر","icon":"drop","color":"var(--chart-6)","desc":"شماره دیگ هر ردیف را وارد کنید؛ وضعیت و دوز فیدر ۱ و ۲ فلوراید (سالم = استاندارد ۲٫۶ kg، خرابی = ۰، مقدار دستی = عدد واردشده).","foot":["avg","sum","lo","hi","acc","io"],"manual":true,"allOk":true,"cols":[{"k":"f1","l":"فیدر ۱","u":"kg","t":"feeder","std":2.6,"p":2,"lo":2.4,"hi":2.8,"cmin":1.5,"cmax":3.8},{"k":"f2","l":"فیدر ۲","u":"kg","t":"feeder","std":2.6,"p":2,"lo":2.4,"hi":2.8,"cmin":1.5,"cmax":3.8}]},{"id":"anode-control","kind":"table","title":"ACD / افت کلمپ / کاور (۴۸–۷۲ ساعت)","full":"کنترل آند ۴۸/۷۲ ساعته — ACD، افت کلمپ و وضعیت کاور","cat":"آند","icon":"wrench","color":"var(--chart-3)","wide":true,"desc":"دیگ و جفت آند تعویض‌شده را وارد کنید؛ برای آند اول و سپس آند دوم: ACD، افت کلمپ و کاور.","foot":["avg","lo","hi","acc","io"],"manual":true,"cols":[{"k":"pair","l":"جفت آند","t":"text","ph":"A1-A2","w":76,"req":1,"re":{"re":"^[A-Za-z]\\d{1,2}(\\s*[-،,/\\s]\\s*[A-Za-z]?\\d{1,2})?$","flags":""},"reMsg":"جفت آند را مثل A1-A2 وارد کنید."},{"k":"acd","l":"ACD آند اول","u":"cm","t":"num","p":2,"req":1,"min":1.7,"max":3.2,"lo":1.7,"hi":3.2,"vk":["ای سی دی","آ سی دی","acd","a c d"]},{"k":"clamp","l":"افت کلمپ آند اول","u":"mV","t":"num","p":1,"req":1,"max":10,"maxEx":true,"hi":10,"vk":["افت کلمپ","افت کلامپ","کلمپ","clamp"]},{"k":"cover","l":"کاور آند اول","t":"select","req":1,"vk":["وضعیت کاور","کاور","cover"],"opts":[["approved","تأیید",["تایید","اوکی","approved","ok"]],["notApproved","عدم تأیید",["عدم تایید","تایید نشده","تأیید نشده","رد","not approved"]],["unknown","نامشخص",["معلوم نیست","unknown"]]]},{"k":"acd2","l":"ACD آند دوم","u":"cm","t":"num","p":2,"req":1,"min":1.7,"max":3.2,"lo":1.7,"hi":3.2,"vk":["ای سی دی","آ سی دی","acd","a c d"]},{"k":"clamp2","l":"افت کلمپ آند دوم","u":"mV","t":"num","p":1,"req":1,"max":10,"maxEx":true,"hi":10,"vk":["افت کلمپ","افت کلامپ","کلمپ","clamp"]},{"k":"cover2","l":"کاور آند دوم","t":"select","req":1,"vk":["وضعیت کاور","کاور","cover"],"opts":[["approved","تأیید",["تایید","اوکی","approved","ok"]],["notApproved","عدم تأیید",["عدم تایید","تایید نشده","تأیید نشده","رد","not approved"]],["unknown","نامشخص",["معلوم نیست","unknown"]]]},{"k":"notes","l":"توضیحات","t":"text","w":120}]},{"id":"bath-metal","kind":"table","offAsk":1,"allRows":1,"enterSkip":["notes"],"topTick":{"k":"before","l":"قبل از تپ","hint":"با زدن این تیک، اندازه‌گیری همه دیگ‌های این فرم «قبل از تپ» ثبت می‌شود."},"title":"ارتفاع بت و فلز","full":"ارتفاع بت و فلز","cat":"اندازه‌گیری","icon":"gauge","color":"var(--chart-6)","desc":"ارتفاع بت و فلز هر دیگ سکشن به میلی‌متر (mm).","foot":["avg","lo","hi","acc","io"],"cols":[{"k":"bath","l":"ارتفاع بت","u":"mm","t":"num","p":0,"req":1,"min":80,"max":350,"lo":140,"hi":230,"cmin":120,"cmax":260,"cx":1,"vk":["ارتفاع بت","بت","bath"]},{"k":"metal","l":"ارتفاع فلز","u":"mm","t":"num","p":0,"req":1,"min":100,"max":550,"lo":250,"hi":370,"cmin":220,"cmax":400,"cx":1,"vk":["ارتفاع فلز","فلز","متال","metal"]},{"k":"notes","l":"توضیحات","t":"text","w":110}]},{"id":"tapping","kind":"table","offAsk":1,"allRows":1,"tapMerge":1,"title":"عملیات Tap","full":"عملیات Tap (کیلوگرم)","cat":"عملیات","icon":"tap","color":"var(--chart-4)","wide":true,"desc":"Tap برنامه‌ای و واقعی هر دیگ؛ اختلاف به kg؛ راندمان برنامه‌ای، واقعی و اختلاف آن‌ها.","foot":["avg","sum","eff"],"tap":true,"cols":[{"k":"planned","l":"تپ برنامه‌ای","u":"kg","t":"num","p":0,"req":1,"min":0,"max":4200,"vk":["تپ برنامه ای","تپ برنامه","برنامه ای"]},{"k":"actual","l":"تپ واقعی","u":"kg","t":"num","p":0,"req":1,"min":1500,"max":4200,"lo":3044,"hi":3298,"cmin":2909,"cmax":3315,"cx":1,"vk":["تپ واقعی","وزن واقعی","واقعی"]},{"k":"diff","l":"اختلاف","u":"kg","t":"calc","p":0,"signed":true,"devPct":5,"formula":"actual - planned"},{"k":"crucible","l":"کروسیبل","t":"text","vx":1,"vk":["شماره کروسیبل","کروسیبل","کروزیبل","پاتیل"],"w":70,"req":1,"re":{"re":"^[A-Za-z0-9\\-]{1,12}$","flags":""},"reMsg":"شماره کروسیبل فقط حروف لاتین، عدد و «-» (حداکثر ۱۲ نویسه)."},{"k":"notes","l":"توضیحات","t":"text","w":110}]},{"id":"plan-tap","title":"فرم تپ برنامه‌ای","full":"فرم تپ برنامه‌ای","cat":"عملیات","icon":"tap","color":"var(--chart-4)","kindLabel":"سالن","init":"mountPlanTap","desc":"با انتخاب سالن، تپ برنامه‌ای هر دیگ سه سکشن (تپ کمتر از ۲۸۰۰ قرمز)، تیک دو مرحله‌ای و توضیحات هر سکشن؛ میانگین، مجموع و راندمان هر سکشن. میانگین جریان روزانه هر روز پرسیده می‌شود.","kind":"custom","props":{"low":2800,"k":8.053,"colors":{"1":["#1d4ed8","#dbe7ff","#eef3ff"],"2":["#0f766e","#d3f2ec","#ecfaf6"],"3":["#7c3aed","#e9ddff","#f5f0ff"]}}},{"id":"ramming-redshell","kind":"events","title":"مواد کوبی و رد شل","full":"مواد کوبی و رد شل","cat":"عملیات دیگ","icon":"ram","color":"var(--chart-7)","desc":"دیگ، نوع، ناحیه، میله کاتدی، ساعت و توضیحات.","fields":[{"k":"pot","l":"شماره دیگ","t":"pot","req":1},{"k":"kind","l":"نوع","t":"seg","req":1,"sum":1,"def":"ramming","opts":[["ramming","مواد کوبی",["کوبی"]],["redshell","رد شل",["ردشل","red shell"]],["normal","نرمال",["عادی","normal"]]]},{"k":"zone","l":"ناحیه","t":"select","req":1,"reqUnless":["kind","normal","whole"],"sum":1,"opts":[["long-a","طولی سمت A"],["long-b","طولی سمت B"],["end-1","سر ۱"],["end-2","سر ۲"],["corner-a1","گوشه A-سر ۱"],["corner-a2","گوشه A-سر ۲"],["corner-b1","گوشه B-سر ۱"],["corner-b2","گوشه B-سر ۲"],["cathode-bar","میله کاتدی"],["whole","کل دیگ"]]},{"k":"cathodeSide","l":"سمت میله کاتدی","t":"seg","def":"A","showIf":["zone","cathode-bar"],"vk":["سمت میله کاتدی","سمت میله","سمت"],"opts":[["A","A"],["B","B"]]},{"k":"cathodeBar","l":"شماره میله کاتدی","t":"int","showIf":["zone","cathode-bar"],"vk":["شماره میله کاتدی","شماره میله"],"min":1,"max":26,"reqIf":["zone","cathode-bar","برای ناحیه «میله کاتدی» شماره میله لازم است."]},{"k":"zoneText","l":"توضیح ناحیه","t":"text","vk":["توضیح ناحیه"]},{"k":"time","l":"ساعت","t":"time","req":1},{"k":"notes","l":"توضیحات","t":"text","wide":1,"vk":["توضیحات","یادداشت"]}]},{"id":"compressed-air","kind":"events","title":"هوای فشرده","full":"فرم هوای فشرده","cat":"عملیات دیگ","icon":"air","color":"var(--chart-2)","desc":"نوع، ساید، محدوده از/تا (کلکتوربار: یک شماره)، ناحیه، بخش، شانت و وضعیت.","fields":[{"k":"pot","l":"شماره دیگ","t":"pot","req":1},{"k":"airType","l":"نوع","t":"seg","req":1,"sum":1,"opts":[["potshell","پات‌شل",["پات شل","پاتشل"]],["collectorBar","کلکتوربار",["کلکتور بار","کلکتور"]],["tap","تپ"],["duct","داکت"],["potBottom","کف دیگ"]]},{"k":"potSide","hideIf":["airType",["tap","duct"]],"l":"ساید دیگ","t":"seg","vk":["ساید دیگ","ساید"],"opts":[["A","A"],["B","B"]]},{"k":"rangeFrom","hideIf":["airType",["tap","duct","collectorBar"]],"l":"محدوده از","t":"int","req":1,"min":0,"vk":["محدوده از","از"]},{"k":"rangeTo","hideIf":["airType",["tap","duct","collectorBar"]],"l":"محدوده تا","t":"int","req":1,"min":0,"vk":["محدوده تا","تا"]},{"k":"pos","hideIf":["airType",["","tap","duct","potshell","potBottom"]],"l":"شماره کلکتوربار","t":"int","req":1,"min":1,"max":26,"vk":["شماره کلکتور","شماره"]},{"k":"area","l":"ناحیه","t":"seg","req":1,"opts":[["up","بالا"],["down","پایین"]]},{"k":"part","l":"بخش","t":"seg","req":1,"opts":"part"},{"k":"side","l":"سمت","t":"seg","opts":[["A","A"],["B","B"],["A&B","A&B"]]},{"k":"shunts","l":"تعداد شانت","t":"int","min":0,"def":"0","vk":["تعداد شانت","شانت"]},{"k":"status","l":"وضعیت","t":"seg","req":1,"sum":1,"opts":[["open","باز"],["closed","بسته"]]}]},{"id":"burnoff-spike","kind":"events","potQueue":true,"turns":["صبح","عصر","شب","روزکار"],"title":"برن‌آف / اسپایک","full":"برن‌آف / اسپایک","cat":"آند","icon":"spike","color":"var(--chart-3)","desc":"رخداد آند: دیگ، تک آند یا جفت آند، شماره آند، تاریخ ست، آند جایگزین.","fields":[{"k":"kind","l":"نوع","t":"seg","req":1,"sum":1,"opts":[["burnoff","برن‌آف",["برن آف","برناف","burn off"]],["spike","اسپایک",["اسپایگ","spike"]]]},{"k":"pot","l":"شماره دیگ","t":"pot","req":1},{"k":"anodeMode","l":"تک آند / جفت آند","t":"seg","def":"single","vk":["تک آند یا جفت آند","جفت آند","تک آند"],"opts":[["single","تک آند",["تک","یک آند"]],["pair","جفت آند",["جفت","دو آند"]]]},{"k":"anodeNo","l":"شماره آند","t":"int","req":1,"min":1,"max":60,"vk":["شماره آند","آند"]},{"k":"anodeNo2","l":"شماره آند دوم (جفت)","t":"int","min":1,"max":60,"showIf":["anodeMode","pair"],"reqIf":["anodeMode","pair","برای «جفت آند» شماره آند دوم لازم است."],"neq":["anodeNo","آند دوم باید با آند اول فرق داشته باشد."],"vk":["شماره آند دوم","آند دوم"]},{"k":"setDate","l":"تاریخ ست","t":"text","ph":"۱۴۰۵/۰۹/۱۵","vk":[],"re":{"re":"^1[34]\\d\\d\\/(0?[1-9]|1[0-2])\\/(0?[1-9]|[12]\\d|3[01])$","flags":""},"reMsg":"تاریخ ست را مثل ۱۴۰۵/۰۹/۱۵ وارد کنید."},{"k":"replacedWith","l":"تعویض با نوع آند","t":"text","vk":["تعویض با نوع آند","تعویض با","آند جایگزین","جایگزین"]},{"k":"notes","l":"توضیحات","t":"text","wide":1,"vk":["توضیحات","یادداشت"]}]},{"id":"shift-eval","title":"ارزیابی عملکرد نفرات","full":"ارزیابی عملکرد نفرات شیفت (درصد، رتبه، ماهانه و چرخه کاری)","cat":"ارزیابی","icon":"gauge","color":"var(--chart-2)","kindLabel":"ارزیابی","init":"mountShiftEval","noRec":true,"desc":"سرپرست برای هر نفرِ شیفت و سکشن، آند افکت، فلیکر، نظافت و پارامترهای دیگر را ثبت می‌کند؛ درصد ۰ تا ۱۰۰ با ضریب‌ها، رتبه، گزارش ماه و چرخه کاری و نمودارها.","kind":"custom","props":{"base":"","crews":{"A":"صبح","B":"عصر","C":"شب","D":"استراحت"},"roles":["اپراتور","سرشیفت"],"params":[{"id":"ae","l":"آند افکت","t":"cnt","w":1},{"id":"flk","l":"فلیکر","t":"cnt","w":1},{"id":"cln","l":"نظافت","t":"score","w":1,"max":5}],"roster":{}}}]}</script>
 <script>var KODNO_NO_STUDIO = true;</script>
 <script>
-/* Kodno — only the admin edits forms. Full edition: studio routes need the admin password.
-   No-measure edition (KODNO_NO_STUDIO): the studio is removed from the UI entirely. */
+/* Kodno — only the OWNER changes forms (owner rules 2026-12-31).
+   Signed catalogues: a form catalogue other than the one built into this page (the admin's draft on a device, the published
+   forms.json, an imported copy) is used ONLY when its ECDSA P-256 signature («ksig») verifies with the public key below.
+   The private key is in this file only encrypted (AES-GCM, key = PBKDF2-SHA256 of the owner password, 310000 iterations,
+   random salt); entering the owner password decrypts it in memory for this page only (gone on reload/close), and every change
+   path (studio home order/hide, studio editor incl. PDF settings, the assistant incl. AI providers, «تنظیمات ارزیابی»
+   #/studio-eval, «انتشار برای همه» and its token, catalogue import) signs what it saves. There is no stored unlock flag and no
+   password hash: a wrong password simply cannot decrypt the key. NEVER write the password or the private key in plaintext
+   anywhere (code, docs, tests, logs) and never add a bypass. Editing the HTML itself cannot be prevented in any browser app,
+   but such a copy cannot change the official link or other users' forms: they accept only catalogues signed with the owner's
+   key, and only the owner can push to GitHub. No-measure edition (KODNO_NO_STUDIO): the studio is removed from the UI.
+   The shift-eval supervisor people/fields editor is form DATA, not the catalogue, and needs no password (owner 2026-12-31). */
 (function () {
   var NO = typeof KODNO_NO_STUDIO !== "undefined" && KODNO_NO_STUDIO;
+  var PUBX = "72cbcfebbfcec482ef756783ba00ddc9c59def7e75b79e79267a0f2e5caa47d6", PUBY = "45f6895f13833612d941b9206ce6b52ab96fe74d888bf852c51614aa3c9b24af";
+  var ENC = { salt: "CFwe1nMf2gETIy6ij80b1w==", iv: "Bm+AVQi9f7X91J0z", it: 310000, ct: "+nFKzNH9V7Z9o6jEnhcI1gtFStNBKjAeehwEd28YksLmnh4Jtt7VqKsnpTdw6bdK0IJKVReHTGJLu89oQyIf97dK0MLe7B8bqZSB6v+YyZlwLC7ugj/8nvJfewmm1Ncer2kd5Ax/1vNE2rEAeyc22lddn8YVvDtWwU+iJUVyV0LOLPndzx+/yV4XUlsnarWEkmPqlUL5i63yeQ==" };
   var st = document.createElement("style");
   if (NO) st.textContent = "[data-edit-form],[data-studio-home]{display:none!important}";
   (document.head || document.documentElement).appendChild(st);
-  function h(s) { var x = 5381; for (var i = 0; i < s.length; i++) x = ((x * 33) ^ s.charCodeAt(i)) >>> 0; return "k" + x.toString(36); }
-  function ok() {
-    if (NO) return false;
-    try { if (sessionStorage.getItem("kodno-admin") === "1") return true; } catch (e) {}
-    var p = prompt("ویرایش فرم فقط برای مدیر است.\nرمز مدیر:");
-    if (p === null) return false;
-    if (h(p) !== "kp7rmcs") { alert("رمز اشتباه است."); return false; }
-    try { sessionStorage.setItem("kodno-admin", "1"); } catch (e) {}
-    return true;
+  /* ---- SHA-256 (sync, plain JS) ---- */
+  var KK = new Int32Array([0x428a2f98, 0x71374491, -0x4a3f0431, -0x164a245b, 0x3956c25b, 0x59f111f1, -0x6dc07d5c, -0x54e3a12b, -0x27f85568, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, -0x7f214e02, -0x6423f959, -0x3e640e8c, -0x1b64963f, -0x1041b87a, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da, -0x67c1aeae, -0x57ce3993, -0x4ffcd838, -0x40a68039, -0x391ff40d, -0x2a586eb9, 0x06ca6351, 0x14292967, 0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, -0x7e3d36d2, -0x6d8dd37b, -0x5d40175f, -0x57e599b5, -0x3db47490, -0x3893ae5d, -0x2e6d17e7, -0x2966f9dc, -0xbf1ca7b, 0x106aa070, 0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3, 0x748f82ee, 0x78a5636f, -0x7b3787ec, -0x7338fdf8, -0x6f410006, -0x5baf9315, -0x41065c09, -0x398e870e]);
+  function utf8(s) { if (typeof TextEncoder !== "undefined") return new TextEncoder().encode(s); var b = unescape(encodeURIComponent(s)), u = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; }
+  function sha(str) {
+    var m = utf8(str), l = m.length, nb = ((l + 9 + 63) >> 6) << 6, b = new Uint8Array(nb), W = new Int32Array(64), i, j;
+    b.set(m); b[l] = 0x80; var bits = (l * 8) >>> 0; b[nb - 4] = bits >>> 24; b[nb - 3] = bits >>> 16; b[nb - 2] = bits >>> 8; b[nb - 1] = bits; b[nb - 5] = Math.floor(l / 536870912);
+    var h0 = 0x6a09e667, h1 = -0x4498517b, h2 = 0x3c6ef372, h3 = -0x5ab00ac6, h4 = 0x510e527f, h5 = -0x64fa9774, h6 = 0x1f83d9ab, h7 = 0x5be0cd19;
+    for (i = 0; i < nb; i += 64) {
+      for (j = 0; j < 16; j++) W[j] = b[i + 4 * j] << 24 | b[i + 4 * j + 1] << 16 | b[i + 4 * j + 2] << 8 | b[i + 4 * j + 3];
+      for (j = 16; j < 64; j++) { var x = W[j - 15], y = W[j - 2]; W[j] = ((x >>> 7 | x << 25) ^ (x >>> 18 | x << 14) ^ (x >>> 3)) + W[j - 16] + ((y >>> 17 | y << 15) ^ (y >>> 19 | y << 13) ^ (y >>> 10)) + W[j - 7] | 0; }
+      var a = h0, bb = h1, c = h2, d = h3, e = h4, f = h5, g = h6, h = h7;
+      for (j = 0; j < 64; j++) {
+        var t1 = h + ((e >>> 6 | e << 26) ^ (e >>> 11 | e << 21) ^ (e >>> 25 | e << 7)) + (e & f ^ ~e & g) + KK[j] + W[j] | 0;
+        var t2 = ((a >>> 2 | a << 30) ^ (a >>> 13 | a << 19) ^ (a >>> 22 | a << 10)) + (a & bb ^ a & c ^ bb & c) | 0;
+        h = g; g = f; f = e; e = d + t1 | 0; d = c; c = bb; bb = a; a = t1 + t2 | 0;
+      }
+      h0 = h0 + a | 0; h1 = h1 + bb | 0; h2 = h2 + c | 0; h3 = h3 + d | 0; h4 = h4 + e | 0; h5 = h5 + f | 0; h6 = h6 + g | 0; h7 = h7 + h | 0;
+    }
+    return [h0, h1, h2, h3, h4, h5, h6, h7].map(function (v) { return ("0000000" + (v >>> 0).toString(16)).slice(-8); }).join("");
   }
-  window.KodnoAdmin = { ok: ok }; // the assistant (assist-ui.js) asks the same password
-  function guard() { if (/^#\/studio/.test(location.hash) && !ok()) location.replace("#/"); }
+  /* ---- ECDSA P-256 verify (sync, BigInt, Jacobian coordinates); no BigInt → nothing verifies → built-in only ---- */
+  var EC = null;
+  function ec() {
+    if (EC) return EC;
+    var B = BigInt;
+    EC = { B: B, Z0: B(0), Z1: B(1), Z2: B(2), Z3: B(3), Z4: B(4), Z8: B(8),
+      P: B("0xffffffff00000001000000000000000000000000ffffffffffffffffffffffff"), N: B("0xffffffff00000000ffffffffffffffffbce6faada7179e84f3b9cac2fc632551"),
+      G: [B("0x6b17d1f2e12c4247f8bce6e563a440f277037d812deb33a0f4a13945d898c296"), B("0x4fe342e2fe1a7f9b8ee7eb4a7c0f9e162bce33576b315ececbb6406837bf51f5"), B(1)],
+      Q: [B("0x" + PUBX), B("0x" + PUBY), B(1)] };
+    EC.INF = [EC.Z0, EC.Z1, EC.Z0];
+    return EC;
+  }
+  function md(a, m) { a = a % m; return a < EC.Z0 ? a + m : a; }
+  function inv(a, m) { var t = EC.Z0, nt = EC.Z1, r = m, nr = md(a, m), q, x; while (nr !== EC.Z0) { q = r / nr; x = t - q * nt; t = nt; nt = x; x = r - q * nr; r = nr; nr = x; } return md(t, m); }
+  function dbl(p1) {
+    var E = EC, P = E.P, X = p1[0], Y = p1[1], Z = p1[2]; if (Z === E.Z0 || Y === E.Z0) return E.INF;
+    var dl = Z * Z % P, gm = Y * Y % P, bt = X * gm % P, al = E.Z3 * md((X - dl) * (X + dl), P) % P;
+    var X3 = md(al * al - E.Z8 * bt, P), Z3 = md((Y + Z) * (Y + Z) - gm - dl, P), Y3 = md(al * (E.Z4 * bt - X3) - E.Z8 * (gm * gm % P), P);
+    return [X3, Y3, Z3];
+  }
+  function add(p1, p2) {
+    var E = EC, P = E.P; if (p1[2] === E.Z0) return p2; if (p2[2] === E.Z0) return p1;
+    var z1 = p1[2] * p1[2] % P, z2 = p2[2] * p2[2] % P, U1 = p1[0] * z2 % P, U2 = p2[0] * z1 % P, S1 = p1[1] * z2 % P * p2[2] % P, S2 = p2[1] * z1 % P * p1[2] % P;
+    if (U1 === U2) return S1 === S2 ? dbl(p1) : E.INF;
+    var H = md(U2 - U1, P), R = md(S2 - S1, P), H2 = H * H % P, H3 = H2 * H % P, U1H2 = U1 * H2 % P;
+    var X3 = md(R * R - H3 - E.Z2 * U1H2, P), Y3 = md(R * (U1H2 - X3) - S1 * H3, P), Z3 = H * p1[2] % P * p2[2] % P;
+    return [X3, Y3, Z3];
+  }
+  function ecverify(hashHex, sigHex) {
+    try {
+      if (typeof BigInt === "undefined" || !/^[0-9a-f]{128}$/.test(sigHex)) return false;
+      var E = ec(), B = E.B, N = E.N, r = B("0x" + sigHex.slice(0, 64)), s = B("0x" + sigHex.slice(64));
+      if (r <= E.Z0 || r >= N || s <= E.Z0 || s >= N) return false;
+      var e = B("0x" + hashHex) % N, w = inv(s, N), u1 = e * w % N, u2 = r * w % N, GQ = add(E.G, E.Q), R = E.INF;
+      var s1 = u1.toString(2), s2 = u2.toString(2), L = Math.max(s1.length, s2.length);
+      while (s1.length < L) s1 = "0" + s1; while (s2.length < L) s2 = "0" + s2;
+      for (var i = 0; i < L; i++) {
+        R = dbl(R); var b1 = s1.charAt(i) === "1", b2 = s2.charAt(i) === "1";
+        if (b1 && b2) R = add(R, GQ); else if (b1) R = add(R, E.G); else if (b2) R = add(R, E.Q);
+      }
+      if (R[2] === E.Z0) return false;
+      var zi = inv(R[2], E.P), x = R[0] * (zi * zi % E.P) % E.P;
+      return x % N === r;
+    } catch (e) { return false; }
+  }
+  function payload(doc) { var c = {}; Object.keys(doc).forEach(function (k) { if (k !== "ksig") c[k] = doc[k]; }); return JSON.stringify(c); }
+  var memo = {};
+  /** true only when doc carries a valid owner signature (sync; memoized per payload) */
+  function verify(doc) {
+    if (!doc || typeof doc !== "object" || typeof doc.ksig !== "string") return false;
+    var p = payload(doc), k = doc.ksig + ":" + p;
+    if (Object.prototype.hasOwnProperty.call(memo, k)) return memo[k];
+    return (memo[k] = ecverify(sha(p), doc.ksig));
+  }
+  /* ---- owner unlock (async WebCrypto) and signing; the key lives only in this closure ---- */
+  var priv = null, pending = null;
+  function b64(s) { var b = atob(s), u = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; }
+  function unlock(pw) {
+    var S = window.crypto && crypto.subtle;
+    if (!S) return Promise.resolve(false);
+    pending = S.importKey("raw", utf8(String(pw)), "PBKDF2", false, ["deriveKey"]).then(function (base) {
+      return S.deriveKey({ name: "PBKDF2", hash: "SHA-256", salt: b64(ENC.salt), iterations: ENC.it }, base, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
+    }).then(function (k) { return S.decrypt({ name: "AES-GCM", iv: b64(ENC.iv) }, k, b64(ENC.ct)); })
+      .then(function (pk8) { return S.importKey("pkcs8", pk8, { name: "ECDSA", namedCurve: "P-256" }, false, ["sign"]); })
+      .then(function (k) { priv = k; pending = null; return true; }, function () { pending = null; return false; });
+    return pending;
+  }
+  function unlocked() { return !!priv; }
+  /** run fn once the owner key is unlocked (asks the password when needed); fail() when cancelled or wrong */
+  function need(fn, fail) {
+    if (NO) { if (fail) fail(); return; }
+    if (priv) { fn(); return; }
+    var go = function (p) { p.then(function (ok) { if (ok) fn(); else { alert("رمز اشتباه است؛ تغییر فرم‌ها فقط برای مالک است."); if (fail) fail(); } }); };
+    if (pending) { go(pending); return; }
+    var pw = prompt("تغییر فرم‌ها فقط برای مالک است.\nرمز مالک:");
+    if (pw === null || pw === "") { if (fail) fail(); return; }
+    go(unlock(pw));
+  }
+  /** for older callers: true when already unlocked; otherwise asks (async) and returns false */
+  function ok() { if (priv) return true; need(function () { }); return false; }
+  /** → Promise of a copy of doc with «ksig» (needs the unlocked owner key) */
+  function sign(doc) {
+    if (!priv) return Promise.reject(new Error("locked"));
+    var c = {}; Object.keys(doc).forEach(function (k) { if (k !== "ksig") c[k] = doc[k]; });
+    var p = JSON.stringify(c);
+    return crypto.subtle.sign({ name: "ECDSA", hash: "SHA-256" }, priv, utf8(p)).then(function (sg) {
+      var u = new Uint8Array(sg), hx = "";
+      for (var i = 0; i < u.length; i++) hx += ("0" + u[i].toString(16)).slice(-2);
+      c = JSON.parse(p); c.ksig = hx;
+      return c;
+    });
+  }
+  function lock() { priv = null; }
+  var api = Object.freeze({ ok: ok, need: need, unlock: unlock, unlocked: unlocked, sign: sign, verify: verify, lock: lock, sha: sha });
+  try { Object.defineProperty(window, "KodnoAdmin", { value: api, writable: false, configurable: false }); } catch (e) { window.KodnoAdmin = api; }
+  function guard() {
+    if (!/^#\/studio/.test(location.hash)) return;
+    if (NO) { location.replace("#/"); return; }
+    need(function () { }, function () { if (/^#\/studio/.test(location.hash)) location.replace("#/"); });
+  }
   window.addEventListener("hashchange", guard);
-  guard();
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function () { setTimeout(guard, 0); }); else setTimeout(guard, 0);
 })();
 
 </script>
@@ -1731,6 +1851,8 @@ var AVoice=(()=>{var W=Object.defineProperty;var ae=Object.getOwnPropertyDescrip
    - the published catalogue (https://armidamini.github.io/aluma-forms/forms.json), fetched network-first at every start
      and kept as the last good copy in localStorage «kodno-forms-cache» (offline → that copy or the embedded one),
    - the admin's own unpublished edits on this device (localStorage «aluma-schema-v1», written by the studio).
+   Since 2026-12-31 a published or draft copy is used only when it carries the owner's signature (admin-guard.js) and,
+   for a draft, was made from the current built-in catalogue (base); otherwise the built-in one is in force.
    Records are keyed by field id (k), so a schema change never moves or deletes data (removed fields stay as orphan data). */
 "use strict";
 var KodnoFormula = (function () {
@@ -1836,7 +1958,7 @@ var KodnoFormula = (function () {
 })();
 
 var KodnoSchema = (function () {
-  var CACHE = "aluma-schema-v1", PUB = "kodno-forms-cache";
+  var CACHE = "aluma-schema-v1", PUB = "kodno-forms-cache", OLD = "aluma-schema-v1-old";
   var REMOTE = "https://armidamini.github.io/aluma-forms/forms.json";
   function valid(s) {
     return !!(s && s.schema === 1 && Array.isArray(s.forms) && s.forms.length && s.forms.every(function (f) { return f && typeof f.id === "string"; }));
@@ -1852,8 +1974,32 @@ var KodnoSchema = (function () {
   function ver(s) { return s ? (+s.version || 0) : -1; }
   /** which copy is in force: "draft" (admin's edits on this device) | "published" | "builtin"; highest version wins;
       a tie goes to published over builtin and to the draft over published (the admin's own newer work) */
+  function ids(s) { return (s && s.forms || []).map(function (f) { return f.id; }); }
+  /** a draft counts only when it was derived from the current built-in catalogue: its «base» (the built-in/published
+      version it was made from) is at least the built-in version, or it has a base and still holds every built-in form.
+      An older draft (no base, or made from an older catalogue) would hide forms added since (e.g. shift-eval), so it is
+      ignored and moved once, untouched, to «aluma-schema-v1-old». */
+  function fresh(c, e) {
+    if (!c || c.base == null) return false;
+    if (!e) return true;
+    if ((+c.base || 0) >= ver(e)) return true;
+    var have = ids(c);
+    return ids(e).every(function (id) { return have.indexOf(id) >= 0; });
+  }
+  function shelve(c) {
+    try {
+      var ls = window.localStorage, raw = ls.getItem(CACHE), k = ls.getItem(OLD) === null || ls.getItem(OLD) === raw ? OLD : OLD + "-" + Date.now();
+      ls.setItem(k, raw);
+      if (ls.getItem(k) === raw) ls.removeItem(CACHE);
+    } catch (e) { }
+  }
+  /** a copy other than the built-in one counts only with a valid owner signature (admin-guard.js, ECDSA P-256) */
+  function signed(s) { return !!(s && typeof KodnoAdmin !== "undefined" && KodnoAdmin.verify(s)); }
+  var mem = null; // the draft the unlocked owner saved in this page while its signature is being made
   function pick() {
-    var e = embedded(), p = published(), c = cached(), best = { s: e, src: "builtin" };
+    var e = embedded(), p = published(), c = mem || cached(), best = { s: e, src: "builtin" };
+    if (c && c !== mem && (!signed(c) || !fresh(c, e))) { shelve(c); c = null; }
+    if (p && !signed(p)) p = null; // an unsigned / tampered forms.json stays in its cache, unused
     if (p && ver(p) >= ver(best.s)) best = { s: p, src: "published" };
     if (c && (ver(c) > ver(best.s) || (ver(c) === ver(best.s) && best.src === "published"))) best = { s: c, src: "draft" };
     return best;
@@ -1861,7 +2007,25 @@ var KodnoSchema = (function () {
   /** the schema in force */
   function current() { return pick().s; }
   function source() { return pick().src; }
-  function keep(s) { try { window.localStorage.setItem(CACHE, JSON.stringify(s)); return true; } catch (e) { return false; } }
+  /** save the owner's draft, signed. Needs the owner key unlocked (KodnoAdmin); otherwise returns false and saves nothing.
+      Stamps «base» (the built-in/published version it derives from) and «builtinSig». Returns a Promise (truthy) that
+      resolves true once the signed copy is in localStorage; until then the page already uses it (mem). */
+  function keep(s) {
+    if (typeof KodnoAdmin === "undefined" || !KodnoAdmin.unlocked()) return false;
+    var d;
+    try {
+      d = JSON.parse(JSON.stringify(s)); delete d.ksig;
+      var e = embedded(), p = published();
+      if (d.base == null) d.base = Math.max(ver(e), signed(p) ? ver(p) : 0, 0);
+      d.builtinSig = ver(e);
+    } catch (x) { return false; }
+    mem = d;
+    return KodnoAdmin.sign(d).then(function (sd) {
+      try { window.localStorage.setItem(CACHE, JSON.stringify(sd)); } catch (x) { return false; }
+      if (mem === d) mem = null;
+      return true;
+    }, function () { if (mem === d) mem = null; return false; });
+  }
   function keepPublished(s) {
     if (!valid(s)) return false;
     try { window.localStorage.setItem(PUB, JSON.stringify(s)); return window.localStorage.getItem(PUB) !== null; } catch (e) { return false; }
@@ -1924,7 +2088,7 @@ var KodnoSchema = (function () {
     var s = current(); if (!s) return null;
     return s.forms.map(function (f) { return runtime(f, numFn); });
   }
-  return { current: current, source: source, embedded: embedded, cached: cached, published: published, keep: keep, keepPublished: keepPublished, refresh: refresh, valid: valid, forms: forms, prop: prop, runtime: runtime, CACHE: CACHE, PUB: PUB, REMOTE: REMOTE };
+  return { current: current, source: source, embedded: embedded, cached: cached, published: published, keep: keep, keepPublished: keepPublished, refresh: refresh, valid: valid, forms: forms, prop: prop, runtime: runtime, CACHE: CACHE, PUB: PUB, OLD: OLD, signed: signed, REMOTE: REMOTE };
 })();
 
 /* Look & feel (doc.theme): palette, radius, density, shadow. Pure data → CSS variables; a missing theme changes nothing. */
@@ -3248,6 +3412,23 @@ var KodnoPublish = (function () {
       catch (e) { return { status: -1 }; }
     });
   }
+  /** owner rule 2026-12-31: NO data entered by users ever goes to GitHub (or any server). Only the catalogue (form
+      structure, PDF/report settings, the owner's own settings) is published; anything that looks like record data
+      (form records, supervisor lists d.sv, photos, history, localStorage aluma-* keys) is stripped here, and a body that
+      still names a record store is refused. User data moves between people only as report text, PDF and Excel files. */
+  var DENY_TOP = /^(aluma-|kodno-)|^(sv|d|data|records|rec|hist|history|photos|ph|people|saved|drafts|ksig)$/;
+  var DENY_FORM = /^(sv|d|data|records|rec|hist|history|photos|ph|saved|drafts)$/;
+  function catalogueOnly(doc) {
+    var o = {};
+    Object.keys(doc).forEach(function (k) { if (!DENY_TOP.test(k)) o[k] = doc[k]; });
+    o.forms = (doc.forms || []).map(function (f) {
+      var g = {}; Object.keys(f).forEach(function (k) { if (!DENY_FORM.test(k)) g[k] = f[k]; });
+      if (g.props && typeof g.props === "object") { var pp = {}; Object.keys(g.props).forEach(function (k) { if (!DENY_FORM.test(k) && k !== "people") pp[k] = g.props[k]; }); g.props = pp; }
+      return g;
+    });
+    return o;
+  }
+  function hasRecords(text) { return /aluma-(web|hist|insp|rec)/.test(text); }
   /** publish the catalogue in force on this device (the studio's saved edits). → Promise<{ok, version?, msg}> */
   function publish(tries) {
     if (typeof KODNO_NO_STUDIO !== "undefined" && KODNO_NO_STUDIO) return Promise.resolve({ ok: false, msg: "این نسخه اجازهٔ انتشار ندارد." });
@@ -3257,10 +3438,15 @@ var KodnoPublish = (function () {
     tries = tries || 0;
     return remote().then(function (rm) {
       if (rm.status !== 200 && rm.status !== 404) return { ok: false, msg: why(rm.status === -1 ? 500 : rm.status) };
-      var doc = JSON.parse(JSON.stringify(cur));
+      var doc = catalogueOnly(JSON.parse(JSON.stringify(cur)));
       doc.version = Math.max(+doc.version || 0, rm.doc ? +rm.doc.version || 0 : 0) + 1;
       doc.updated = new Date().toISOString();
-      var body = { message: "Kodno: publish forms v" + doc.version, content: b64enc(JSON.stringify(doc, null, 1) + "\n") };
+      if (typeof KodnoAdmin === "undefined" || !KodnoAdmin.unlocked()) return { ok: false, msg: "انتشار فقط با رمز مالک ممکن است." };
+      // every phone uses forms.json only when it carries the owner's signature (admin-guard.js)
+      return KodnoAdmin.sign(doc).then(function (sd) { doc = sd;
+      var text = JSON.stringify(doc, null, 1) + "\n";
+      if (hasRecords(text)) return { ok: false, msg: "در فرم‌ها دادهٔ ثبت‌شده پیدا شد؛ منتشر نشد (دادهٔ کاربران هرگز به اینترنت نمی‌رود)." };
+      var body = { message: "Kodno: publish forms v" + doc.version, content: b64enc(text) };
       if (rm.sha) body.sha = rm.sha;
       return api("PUT", body).then(function (r) {
         if (r.status === 200 || r.status === 201) {
@@ -3270,6 +3456,7 @@ var KodnoPublish = (function () {
         if ((r.status === 409 || r.status === 422) && tries < 1) return publish(tries + 1);
         return { ok: false, msg: why(r.status) };
       });
+      });
     });
   }
   /** line for the home screen of both editions: which catalogue is in force */
@@ -3277,10 +3464,11 @@ var KodnoPublish = (function () {
     var s = KodnoSchema.current() || {}, src = KodnoSchema.source(), v = faNum(+s.version || 0), d = dateText(s.updated);
     // the built-in catalogue is in force: either nothing was fetched yet, or the fetched published one is older (2026-12-30)
     var pub = src === "builtin" && KodnoSchema.published ? KodnoSchema.published() : null;
+    if (pub && KodnoSchema.signed && !KodnoSchema.signed(pub)) pub = null; // an unsigned forms.json (e.g. the old v1) is not used at all
     var t = src === "published" ? "نسخهٔ منتشرشدهٔ فرم‌ها: " + v + (d ? " — " + d : "")
       : src === "draft" ? "نسخهٔ فرم‌ها: " + v + (d ? " — " + d : "") + " (ویرایش‌های مدیر روی همین دستگاه)"
       : pub ? "نسخهٔ فرم‌ها: " + v + " (نسخهٔ داخلی همین برنامه؛ تازه‌تر از نسخهٔ منتشرشدهٔ اینترنت، " + faNum(+pub.version || 0) + ")"
-      : "نسخهٔ فرم‌ها: " + v + " (نسخهٔ داخلی؛ هنوز نسخهٔ منتشرشده از اینترنت گرفته نشده)";
+      : "نسخهٔ فرم‌ها: " + v + " (نسخهٔ داخلی؛ نسخهٔ منتشرشدهٔ امضاشده از اینترنت نیست)";
     return '<p class="x-ver" data-forms-ver style="text-align:center;margin:4px 0 8px;font-size:13px;opacity:.75">' + esc(t) + "</p>";
   }
   var CSS = ".kp-card{margin:0 auto 14px;max-width:900px;padding:12px 14px;border-radius:14px;background:rgba(16,185,129,.08);border:1px solid rgba(16,185,129,.35);font-size:14px;line-height:1.8;direction:rtl}" +
@@ -3326,6 +3514,10 @@ var KodnoPublish = (function () {
     function msg(t, cls) { var m = el.querySelector("[data-kp-msg]"); if (m) { m.textContent = t; m.className = "kp-msg" + (cls ? " " + cls : ""); } }
     el.addEventListener("click", function (ev) {
       var b = ev.target.closest && ev.target.closest("button"); if (!b || !el.contains(b)) return;
+      // the token and «انتشار برای همه» change what every phone gets: owner password first (admin-guard.js)
+      if ((b.hasAttribute("data-kp-save") || b.hasAttribute("data-kp-clear") || b.hasAttribute("data-kp-publish")) && typeof KodnoAdmin !== "undefined" && !KodnoAdmin.unlocked()) {
+        KodnoAdmin.need(function () { b.click(); }); return;
+      }
       if (b.hasAttribute("data-kp-save")) {
         var v = el.querySelector("[data-kp-token]").value;
         if (setToken(v)) draw("توکن ذخیره شد. حالا «انتشار برای همه» را بزنید.", "is-ok");
@@ -3342,7 +3534,7 @@ var KodnoPublish = (function () {
     });
     draw("", "");
   }
-  return { mount: mount, publish: publish, homeLine: homeLine, hasToken: hasToken, setToken: setToken, clearToken: clearToken, _native: nativeDone, CSS: CSS, API: API, dateText: dateText };
+  return { catalogueOnly: catalogueOnly, mount: mount, publish: publish, homeLine: homeLine, hasToken: hasToken, setToken: setToken, clearToken: clearToken, _native: nativeDone, CSS: CSS, API: API, dateText: dateText };
 })();
 
 </script>
@@ -3856,7 +4048,8 @@ var KodnoAssistUI = (function () {
   var ov = null, fid = null, prop = null, logo = null, busy = false;
   function open(formId) {
     if (NO) return;
-    if (window.KodnoAdmin && !KodnoAdmin.ok()) return;
+    if (typeof KodnoAdmin === "undefined") return;
+    if (!KodnoAdmin.unlocked()) { KodnoAdmin.need(function () { open(formId); }); return; } // the owner password, also for AI providers
     css(); close();
     fid = formId || ctxForm() || null; prop = null; logo = null;
     ov = document.createElement("div"); ov.className = "ai-ov"; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-label", "دستیار تغییر");
@@ -4036,10 +4229,11 @@ var KodnoAssistUI = (function () {
       var u = undoStack(); u.push({ at: new Date().toISOString(), text: text, before: before }); while (u.length > 10) u.shift();
       while (!ls(UNDO, JSON.stringify(u)) && u.length > 1) u.shift();
     }
-    if (!KodnoSchema.keep(nd)) return false;
+    var kept = KodnoSchema.keep(nd); // signed with the owner key; false when it is locked
+    if (!kept) return false;
     try { sessionStorage.setItem(DONE, JSON.stringify({ text: text, lines: lines, undo: !!isUndo })); } catch (e) {}
     try { if (window.kodnoFlushForm) kodnoFlushForm(); } catch (e) {}
-    setTimeout(function () { location.reload(); }, 30);
+    Promise.resolve(kept).then(function () { setTimeout(function () { location.reload(); }, 30); });
     return true;
   }
   function apply() {
@@ -4050,6 +4244,8 @@ var KodnoAssistUI = (function () {
     [].forEach.call(ov.querySelectorAll("button"), function (b) { b.disabled = true; });
   }
   function undo() {
+    if (typeof KodnoAdmin === "undefined") return;
+    if (!KodnoAdmin.unlocked()) { KodnoAdmin.need(undo); return; } // undo changes the forms too: owner password
     var u = undoStack(), last = u.pop(); if (!last) return;
     if (window.kodnoStudioDirty && kodnoStudioDirty()) { msg("در ویرایشگر تغییر ذخیره‌نشده دارید. اول «ذخیره» را بزنید.", "bad"); return; }
     if (!confirm("آخرین تغییر دستیار («" + last.text + "») برگردانده شود؟")) return;
@@ -4888,7 +5084,7 @@ var KodnoEval = (function () {
         if (!okc) { say("در تاریخ مبنا هر شیفت باید نوبت جدا داشته باشد (یکی صبح، یکی عصر، یکی شب، یکی استراحت).", "bad"); return; }
         Object.keys(C.roster).forEach(function (k) { C.roster[k] = C.roster[k].filter(function (x) { return S(x.n); }); if (!C.roster[k].length) delete C.roster[k]; });
         var doc = clone(KodnoSchema.current()), f = schemaForm(doc); f.props = normCfg(C); doc.version = (+doc.version || 0) + 1; doc.updated = new Date().toISOString();
-        if (!KodnoSchema.keep(doc)) { say("ذخیره نشد (حافظهٔ گوشی پر است).", "bad"); return; }
+        if (!KodnoSchema.keep(doc)) { say("ذخیره نشد: رمز مالک لازم است (صفحه را دوباره باز کنید و رمز را بزنید).", "bad"); return; }
         C = normCfg(f.props); saved = JSON.stringify(C); draw("ذخیره شد. برای رسیدن به همه، «انتشار برای همه» را بزنید.", "ok"); return;
       } else return;
       draw();
@@ -5465,7 +5661,8 @@ function pdfPhotoPanel(cx, groups, cw, maxH) {
   if (!total) return;
   var card = pdfCard(cx, "<b>پیوست تصاویر</b><em>" + fa(total) + " تصویر</em>", "x-phpanel");
   var sw = Math.floor((cw - 2 - 28 - 14) / 2) - 18;
-  var tries = [maxH, Math.round(maxH * 0.8), Math.max(150, Math.round(maxH * 0.6)), Math.max(120, Math.round(maxH * 0.45))];
+  /* owner 2026-12-31: photos start on their own page, so a row is only tried a little smaller (85 %) before the next page */
+  var tries = [maxH, Math.round(maxH * 0.85)];
   groups.forEach(function (g) {
     for (var i = 0; i < g.items.length; i += 2) {
       var pair = g.items.slice(i, i + 2), node = null;
@@ -5552,8 +5749,12 @@ function pdfFitSrc(im, w, h) {
   } catch (e) { return ""; }
 }
 /* one A4 page → JPEG bytes (see pdfFoImgOk for how the photos get onto the page) */
+/* WebKit (iPhone/iPad Safari, every iOS browser, Mac Safari) passes the small probe but paints full-size camera photos
+   inside the SVG page blank (owner 2026-12-31: «عکس‌ها در PDF درست نشان داده نمی‌شوند»): there the photos are always
+   drawn straight onto the canvas into their frames */
+function pdfWebKit() { var u = (navigator && navigator.userAgent) || ""; return /AppleWebKit/.test(u) && !/Chrome\/|Chromium\//.test(u); }
 function rasterPage(pg, W, H, CSS) {
-  return pdfFoImgOk().then(function (inline) { return rasterPage2(pg, W, H, CSS, inline); });
+  return pdfFoImgOk().then(function (inline) { return rasterPage2(pg, W, H, CSS, inline && !pdfWebKit()); });
 }
 function rasterPage2(pg, W, H, CSS, inline) {
   return new Promise(function (res, rej) {
@@ -5602,15 +5803,49 @@ function rasterPage2(pg, W, H, CSS, inline) {
 }
 /* photo store helpers: a camera file → downscaled JPEG data URL (max 1600 px long side, q 0.82) + its Blob */
 function dataBlob(u) { var bin = atob(u.split(",")[1]), a = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) a[i] = bin.charCodeAt(i); return new Blob([a], { type: "image/jpeg" }); }
+/* EXIF orientation (1–8) of a JPEG, from its first bytes; 1 when absent (owner 2026-12-31: photos upright in the report) */
+function exifOrient(buf) {
+  try {
+    var v = new DataView(buf), n = v.byteLength, o = 2;
+    if (n < 4 || v.getUint16(0) !== 0xFFD8) return 1;
+    while (o + 4 <= n) {
+      var mk = v.getUint16(o), len = v.getUint16(o + 2);
+      if (mk === 0xFFE1 && v.getUint32(o + 4) === 0x45786966) {
+        var t = o + 10, le = v.getUint16(t) === 0x4949, ifd = t + v.getUint32(t + 4, le), cnt = v.getUint16(ifd, le);
+        for (var i = 0; i < cnt; i++) { var e = ifd + 2 + i * 12; if (e + 10 > n) break; if (v.getUint16(e, le) === 0x0112) { var r = v.getUint16(e + 8, le); return r >= 1 && r <= 8 ? r : 1; } }
+        return 1;
+      }
+      if ((mk & 0xFF00) !== 0xFF00 || mk === 0xFFDA) break;
+      o += 2 + len;
+    }
+  } catch (e) { }
+  return 1;
+}
+/* browsers that apply EXIF orientation to <img> and canvas by themselves (Chrome 81+, Safari 13.1+, Android WebView 81+) */
+function exifAuto() { try { return !!(window.CSS && CSS.supports && CSS.supports("image-orientation", "from-image")); } catch (e) { return false; } }
 function shrinkPhoto(file) {
-  return new Promise(function (res, rej) {
+  var orient = (file && file.slice && file.arrayBuffer && !exifAuto() ? file.slice(0, 131072).arrayBuffer().then(exifOrient, function () { return 1; }) : Promise.resolve(1));
+  return orient.then(function (ori) { return new Promise(function (res, rej) {
     var bu = null;
     function draw(im) {
       var w = im.naturalWidth, h = im.naturalHeight; if (bu) { URL.revokeObjectURL(bu); bu = null; }
       if (!w || !h) return rej();
-      var s = Math.min(1, 1600 / Math.max(w, h)), c = document.createElement("canvas"), u = "";
-      c.width = Math.max(1, Math.round(w * s)); c.height = Math.max(1, Math.round(h * s));
-      try { c.getContext("2d").drawImage(im, 0, 0, c.width, c.height); u = c.toDataURL("image/jpeg", 0.82); } catch (e) {}
+      /* aspect kept; never cropped; an older WebView that ignores EXIF gets the rotation drawn here */
+      var s = Math.min(1, 1600 / Math.max(w, h)), c = document.createElement("canvas"), u = "", W = Math.max(1, Math.round(w * s)), Hh = Math.max(1, Math.round(h * s)), sw = ori >= 5;
+      c.width = sw ? Hh : W; c.height = sw ? W : Hh;
+      try {
+        var g = c.getContext("2d");
+        switch (ori) {
+          case 2: g.transform(-1, 0, 0, 1, W, 0); break;
+          case 3: g.transform(-1, 0, 0, -1, W, Hh); break;
+          case 4: g.transform(1, 0, 0, -1, 0, Hh); break;
+          case 5: g.transform(0, 1, 1, 0, 0, 0); break;
+          case 6: g.transform(0, 1, -1, 0, Hh, 0); break;
+          case 7: g.transform(0, -1, -1, 0, Hh, W); break;
+          case 8: g.transform(0, -1, 1, 0, 0, W); break;
+        }
+        g.drawImage(im, 0, 0, W, Hh); u = c.toDataURL("image/jpeg", 0.82);
+      } catch (e) {}
       c.width = c.height = 0;
       if (u.indexOf("data:image/jpeg") !== 0) return rej();
       try { res({ url: u, blob: dataBlob(u) }); } catch (e) { rej(); }
@@ -5619,7 +5854,7 @@ function shrinkPhoto(file) {
     function viaReader() { try { var r = new FileReader(); r.onload = function () { load(r.result, function () { rej(); }); }; r.onerror = function () { rej(); }; r.readAsDataURL(file); } catch (e) { rej(); } }
     try { bu = URL.createObjectURL(file); } catch (e) { bu = null; }
     if (bu) load(bu, function () { try { URL.revokeObjectURL(bu); } catch (e) {} bu = null; viaReader(); }); else viaReader();
-  });
+  }); });
 }
 
 function Ltr(v) { return '<span class="x-ltr" dir="ltr">' + esc(v == null || v === "" ? "—" : v) + "</span>"; }
@@ -5768,7 +6003,7 @@ function buildPdfPages0(doc, opt) {
     (doc.stats && doc.stats.length ? '<div class="x-pstats" style="grid-template-columns:repeat(' + doc.stats.length + ',1fr)">' + doc.stats.map(function (x) { return "<div><span>" + x[0] + "</span><b>" + x[1] + "</b></div>"; }).join("") + "</div>" : "")));
   [].forEach.call(band.querySelectorAll(".x-plogo"), function (el) { el._phim = doc._logo.im; });
   var cx = { place: place, mk: mk, page: page, over: over, fresh: function () { return fresh; }, npages: function () { return pages.length; } };
-  (doc.blocks || []).forEach(function (b) {
+  pdfSectionOrder(doc.blocks || []).forEach(function (b) {
     if (b.newPage) {
       if (b.soft && (opt.measure || gz())) return; // soft break: only in the page-by-page layout
       if (b.soft) { if (!fresh && roomLeft() < 0.35) page(); return; } // a soft break never leaves a page more than ~⅓ empty
@@ -5785,6 +6020,23 @@ function buildPdfPages0(doc, opt) {
   measureEnd();
   pages.forEach(function (pg, i) { pg.lastChild.innerHTML = "<span>صفحه " + fa(i + 1) + " از " + fa(pages.length) + "</span><span>" + PSIG + "</span>"; });
   return { host: host, pages: pages, W: W, H: H, CSS: CSS, hOver: hOver, heights: heights };
+}
+/* owner 2026-12-31, every report PDF: 1 — the data (from page 1, over as many pages as it needs), 2 — the charts starting
+   on a NEW page, 3 — the photos starting on a NEW page. Only the sections the report has (no charts → no chart page).
+   A block is a chart when it is lazy (drawn to the page size), marked chart, or an inline chart (x-cchart / x-evch);
+   photos are phgroups. Soft breaks left at the end of the data are dropped; the order inside each section is kept. */
+function pdfSectionOrder(blocks) {
+  var data = [], charts = [], photos = [];
+  blocks.forEach(function (b) {
+    if (b.phgroups) photos.push(b);
+    else if (b.lazy || b.chart || (b.html && /x-cchart|x-evch/.test(b.html) && !b.table)) charts.push(b);
+    else data.push(b);
+  });
+  while (data.length && data[data.length - 1].newPage && data[data.length - 1].soft) data.pop();
+  var out = data.slice();
+  if (charts.length) out = out.concat([{ newPage: true }], charts.filter(function (b) { return !b.newPage; }));
+  if (photos.length) out = out.concat([{ newPage: true }], photos);
+  return out;
 }
 /* canvas scale: at most 2, and at most 4096 px on either side (iPhone Safari's canvas limit); one page at a time */
 function pdfScale(W, H) { return Math.min(3, 4096 / W, 4096 / H); } // ~290 dpi on A4: sharp text
@@ -7046,7 +7298,7 @@ function mountStd(def, root) {
         });
         if (anaRows || specs.length) {
           doc.blocks.push({ newPage: true, soft: true });
-          doc.blocks.push({ html: sec(secN, "تحلیل آماری و نمودار مقادیر", fa(pots.length) + " دیگ") + (anaRows ? '<table class="x-pan"><thead><tr><th>شاخص</th><th>تعداد</th><th>میانگین</th><th>میانه</th><th>انحراف معیار</th><th>کمینه (دیگ)</th><th>بیشینه (دیگ)</th><th>نرمال / هشدار / بحرانی</th><th>در محدوده نرمال</th></tr></thead><tbody>' + anaRows + "</tbody></table>" : "") });
+          doc.blocks.push({ chart: true, html: sec(secN, "تحلیل آماری و نمودار مقادیر", fa(pots.length) + " دیگ") + (anaRows ? '<table class="x-pan"><thead><tr><th>شاخص</th><th>تعداد</th><th>میانگین</th><th>میانه</th><th>انحراف معیار</th><th>کمینه (دیگ)</th><th>بیشینه (دیگ)</th><th>نرمال / هشدار / بحرانی</th><th>در محدوده نرمال</th></tr></thead><tbody>' + anaRows + "</tbody></table>" : "") });
           var anaH = anaRows ? 40 + 26 * anaCols.length : 0;
           specs.forEach(function (sp) {
             doc.blocks.push({ lazy: function (w, bh) { var hh = Math.floor((bh - 92 - anaH) / specs.length) - 98; sp.W = w - 26; sp.H = Math.max(specs.length >= 3 ? 130 : 200, Math.min(specs.length === 1 ? 440 : 340, hh)); return chartBars(sp); } });
@@ -9990,7 +10242,8 @@ function mountPotLog(def, root) {
     var h = H(), d = function (v) { return esc(v || "—"); }, ps = photoList();
     var tags = function (r) { var n = numsOf(r, ps); return n.length ? n.map(function (k) { return '<span class="x-phtag">تصویر ' + fa(k) + "</span>"; }).join("") : "—"; };
     var note = function (t) { return t ? esc(t).replace(/\n/g, "<br />") : "—"; };
-    var item = function (p) { return { img: imgs[p.id], n: p.n, cap: WORD + " — دیگ " + Ltr(p.pot) + (AIR ? " ، " + Ltr(p.part) + (partText(p.part, p.r) ? " " + esc(partText(p.part, p.r)) : "") : ""), desc: S.phc[p.id] || "" }; };
+    /* caption: pot number, part (هواسوزی) and the report date (owner 2026-12-31) */
+    var item = function (p) { return { img: imgs[p.id], n: p.n, cap: WORD + " — دیگ " + Ltr(p.pot) + (AIR ? " ، بخش " + Ltr(p.part) + (partText(p.part, p.r) ? " " + esc(partText(p.part, p.r)) : "") : "") + " ، تاریخ " + fa(d(h["h-date"])), desc: S.phc[p.id] || "" }; };
     var doc = { kicker: def.title, title: TITLE, runInfo: fa(d(h["h-date"])) + " · شیفت " + Ltr(h["h-shift"]) + " · " + d(h["h-turn"]),
       info: [["ثبت‌کننده", d(h["h-name"])], ["تاریخ", fa(d(h["h-date"]))], ["شیفت", Ltr(h["h-shift"])], ["نوبت کار", d(h["h-turn"])], ["سالن", Ltr(h["h-hall"])], ["سکشن", Ltr(h["h-sec"])]], stats: [], blocks: [] };
     if (AIR) {
@@ -11594,7 +11847,7 @@ function mountCtrlPots(def, root) {
     w.insertBefore(backbar({ title: "مدیریت فرم‌های صفحهٔ اول" }), sty);
     cur = { def: null, api: null };
     var sc = KodnoSchema.current(), pub = document.createElement("div"); w.insertBefore(pub, holder);
-    var sh = KodnoStudioUI.mountHome(holder, sc, FORMS.map(function (f) { return { id: f.id, title: f.title }; }), { onSave: function (doc) { doc.version = (+doc.version || 0) + 1; doc.updated = new Date().toISOString(); KodnoSchema.keep(doc); } });
+    var sh = KodnoStudioUI.mountHome(holder, sc, FORMS.map(function (f) { return { id: f.id, title: f.title }; }), { onSave: ownerKeep });
     if (window.KodnoPublish) KodnoPublish.mount(pub, { isDirty: function () { return !!(sh && sh.isDirty && sh.isDirty()); } });
     window.kodnoStudioDirty = function () { return !!(sh && sh.isDirty && sh.isDirty()); };
     document.title = "مدیریت فرم‌ها";
@@ -11665,11 +11918,16 @@ function mountCtrlPots(def, root) {
     cur = { def: null, api: null };
     if (!f || !(f.fields || (f.kind === "table" && f.cols) || (f.kind === "grid" && f.rows))) { holder.textContent = "این فرم هنوز در استودیو قابل ویرایش نیست."; return; }
     var pub = document.createElement("div"); w.insertBefore(pub, holder);
-    var ed = KodnoStudioUI.mount(holder, sc, id, { onSave: function (doc) { doc.version = (+doc.version || 0) + 1; doc.updated = new Date().toISOString(); KodnoSchema.keep(doc); } });
+    var ed = KodnoStudioUI.mount(holder, sc, id, { onSave: ownerKeep });
     if (window.KodnoPublish) KodnoPublish.mount(pub, { isDirty: function () { return !!(ed && ed.isDirty && ed.isDirty()); } });
     window.kodnoStudioDirty = function () { return !!(ed && ed.isDirty && ed.isDirty()); };
     document.title = "ویرایش فرم";
     window.scrollTo(0, 0);
+  }
+  /* studio saves: signed with the owner key (admin-guard.js); asks the owner password again when the page was reloaded */
+  function ownerKeep(doc) {
+    doc.version = (+doc.version || 0) + 1; doc.updated = new Date().toISOString();
+    if (!KodnoSchema.keep(doc)) KodnoAdmin.need(function () { KodnoSchema.keep(doc); });
   }
   function route() {
     unmount();
