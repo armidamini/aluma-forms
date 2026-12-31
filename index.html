@@ -5376,6 +5376,11 @@ function pdfCss(W, H) {
     PDF_PH_CSS + PDF_CHART_CSS +
     /* the page's own table rules (font shorthand, paddings) apply while measuring but not inside the SVG raster: pin them */
     '.x-pg table,.x-pg th,.x-pg td,.x-pg thead th,.x-pg tbody th{font-family:"VazirPDF",Tahoma,sans-serif;line-height:1.55;font-variant-numeric:normal;letter-spacing:0;white-space:nowrap}.x-pg td.t{white-space:normal}.x-pg thead th{white-space:normal;line-height:1.35}' +
+    /* owner 2026-12-31: a whole section (up to 43 pots) on ONE A4 page: compact rows, text >= 7 pt (9.4 px) */
+    '.x-pg .x-ptab.kc1{font-size:10.4px}.x-pg .x-ptab.kc1 th{font-size:10px;padding:2px 2px;line-height:1.2}.x-pg .x-ptab.kc1 td{padding:0 3px;line-height:1.3}.x-pg .x-ptab.kc1 .x-hb{height:8px}' +
+    '.x-pg .x-ptab.kc2{font-size:9.8px}.x-pg .x-ptab.kc2 th{font-size:9.6px;padding:1px 2px;line-height:1.15}.x-pg .x-ptab.kc2 td{padding:0 2px;line-height:1.18}.x-pg .x-ptab.kc2 .x-hb{height:7px}.x-pg .x-ptab.kc2 .x-hb b{top:1px;bottom:1px}' +
+    '.x-pg .x-ptab.kc3{font-size:9.4px}.x-pg .x-ptab.kc3 th{font-size:9.4px;padding:1px 2px;line-height:1.1}.x-pg .x-ptab.kc3 td{padding:0 2px;line-height:1.08}.x-pg .x-ptab.kc3 .x-hb{height:6px}.x-pg .x-ptab.kc3 .x-hb b{top:1px;bottom:1px}' +
+    '.x-pg .x-ptab.kc1 td.n,.x-pg .x-ptab.kc2 td.n,.x-pg .x-ptab.kc3 td.n{width:22px}.x-pg .x-ptab.kc1 td.hbc,.x-pg .x-ptab.kc2 td.hbc,.x-pg .x-ptab.kc3 td.hbc{padding-top:0!important;padding-bottom:0!important}' +
     '.x-pg .x-ptab.k2 th,.x-pg .x-ptab.k2 td{line-height:1.4}.x-pg .x-ptab.k3 th,.x-pg .x-ptab.k3 td{line-height:1.32}.x-pg .x-ptab.k4 th,.x-pg .x-ptab.k4 td{line-height:1.25}.x-pg .x-ptab.k5 th,.x-pg .x-ptab.k5 td{line-height:1.18}';
 }
 /* ── PDF charts: inline SVG drawn from this report's own values only (no history in an offline file).
@@ -5959,13 +5964,15 @@ function buildPdfPages0(doc, opt) {
         while (b.length < a.length) b.push('<tr class="x-pad">' + t.cols.map(function () { return "<td>&nbsp;</td>"; }).join("") + "</tr>");
         return mk((t.lead || "") + '<div class="x-p2c">' + T1(k, a, " x-fix") + T1(k, b, " x-fix") + "</div>" + (footRows.length ? T1(k, footRows, " x-fix x-pfoot2") : "") + (t.tail || ""));
       };
-      var tryOn = function (cands) { for (var i = 0; i < cands.length; i++) { var w = cands[i](); body.appendChild(w); var ok = !over(); body.removeChild(w); if (ok) return w; } return null; };
+      var tryOn = function (cands) { for (var i = 0; i < cands.length; i++) { var w = cands[i](); if (!w) continue; body.appendChild(w); var ok = !over(); body.removeChild(w); if (ok) return w; } return null; };
       var nr = false; // owner (2026-12-20 14:10): one column per section, never split into two halves
       var cands = [function () { return one(""); }, function () { return one(" k1"); }, function () { return one(" k2"); }];
+      /* a whole section on one page (owner 2026-12-31): compact rows; kc1 shrunk a little (text stays >= 7 pt) fills the page better than kc2 */
+      if (t.onePage) cands.push(function () { return one(" kc1"); }, function () { return zfit(Math.min(1, 0.94 / (gz() || 1)), " kc1"); }, function () { return one(" kc2"); }, function () { return zfit(Math.min(1, 0.97 / (gz() || 1)), " kc2"); }, function () { return one(" kc3"); });
       if (nr) cands.push(function () { return halves(""); }, function () { return halves(" k1"); }, function () { return halves(" k2"); });
       /* no size fits: shrink one compact sheet evenly to the space left (fills the page; no jump to a much smaller type) */
-      var zfit = function (minZ) {
-        var w = nr ? halves(" k2") : one(" k2"); w.classList.add("x-pzoom"); body.appendChild(w);
+      var zfit = function (minZ, k) {
+        var w = nr ? halves(" k2") : one(k || (t.onePage ? " kc3" : " k2")); w.classList.add("x-pzoom"); body.appendChild(w);
         var avail = body.getBoundingClientRect().bottom - w.getBoundingClientRect().top - 6, hh = w.offsetHeight, z = Math.min(1, avail / hh);
         if (z < minZ) { body.removeChild(w); return null; }
         w.style.zoom = (Math.floor(z * 1000) / 1000).toFixed(3);
@@ -7262,7 +7269,7 @@ function mountStd(def, root) {
           });
           foot.forEach(function (r, i) { r.push(i === 0 && mean != null ? { h: '<span class="x-hbl"><i></i>میانگین · <i class="b"></i>محدوده نرمال</span>', c: "hbc" } : ""); });
         });
-        doc.blocks.push({ table: { lead: sec(1, def.title, fa(pots.length) + " دیگ" + (nOff ? " · " + fa(nOff) + " خاموش" : "") + (nWhy ? " · " + fa(nWhy) + " بدون داده" : "")), cols: cols, rows: rows, foot: foot, fit: true, tail: legendHtml(bandCols, hasReq) } });
+        doc.blocks.push({ table: { lead: sec(1, def.title, fa(pots.length) + " دیگ" + (nOff ? " · " + fa(nOff) + " خاموش" : "") + (nWhy ? " · " + fa(nWhy) + " بدون داده" : "")), cols: cols, rows: rows, foot: foot, fit: true, onePage: true, tail: legendHtml(bandCols, hasReq) } });
         /* feeder approval (owner 2026-12-29): every feeder marked «عدم تایید» (red) and every feeder with a note, pot by pot */
         var secN = 2, apR = [], apC = apCount();
         pots.forEach(function (p) { apList(S.rows[p]).forEach(function (x) { apR.push({ p: p, x: x }); }); });
