@@ -1,6 +1,6 @@
 /* forms web app: online → always the newest version from the address (so a change reaches everyone at once);
    offline or a slow network (4 s) → the last copy kept on the phone */
-var C = "aluma-forms-v16", FILES = ["./", "./index.html", "./no-measure.html", "./manifest.webmanifest", "./manifest-nm.webmanifest", "./icon-180.png", "./icon-192.png", "./icon-512.png"];
+var C = "aluma-forms-v17", FILES = ["./", "./index.html", "./no-measure.html", "./manifest.webmanifest", "./manifest-nm.webmanifest", "./icon-180.png", "./icon-192.png", "./icon-512.png"];
 self.addEventListener("install", function (e) { e.waitUntil(caches.open(C).then(function (c) { return c.addAll(FILES.map(function (f) { return new Request(f, { cache: "reload" }); })); }).then(function () { return self.skipWaiting(); })); });
 self.addEventListener("activate", function (e) { e.waitUntil(caches.keys().then(function (ks) { return Promise.all(ks.filter(function (k) { return k !== C; }).map(function (k) { return caches.delete(k); })); }).then(function () { return self.clients.claim(); })); });
 self.addEventListener("fetch", function (e) {

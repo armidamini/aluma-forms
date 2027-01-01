@@ -1501,7 +1501,7 @@ body.x-on-home .vx { bottom: calc(16px + env(safe-area-inset-bottom, 0px)); }
 .fs-std .x-an-h { margin: 0 0 8px; font-weight: 700; font-size: 15px; }
 </style>
 <link rel="manifest" href="manifest-nm.webmanifest" />
-<meta name="theme-color" content="#1e3a5f" />
+<meta name="theme-color" content="#2d2f7a" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-title" content="فرم‌ها بدون اندازه‌گیری" />
@@ -2995,16 +2995,44 @@ if (typeof module !== "undefined") module.exports = KodnoStudioUI;
     try { return new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).arrayBuffer().then(function (b) { return new Uint8Array(b); }, soft); } catch (e) { return Promise.resolve().then(soft); }
   }
   /* ---------- xlsx writer ---------- */
+  /* v17 styled sheets (owner 2026-12-31: «Excel very attractive»): RTL, a title band (merged, bold, navy) above the
+     header row, header bold white on navy, thin borders on every cell, zebra rows, frozen header, A4 print fit to width.
+     Cell values are unchanged (text stays text; a number is written as a number only when its text is already canonical,
+     so the readable-sheet fallback reads back the very same text). The hidden _kodno sheet stays plain. */
+  var XS = { title: 2, head: 3, body: 4, zebra: 5, bodyN: 6, zebraN: 7 };
+  function canonNum(v) { var t = String(v); return /^-?(0|[1-9]\d{0,8})(\.\d*[1-9])?$/.test(t) && String(Number(t)) === t; }
   function sheetXml(rows, o) {
-    o = o || {}; var x = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0"' + (o.rtl ? ' rightToLeft="1"' : "") + "/></sheetViews>";
+    o = o || {}; var styled = !o.hidden && o.head, nc = 1;
+    rows.forEach(function (r) { if (r.length > nc) nc = r.length; });
+    var ttl = styled && o.title ? 1 : 0, hd = (o.head || 0) + ttl;
+    var x = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">' +
+      (styled ? '<sheetPr><pageSetUpPr fitToPage="1"/></sheetPr>' : "") +
+      '<sheetViews><sheetView workbookViewId="0"' + (o.rtl ? ' rightToLeft="1"' : "") + (styled ? ' showGridLines="0"' : "") + ">" +
+      (styled && hd ? '<pane ySplit="' + hd + '" topLeftCell="A' + (hd + 1) + '" activePane="bottomLeft" state="frozen"/><selection pane="bottomLeft" activeCell="A' + (hd + 1) + '" sqref="A' + (hd + 1) + '"/>' : "") +
+      "</sheetView></sheetViews>" + (styled ? '<sheetFormatPr defaultRowHeight="20" customHeight="1"/>' : "");
     if (o.widths) x += "<cols>" + o.widths.map(function (w, i) { return '<col min="' + (i + 1) + '" max="' + (i + 1) + '" width="' + w + '" customWidth="1"/>'; }).join("") + "</cols>";
     x += "<sheetData>";
-    rows.forEach(function (r, i) {
-      x += '<row r="' + (i + 1) + '">';
-      r.forEach(function (v, j) { if (v === "" || v == null) return; x += '<c r="' + colName(j) + (i + 1) + '" t="inlineStr"' + (o.head && i < o.head ? ' s="1"' : "") + "><is><t xml:space=\"preserve\">" + xe(v) + "</t></is></c>"; });
+    if (ttl) {
+      x += '<row r="1" ht="30" customHeight="1">';
+      for (var j = 0; j < nc; j++) x += '<c r="' + colName(j) + '1" s="' + XS.title + '"' + (j ? "/>" : ' t="inlineStr"><is><t xml:space="preserve">' + xe(o.title) + "</t></is></c>");
+      x += "</row>";
+    }
+    rows.forEach(function (r, i0) {
+      var i = i0 + ttl, isH = o.head && i0 < o.head, z = !isH && (i0 - (o.head || 0)) % 2 === 1;
+      x += '<row r="' + (i + 1) + '"' + (styled && isH ? ' ht="24" customHeight="1"' : "") + ">";
+      for (var j = 0; j < (styled ? nc : r.length); j++) {
+        var v = r[j], st = !styled ? (isH ? ' s="1"' : "") : ' s="' + (isH ? XS.head : z ? XS.zebra : XS.body) + '"';
+        if (v === "" || v == null) { if (styled) x += '<c r="' + colName(j) + (i + 1) + '"' + st + "/>"; continue; }
+        if (styled && !isH && canonNum(v)) { x += '<c r="' + colName(j) + (i + 1) + '" s="' + (z ? XS.zebraN : XS.bodyN) + '"><v>' + v + "</v></c>"; continue; }
+        x += '<c r="' + colName(j) + (i + 1) + '" t="inlineStr"' + st + "><is><t xml:space=\"preserve\">" + xe(v) + "</t></is></c>";
+      }
       x += "</row>";
     });
-    return x + "</sheetData></worksheet>";
+    x += "</sheetData>";
+    if (ttl && nc > 1) x += '<mergeCells count="1"><mergeCell ref="A1:' + colName(nc - 1) + '1"/></mergeCells>';
+    if (styled) x += '<printOptions horizontalCentered="1"/><pageMargins left="0.4" right="0.4" top="0.6" bottom="0.6" header="0.3" footer="0.3"/><pageSetup paperSize="9" orientation="portrait" fitToWidth="1" fitToHeight="0"/>' +
+      (ttl ? '<headerFooter><oddFooter>&amp;C&amp;9&amp;P / &amp;N</oddFooter></headerFooter>' : "");
+    return x + "</worksheet>";
   }
   function xlsx(sheets) { /* sheets: [{name, rows, hidden, rtl, head, widths}] */
     var ns = 'xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"', R = 'xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"', H = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
@@ -3013,7 +3041,7 @@ if (typeof module !== "undefined") module.exports = KodnoStudioUI;
       { name: "_rels/.rels", data: H + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>' },
       { name: "xl/workbook.xml", data: H + "<workbook " + ns + " " + R + "><sheets>" + sheets.map(function (s, i) { return '<sheet name="' + xe(s.name) + '" sheetId="' + (i + 1) + '"' + (s.hidden ? ' state="hidden"' : "") + ' r:id="rId' + (i + 1) + '"/>'; }).join("") + "</sheets></workbook>" },
       { name: "xl/_rels/workbook.xml.rels", data: H + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' + sheets.map(function (s, i) { return '<Relationship Id="rId' + (i + 1) + '" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet' + (i + 1) + '.xml"/>'; }).join("") + '<Relationship Id="rId' + (sheets.length + 1) + '" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>' },
-      { name: "xl/styles.xml", data: H + "<styleSheet " + ns + '><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFDDE7F3"/></patternFill></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="2"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>' }
+      { name: "xl/styles.xml", data: H + "<styleSheet " + ns + '><fonts count="4"><font><sz val="11"/><name val="Tahoma"/></font><font><b/><sz val="11"/><name val="Tahoma"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Tahoma"/></font><font><b/><sz val="13"/><color rgb="FFFFFFFF"/><name val="Tahoma"/></font></fonts><fills count="5"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF2D2F7A"/><bgColor indexed="64"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFF3F4F9"/><bgColor indexed="64"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFDDE7F3"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="3"><border><left/><right/><top/><bottom/><diagonal/></border><border><left style="thin"><color rgb="FFC9CCDC"/></left><right style="thin"><color rgb="FFC9CCDC"/></right><top style="thin"><color rgb="FFC9CCDC"/></top><bottom style="thin"><color rgb="FFC9CCDC"/></bottom><diagonal/></border><border><left style="thin"><color rgb="FF2D2F7A"/></left><right style="thin"><color rgb="FF2D2F7A"/></right><top style="thin"><color rgb="FF2D2F7A"/></top><bottom style="medium"><color rgb="FFFBE201"/></bottom><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="8"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="4" borderId="0" xfId="0" applyFont="1" applyFill="1"/><xf numFmtId="0" fontId="3" fillId="2" borderId="2" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="right" vertical="center" wrapText="1" readingOrder="2" indent="1"/></xf><xf numFmtId="0" fontId="2" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1" readingOrder="2"/></xf><xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment horizontal="right" vertical="center" wrapText="1" readingOrder="2" indent="1"/></xf><xf numFmtId="0" fontId="0" fillId="3" borderId="1" xfId="0" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="right" vertical="center" wrapText="1" readingOrder="2" indent="1"/></xf><xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1" readingOrder="2"/></xf><xf numFmtId="0" fontId="0" fillId="3" borderId="1" xfId="0" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1" readingOrder="2"/></xf></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>' }
     ];
     sheets.forEach(function (s, i) { files.push({ name: "xl/worksheets/sheet" + (i + 1) + ".xml", data: sheetXml(s.rows, s) }); });
     return zip(files);
@@ -3054,15 +3082,16 @@ if (typeof module !== "undefined") module.exports = KodnoStudioUI;
     var forms = localForms().filter(function (f) { return ids.indexOf(f.id) >= 0; });
     if (!forms.length) return null;
     var sheets = [], used = {}, kod = kodRows(forms, meta);
+    var band = function (t) { return [t, meta.date ? "تاریخ: " + meta.date : "", meta.shift ? "شیفت: " + meta.shift : "", meta.recorder ? "ثبت‌کننده: " + meta.recorder : ""].filter(Boolean).join("   |   "); };
     forms.forEach(function (f) {
       var obj = JSON.parse(f.raw), rows = [["فیلد", "مقدار"]].concat(flat(obj.h || {}, "", []).map(function (r) { return ["سربرگ: " + r[0], r[1]]; }), flat(obj.d != null ? obj.d : (function () { var c = {}; for (var k in obj) if (k !== "h") c[k] = obj[k]; return c; })(), "", []));
       var nm = f.title.replace(/[\\\/\?\*\[\]:]/g, " ").slice(0, 28), base = nm, i = 2; while (used[nm.toLowerCase()]) nm = base.slice(0, 26) + " " + (i++);
-      used[nm.toLowerCase()] = 1; sheets.push({ name: nm, rows: rows, rtl: true, head: 1, widths: [34, 50] });
+      used[nm.toLowerCase()] = 1; sheets.push({ name: nm, rows: rows, rtl: true, head: 1, widths: [40, 56], title: band(f.title) });
     });
     var bm = null; forms.forEach(function (f) { if (f.id === "bath-metal") bm = f; });
     var pre = [["سکشن", "شیفت تپ", "برگه"]]; [1, 2, 3].forEach(function (s) { pre.push([String(s), SECTION_SHIFT[s], bm ? "داده ارتفاع بت و فلز در برگه «" + bm.title + "»" : "این فرم در فایل نیست"]); });
-    sheets.push({ name: "قبل از تپ", rows: pre.concat([[], ["تاریخ", meta.date, ""], ["شیفت", meta.shift, ""]], bm ? flat(JSON.parse(bm.raw).d || {}, "", []).map(function (r) { return [r[0], r[1], ""]; }) : []), rtl: true, head: 1, widths: [30, 30, 50] });
-    sheets.push({ name: "قواعد شیفت", rows: rules(), rtl: true, head: 1, widths: [24, 70] });
+    sheets.push({ name: "قبل از تپ", title: band("قبل از تپ"), rows: pre.concat([[], ["تاریخ", meta.date, ""], ["شیفت", meta.shift, ""]], bm ? flat(JSON.parse(bm.raw).d || {}, "", []).map(function (r) { return [r[0], r[1], ""]; }) : []), rtl: true, head: 1, widths: [30, 30, 50] });
+    sheets.push({ name: "قواعد شیفت", title: band("قواعد شیفت"), rows: rules(), rtl: true, head: 1, widths: [26, 76] });
     sheets.push({ name: "_kodno", rows: kod, hidden: true });
     return xlsx(sheets);
   }
@@ -3211,7 +3240,8 @@ if (typeof module !== "undefined") module.exports = KodnoStudioUI;
       else sheets.forEach(function (s) { if (s.name === "قبل از تپ") s.rows.forEach(function (r) { if (r && r[0] === "تاریخ") meta.date = r[1] || ""; if (r && r[0] === "شیفت") meta.shift = r[1] || ""; }); });
       var readable = {}; sheets.forEach(function (s) {
         if (s.name === "_kodno" || s.name === "قبل از تپ" || s.name === "قواعد شیفت") return;
-        var hd = s.rows[0] || []; if (String(hd[0] || "").trim() !== "فیلد" || String(hd[1] || "").trim() !== "مقدار") return;
+        var hi = -1; for (var q = 0; q < 4 && q < s.rows.length; q++) { var hq = s.rows[q] || []; if (String(hq[0] || "").trim() === "فیلد" && String(hq[1] || "").trim() === "مقدار") { hi = q; break; } }
+        if (hi < 0) return; if (hi > 0) s.rows = s.rows.slice(hi); /* v17 files: a title band sits above the header */
         var d = formOfSheet(s.name); if (d && !readable[d.id]) readable[d.id] = s;
       });
       var add = function (id, title, obj, src) { if (byId[id]) return; var d = null; allDefs().forEach(function (x) { if (x.id === id) d = x; }); byId[id] = 1; forms.push({ id: id, title: d ? d.title || title : title, key: mainKey(id), obj: obj, src: src, def: d }); };
@@ -5324,6 +5354,226 @@ function mountShiftEval(def, root) { return KodnoEval.mount(def, root); }
 
 </script>
 <script>
+/* Kodno forms — v17 design polish (owner 2026-12-31: «no disorder at all; every page framed, attractive and professional»).
+   One last style layer over every screen (home, all forms, report/list views, studio, settings, supervisor editor,
+   publish / rollback) in the SALCO palette (navy #2d2f7a, grey #7d7d7f, yellow #fbe201): framed cards (clear border,
+   radius, subtle shadow), section headers, one spacing scale, one input height, tap targets >= 44 px.
+   Small DOM touches only (no element removed, ids/listeners kept):
+   - the recorder name + report filters are framed together in one card «مشخصات گزارش» (.k-meta);
+   - every filter field gets a small visible caption from its aria-label (.k-fl);
+   - the owner tools on the home page (studio link, version line, owner assistant) sit in one framed card (.k-admin). */
+(function () {
+  if (typeof document === "undefined") return;
+  var N = "#2d2f7a", NI = "#23265f", G = "#7d7d7f", Y = "#fbe201", L = "#d3d6e4", L2 = "#e4e6ef", BG = "#eef0f5", TINT = "#f5f6fa";
+  var SH = "0 1px 2px rgba(23,25,70,.06),0 4px 14px rgba(23,25,70,.06)";
+  var CSS = [
+    ":root{--k-n:" + N + ";--k-ni:" + NI + ";--k-g:" + G + ";--k-y:" + Y + ";--k-l:" + L + ";--k-l2:" + L2 + ";--k-sh:" + SH + ";--k-r:14px;--k-ri:10px;--k-h:46px;--page-bg:" + BG + "}",
+    "html,body{background:" + BG + "}",
+    /* ── cards: one frame everywhere ── */
+    ".fs-std .x-head,.fs-std .x-panel,.fs-std .x-out,.x-rec,.k-meta,.k-admin,.x-vcard,.fs-hopper .x-card2{border:1px solid " + L + "!important;border-radius:var(--k-r)!important;box-shadow:" + SH + "!important}",
+    ".fs-std .x-head{overflow:hidden}",
+    ".fs-std .x-panel,.fs-std .x-out{background:#fff;padding:16px;gap:14px;border-top-width:1px!important}",
+    ".fs-std .x-emb .x-panel{border:0!important;box-shadow:none!important;padding:0}",
+    /* section header of a card: icon chip + title + thin rule with a short yellow accent */
+    ".fs-std .x-ptitle{position:relative;padding:0 0 10px;margin:0 0 2px;border-bottom:1px solid " + L2 + ";color:" + NI + ";font-weight:600;line-height:1.5}",
+    ".fs-std .x-ptitle:after{content:\"\";position:absolute;right:0;bottom:-1px;width:44px;height:2px;border-radius:2px;background:" + Y + "}",
+    ".fs-std .x-ptitle i{background:" + N + "!important;color:#fff!important;border-radius:10px!important;width:34px!important;height:34px!important}",
+    ".fs-std .x-ptitle i svg{color:#fff;stroke:#fff}",
+    /* ── the date record bar ── */
+    ".x-rec{background:#fff!important;padding:12px 14px!important;gap:10px!important;margin:0!important;display:grid!important;grid-template-columns:1fr auto;align-items:center}",
+    ".x-rec.is-old{background:#fff8e6!important;border-color:#f0c96a!important}",
+    ".x-rec .x-rec__d{grid-column:1 / -1;line-height:1.6}.x-rec .x-rec__d b{color:" + NI + "}",
+    ".x-rec .btn{min-height:44px;width:100%;justify-content:center}",
+    ".x-rec > .btn:only-of-type{grid-column:1 / -1}",
+    /* ── toolbar above a form ── */
+    ".x-backbar{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px!important;align-items:stretch}",
+    ".x-backbar > span{grid-column:1 / -1;order:-1;text-align:right;font-size:13px;color:" + G + ";padding:0 2px;line-height:1.4;overflow-wrap:anywhere}",
+    ".x-backbar > .btn,.x-backbar > a,.x-backbar > label,.x-backbar > button{min-height:44px;display:inline-flex!important;align-items:center;justify-content:center;gap:6px;width:100%;min-width:0;margin:0;white-space:normal!important;text-align:center;line-height:1.3;border-radius:var(--k-ri)!important;border:1px solid " + L + ";background:#fff;padding:6px 10px}",
+    ".x-backbar > a[href=\"#/\"]{background:" + N + "!important;border-color:" + N + "!important;color:#fff!important}",
+    ".x-backbar > .k-last{grid-column:1 / -1}",
+    ".fs-std .x-grid > .k-span{grid-column:1 / -1}",
+    ".k-fl[hidden]{display:none!important}",
+    "@media (min-width:600px){.x-backbar{grid-template-columns:repeat(4,minmax(0,1fr))}.x-backbar > .k-last{grid-column:auto}}",
+    /* ── recorder name + filters framed in one card ── */
+    ".k-meta{display:grid;gap:10px;background:#fff;padding:12px 14px 14px}",
+    ".k-meta__h{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;color:" + NI + ";padding-bottom:8px;border-bottom:1px solid " + L2 + ";position:relative}",
+    ".k-meta__h:before{content:\"\";width:4px;height:16px;border-radius:2px;background:" + N + "}",
+    ".k-meta__h:after{content:\"\";position:absolute;right:0;bottom:-1px;width:44px;height:2px;border-radius:2px;background:" + Y + "}",
+    ".k-meta .x-name{margin:0!important;width:100%}",
+    ".fs-std .k-meta .x-filters,.fs-hopper .k-meta .x-filters{position:static!important;margin:0!important;padding:0!important;border:0!important;background:transparent!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;gap:8px 8px!important;align-items:end!important}",
+    ".x-emb .k-meta{display:none!important}",
+    /* phones: the filters flow in rows of three; a short last row shares the full width (no squeezed, cut words) */
+    "@media (max-width:599px){.k-meta .x-filters{display:flex!important;flex-wrap:wrap}" +
+      ".k-meta .x-filters > *{flex:1 1 calc(33.333% - 8px)!important;min-width:88px!important;grid-column:auto!important}" +
+      ".fs-hopper .k-meta .x-filters > .x-seg,.k-meta .x-filters > .k-fl--wide{flex-basis:100%!important}}",
+    ".k-fl{display:flex;flex-direction:column;gap:3px;min-width:0;height:auto!important}",
+    ".k-fl > .k-fl__t{font-size:12px;line-height:1.35;color:" + G + ";padding:0 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}",
+    ".k-fl > .x-f,.k-fl > select,.k-fl > input{width:100%;min-width:0;margin:0}",
+    ".fs-hopper .x-filters > .k-fl{height:auto}",
+    ".fs-hopper .x-filters > .x-seg{align-self:end}",
+    /* ── fields: one height, one radius, one border, a clear focus ring ── */
+    ".fs-std input.x-f,.fs-std select.x-f,.fs-hopper input.x-f,.fs-hopper select.x-f{min-height:var(--k-h);height:var(--k-h);border-radius:var(--k-ri)!important;border:1px solid " + L + ";background-color:#fff;color:#111827}",
+    ".fs-std .x-field input:not([type=checkbox]):not([type=radio]):not([type=file]),.fs-std .x-field select{min-height:44px;border-radius:var(--k-ri)}",
+    ".fs-std .x-field textarea{border-radius:var(--k-ri)}",
+    ".fs-std input:focus-visible,.fs-std select:focus-visible,.fs-std textarea:focus-visible,.fs-hopper input:focus-visible,.fs-hopper select:focus-visible{outline:none!important;border-color:" + N + "!important;box-shadow:0 0 0 3px rgba(45,47,122,.22)!important}",
+    /* small selects: the arrow has its own room, the value never runs under it */
+    "@media (max-width:599px){.fs-std .x-filters select.x-f,.fs-hopper .x-filters select.x-f{padding:0 8px 0 26px!important;background-position:left 9px center!important;text-overflow:ellipsis}}",
+    /* ── buttons ── */
+    ".fs-std .btn,.fs-hopper .btn{border-radius:var(--k-ri)}",
+    ".fs-std .x-actions .btn,.fs-hopper .x-actions .btn{min-height:46px;border:1px solid " + L + "}",
+    ".fs-std .x-submit{border-radius:12px;min-height:54px;box-shadow:0 6px 18px rgba(45,47,122,.28),inset 0 -3px 0 " + Y + "}",
+    /* ── on-screen tables: navy head, zebra rows, thin lines ── */
+    ".fs-std .x-panel table th,.fs-std .x-out table th{background-color:" + N + ";color:#fff;border-color:rgba(255,255,255,.18)}",
+    ".fs-std .x-panel table tbody tr:nth-child(even) td{background-color:" + TINT + "}",
+    /* tabs and segmented pickers never break a two-word label */
+    ".fs-std .x-tabs button,.fs-std .x-seg b,.fs-hopper .x-seg button{white-space:nowrap}",
+    /* ── home ── */
+    ".x-cat h2{font-size:15px;font-weight:600;color:" + NI + ";margin:12px 0 2px;padding-bottom:6px;border-bottom:1px solid " + L + ";position:relative}",
+    ".x-cat h2:after{content:\"\";position:absolute;right:0;bottom:-1px;width:44px;height:2px;border-radius:2px;background:" + Y + "}",
+    ".x-cat h2::before{background:" + N + "!important}",
+    "a.x-card{border:1px solid " + L + "!important;border-radius:var(--k-r)!important;box-shadow:" + SH + "!important;padding:12px 14px 12px 12px!important;padding-inline-start:16px!important;overflow:hidden}",
+    "a.x-card:before{content:\"\";position:absolute;top:12px;bottom:12px;right:0;width:4px;border-radius:4px 0 0 4px;background:" + N + "}",
+    "a.x-card.x-sr-card:before{background:" + Y + "}",
+    "a.x-card em{flex:none!important;white-space:normal;max-width:34%!important;border-radius:8px!important;font-size:12px;line-height:1.35!important;padding:4px 8px!important;background:" + TINT + "!important;border:1px solid " + L2 + ";color:" + NI + "!important}",
+    "a.x-card.x-sr-card em{background:rgba(255,255,255,.14)!important;border-color:rgba(255,255,255,.2);color:#fff!important}",
+    ".x-vcard{background:#fff!important;border-style:solid!important;padding:14px!important;display:grid!important;grid-template-columns:auto 1fr;gap:10px 12px!important}",
+    ".x-vcard > div:not(.x-vcopy),.x-vcard > label.btn{grid-column:1 / -1}",
+    ".x-vcard > div:not(.x-vcopy){display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}",
+    ".x-vcard > div:not(.x-vcopy) > .btn,.x-vcard > label.btn{width:100%;min-height:44px;justify-content:center;margin:0}",
+    ".x-vcard > div:not(.x-vcopy) > .btn:last-child:nth-child(odd){grid-column:1 / -1}",
+    ".x-vcard .x-vcopy b{color:" + NI + "}",
+    ".k-admin{display:grid;gap:10px;background:#fff;padding:12px 14px 14px;text-align:center}",
+    ".k-admin > .k-meta__h{text-align:right}",
+    ".k-admin > p{margin:0}.k-admin > p > a.btn{width:100%;justify-content:center}",
+    ".k-admin .x-ai-home{margin:0!important;display:grid!important;gap:6px}",
+    ".k-admin > p > a.btn,.k-admin .x-ai-home button{width:100%;min-height:46px;justify-content:center;border-radius:var(--k-ri)!important;border:1px solid " + N + "!important;background:#fff!important;color:" + NI + "!important;font-weight:600}",
+    ".k-admin .x-ver{margin:0;font-size:12.5px;color:" + G + "}",
+    /* report actions: one full-width row each on a phone, so «اشتراک‌گذاری اکسل» never breaks */
+    "@media (max-width:420px){.fs-std .x-actions,.fs-hopper .x-actions{grid-template-columns:minmax(0,1fr)!important}.fs-std .x-actions .btn,.fs-hopper .x-actions .btn{white-space:nowrap}}",
+    /* measurer names: on a phone the first takes the row, the other two share the next (their hints never cut) */
+    "@media (max-width:440px){.x-who > div{grid-template-columns:repeat(2,minmax(0,1fr))!important}.x-who > div > :first-child{grid-column:1 / -1}}",
+    /* grid cells hold a signed five-digit value with one decimal («-1680.0») */
+    ".fs-std .x-cell:not(.x-txt){width:74px!important;padding:0 3px!important}",
+    ".fs-std .x-cell.x-txt{width:128px!important;min-width:128px!important}",
+    /* plan-tap section totals on screen: readable (>= 11 px); the PDF keeps its own sizes */
+    ".fs-std .x-ptsc .x-pt6 tr.f td,.fs-std .x-ptsc .x-pt6 tr.e td{font-size:11px!important}.fs-std .x-ptsc .x-pt6 td.p,.fs-std .x-ptsc .x-pt6 th.s,.fs-std .x-ptsc .x-pt6 th.k{font-size:11px!important}",
+    /* shift-eval supervisor editor and other <details> panels */
+    ".fs-std details{border-radius:var(--k-ri)}",
+    ".fs-std details > summary{min-height:44px;display:flex;align-items:center;gap:8px;cursor:pointer}",
+    /* ── studio (owner): publish / rollback card, form list, editor — framed, with the page gutter ── */
+    ".fs-std > div > .kp-card,.fs-std > div > .st-wrap,.fs-std > .kp-card,.fs-std > .st-wrap{margin:0 12px 14px!important;max-width:900px}",
+    "@media (min-width:924px){.fs-std > div > .kp-card,.fs-std > div > .st-wrap,.fs-std > .kp-card,.fs-std > .st-wrap{margin:0 auto 14px!important}}",
+    ".fs-std > .x-backbar{margin:12px 12px 12px!important;max-width:900px}@media (min-width:924px){.fs-std > .x-backbar{margin:12px auto!important}}",
+    ".kp-card,.st-wrap{background:#fff!important;border:1px solid " + L + "!important;border-radius:var(--k-r)!important;box-shadow:" + SH + "!important;padding:14px!important;line-height:1.7!important;color:#111827}",
+    ".kp-card > b:first-child{display:flex;align-items:center;gap:8px;color:" + NI + ";font-size:15px;padding-bottom:8px;margin-bottom:6px;border-bottom:1px solid " + L2 + ";position:relative}",
+    ".kp-card > b:first-child:before{content:\"\";width:4px;height:16px;border-radius:2px;background:" + N + "}",
+    ".kp-card > b:first-child:after{content:\"\";position:absolute;right:0;bottom:-1px;width:44px;height:2px;border-radius:2px;background:" + Y + "}",
+    ".kp-main{background:" + N + "!important;border-color:" + N + "!important;color:#fff!important;box-shadow:inset 0 -3px 0 " + Y + "}",
+    ".kp-card button,.kp-card .btn,.st-wrap button{min-height:44px!important;border-radius:var(--k-ri)!important;border:1px solid " + L + "!important;background:#fff;color:" + NI + ";padding:8px 14px!important;font:inherit;font-weight:600}",
+    ".kp-card .kp-main,.st-wrap .st-save{background:" + N + "!important;border-color:" + N + "!important;color:#fff!important}",
+    ".kp-card details{margin-top:10px;border:1px solid " + L2 + ";border-radius:var(--k-ri);padding:0 12px;background:" + TINT + "}",
+    ".kp-card details > summary{min-height:46px;display:flex;align-items:center;font-weight:600;color:" + NI + ";cursor:pointer}",
+    ".kp-card details[open]{padding-bottom:12px}",
+    ".kp-card .kp-item{border-color:" + L + "!important;border-radius:var(--k-ri)!important}.kp-now{color:" + N + "!important}",
+    ".kp-card input{min-height:44px;border-radius:var(--k-ri);border:1px solid " + L + ";padding:0 10px;flex:1 1 160px;min-width:0}",
+    ".kp-warn{color:#8a5300!important;background:#fff8e6;border:1px solid #f0d08a;border-radius:var(--k-ri);padding:8px 10px;line-height:1.7}",
+    ".kp-msg:empty{display:none}",
+    ".st-bar{gap:8px!important;padding-bottom:10px;border-bottom:1px solid " + L2 + "}",
+    ".st-title{font-size:15px;color:" + NI + "}",
+    ".st-wrap select,.st-wrap input:not([type=checkbox]):not([type=radio]){min-height:44px;border-radius:var(--k-ri);border:1px solid " + L + ";background-color:#fff;padding:0 8px;max-width:100%;font:inherit}",
+    ".st-theme{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 10px!important}",
+    ".st-theme > b{grid-column:1 / -1}",
+    ".st-theme > label{display:flex;flex-direction:column;gap:3px;font-size:12.5px;color:" + G + ";min-width:0}.st-theme > label > select{width:100%}",
+    ".st-theme > label:last-child:nth-child(even){grid-column:1 / -1}",
+    ".st-hl .st-f,.st-canvas .st-f{display:grid!important;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px 10px;background:#fff!important;border:1px solid " + L + "!important;border-radius:var(--k-ri)!important;padding:8px 10px!important;margin:0!important}",
+    ".st-hl .st-f > .st-acts,.st-canvas .st-f > .st-acts{grid-column:1 / -1;justify-content:flex-end;margin:0!important}",
+    ".st-hl .st-f > .st-l,.st-canvas .st-f > .st-l{font-weight:600;color:#111827}",
+    ".st-f .st-acts button{min-width:44px!important;min-height:44px!important}",
+    ".st-f.is-sel{border-color:" + N + "!important;box-shadow:0 0 0 2px rgba(45,47,122,.25)!important}",
+    ".st-pal,.st-props,.st-ver{background:" + TINT + ";border:1px solid " + L2 + "!important;border-radius:var(--k-ri)!important;padding:10px!important}",
+    ".st-pal h4,.st-props h4{color:" + NI + ";font-size:14px;padding-bottom:6px;border-bottom:1px solid " + L2 + "}",
+    "@media print{.k-fl > .k-fl__t,.k-meta__h{display:none}.k-meta{border:0!important;box-shadow:none!important;padding:0}}"
+  ].join("\n");
+
+  function cap(el) { return (el.getAttribute("aria-label") || "").trim(); }
+  function wrapField(el) {
+    if (!el || !el.parentNode || el.parentNode.classList.contains("k-fl")) return;
+    var t = cap(el); if (!t) return;
+    var w = document.createElement("div"); w.className = "k-fl";
+    var s = document.createElement("span"); s.className = "k-fl__t"; s.setAttribute("aria-hidden", "true"); s.textContent = t;
+    el.parentNode.insertBefore(w, el); w.appendChild(s); w.appendChild(el);
+    /* the caption follows its field: a hidden field hides its whole cell */
+    var sync = function () { var h = el.hidden || el.style.display === "none"; if (w.hidden !== h) w.hidden = h; };
+    var wide = function () { var o = el.tagName === "SELECT" && el.options[el.selectedIndex]; w.classList.toggle("k-fl--wide", !!o && (o.text || "").trim().length > 8); };
+    wide(); el.addEventListener("change", wide);
+    sync(); try { new MutationObserver(sync).observe(el, { attributes: true, attributeFilter: ["hidden", "style"] }); } catch (e) { }
+  }
+  function grids() { /* two-column field grids: a half-width field left alone before a full-width one (or at the end) takes the row */
+    [].forEach.call(document.querySelectorAll(".fs-std .x-grid"), function (g) {
+      if (!g.offsetParent) return;
+      var cs = getComputedStyle(g); if (cs.display !== "grid" || cs.gridTemplateColumns.split(" ").length !== 2) return;
+      var kids = [].filter.call(g.children, function (c) { return !c.hidden && getComputedStyle(c).display !== "none"; }), col = 0;
+      kids.forEach(function (c, i) {
+        var full = function (e) { return e.classList.contains("x-field--wide") || (e.style.gridColumn && !e.classList.contains("k-span")) || /\/ -1|span 2/.test(e.style.gridColumn || ""); };
+        if (c.style.gridColumn && !c.classList.contains("k-span")) { col = 0; return; }
+        if (c.classList.contains("x-field--wide")) { c.classList.remove("k-span"); col = 0; return; }
+        var nx = kids[i + 1], alone = col === 0 && (!nx || full(nx));
+        c.classList.toggle("k-span", alone);
+        col = alone ? 0 : (col + 1) % 2;
+      });
+    });
+  }
+  function bars() { /* a toolbar with an odd number of buttons: the last one takes the full row (no lone half button) */
+    [].forEach.call(document.querySelectorAll(".x-backbar"), function (b) {
+      var vis = [].filter.call(b.children, function (c) { return c.tagName !== "SPAN" && !c.hidden && c.style.display !== "none" && getComputedStyle(c).display !== "none"; });
+      [].forEach.call(b.children, function (c) { c.classList.remove("k-last"); });
+      if (vis.length % 2) vis[vis.length - 1].classList.add("k-last");
+    });
+  }
+  function meta(f) {
+    if (f.getAttribute("data-kp")) return; f.setAttribute("data-kp", "1");
+    if (f.closest("template")) return;
+    [].forEach.call(f.children, function (c) { if (/^(SELECT|INPUT)$/.test(c.tagName) && c.type !== "hidden") wrapField(c); });
+    /* recorder name + filters in one framed card */
+    var prev = f.previousElementSibling, par = f.parentNode;
+    if (par && !par.classList.contains("k-meta") && !par.closest(".x-emb") && (par.closest(".x-form") || par.closest(".fs-hopper"))) {
+      var box = document.createElement("div"); box.className = "k-meta";
+      var h = document.createElement("div"); h.className = "k-meta__h"; h.setAttribute("aria-hidden", "true"); h.textContent = f.getAttribute("aria-label") || "مشخصات گزارش";
+      par.insertBefore(box, prev && (prev.classList.contains("x-name") || (prev.tagName === "LABEL" && prev.classList.contains("x-field"))) ? prev : f);
+      box.appendChild(h);
+      if (prev && (prev.classList.contains("x-name") || (prev.tagName === "LABEL" && prev.classList.contains("x-field")))) box.appendChild(prev);
+      box.appendChild(f);
+    }
+  }
+  function admin(root) {
+    var m = root.querySelector('.x-form > p > a.btn[href^="#/studio"]');
+    if (!m || m.closest(".k-admin")) return;
+    var p = m.parentNode, form = p.parentNode, box = document.createElement("div"); box.className = "k-admin";
+    var h = document.createElement("div"); h.className = "k-meta__h"; h.setAttribute("aria-hidden", "true"); h.textContent = "ابزار مالک فرم‌ها";
+    form.insertBefore(box, p); box.appendChild(h);
+    var n = p; while (n && (n === p || n.classList.contains("x-ver") || n.classList.contains("x-ai-home"))) { var nx = n.nextElementSibling; box.appendChild(n); n = nx; }
+  }
+  function scan() {
+    var fs = document.querySelectorAll("section.x-filters:not([data-kp])");
+    for (var i = 0; i < fs.length; i++) { try { meta(fs[i]); } catch (e) { } }
+    try { admin(document); } catch (e) { }
+    try { bars(); } catch (e) { }
+    try { grids(); } catch (e) { }
+  }
+  var queued = false;
+  function soon() { if (queued) return; queued = true; (window.requestAnimationFrame || setTimeout)(function () { queued = false; scan(); }); }
+  function start() {
+    var st = document.createElement("style"); st.id = "k-polish"; st.textContent = CSS; document.head.appendChild(st);
+    scan();
+    try { new MutationObserver(function () { soon(); }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["hidden"] }); } catch (e) { }
+    /* keep this layer last: form-local <style> tags added later must not undo it */
+    try { new MutationObserver(function () { if (document.head.lastElementChild !== st) document.head.appendChild(st); }).observe(document.head, { childList: true }); } catch (e) { }
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
+})();
+
+</script>
+<script>
 /* ALUMA forms — shared core: digits, plant layout, form catalogue. */
 "use strict";
 var FA = "۰۱۲۳۴۵۶۷۸۹";
@@ -5562,13 +5812,13 @@ function pdfCss(W, H) {
     '.x-pg .x-ptab.kc2{font-size:9.8px}.x-pg .x-ptab.kc2 th{font-size:9.6px;padding:1px 2px;line-height:1.15}.x-pg .x-ptab.kc2 td{padding:0 2px;line-height:1.18}.x-pg .x-ptab.kc2 .x-hb{height:7px}.x-pg .x-ptab.kc2 .x-hb b{top:1px;bottom:1px}' +
     '.x-pg .x-ptab.kc3{font-size:9.4px}.x-pg .x-ptab.kc3 th{font-size:9.4px;padding:1px 2px;line-height:1.1}.x-pg .x-ptab.kc3 td{padding:0 2px;line-height:1.08}.x-pg .x-ptab.kc3 .x-hb{height:6px}.x-pg .x-ptab.kc3 .x-hb b{top:1px;bottom:1px}' +
     '.x-pg .x-ptab.kc1 td.n,.x-pg .x-ptab.kc2 td.n,.x-pg .x-ptab.kc3 td.n{width:22px}.x-pg .x-ptab.kc1 td.hbc,.x-pg .x-ptab.kc2 td.hbc,.x-pg .x-ptab.kc3 td.hbc{padding-top:0!important;padding-bottom:0!important}' +
-    '.x-pg .x-ptab.k2 th,.x-pg .x-ptab.k2 td{line-height:1.4}.x-pg .x-ptab.k3 th,.x-pg .x-ptab.k3 td{line-height:1.32}.x-pg .x-ptab.k4 th,.x-pg .x-ptab.k4 td{line-height:1.25}.x-pg .x-ptab.k5 th,.x-pg .x-ptab.k5 td{line-height:1.18}';
+    '.x-pg .x-ptab.k2 th,.x-pg .x-ptab.k2 td{line-height:1.4}.x-pg .x-ptab.k3 th,.x-pg .x-ptab.k3 td{line-height:1.32}.x-pg .x-ptab.k4 th,.x-pg .x-ptab.k4 td{line-height:1.25}.x-pg .x-ptab.k5 th,.x-pg .x-ptab.k5 td{line-height:1.18}' + PDF_POLISH_CSS;
 }
 /* ── PDF charts: inline SVG drawn from this report's own values only (no history in an offline file).
    bars: one bar per pot, the normal band shaded, bars coloured by status; lines: one line per row of a point form. ── */
-var CH_COL = { ok: "#1d6fb8", w: "#e08a00", c: "#d1343e", band: "#e3f5ef", bandLine: "#2fa58a", grid: "#e6ecf2", axis: "#9aabbd", txt: "#55687d", mean: "#23265f" };
-var CH_GRAD = { ok: ["#3d8fd6", "#15528f"], w: ["#f6b443", "#cf7a00"], c: ["#ec6a72", "#b8232d"] };
-var CH_SERIES = ["#1d6fb8", "#0f9d8a", "#7c5cc4", "#d0661f"];
+var CH_COL = { ok: "#2d2f7a", w: "#e08a00", c: "#d1343e", band: "#e3f5ef", bandLine: "#2fa58a", grid: "#e6ecf2", axis: "#9aabbd", txt: "#55687d", mean: "#23265f" };
+var CH_GRAD = { ok: ["#4b4eb0", "#2d2f7a"], w: ["#f6b443", "#cf7a00"], c: ["#ec6a72", "#b8232d"] };
+var CH_SERIES = ["#2d2f7a", "#c9a800", "#7d7d7f", "#d0661f"];
 var CH_UID = 0;
 function chScale(vals, lo, hi, zero) {
   var a = vals.slice(); if (lo != null) a.push(lo); if (hi != null) a.push(hi); if (zero) a.push(0);
@@ -5702,6 +5952,31 @@ var PDF_CHART_CSS = ".x-pchrow{display:flex;gap:12px}.x-pchrow .x-pchart{flex:1;
   ".x-plegend{display:flex;flex-wrap:wrap;gap:6px 16px;margin:6px 0 2px;font-size:10px;color:#55687d}.x-plegend span{display:inline-flex;align-items:center;gap:5px}.x-plegend i{display:inline-block;width:12px;height:12px;border-radius:3px}" +
   ".x-plegend i.w{background:#fff1d6;border:1px solid #e0a43c}.x-plegend i.c{background:#fde4e7;border:1px solid #d9545c}.x-plegend i.i{background:#fff;border:1px dashed #8a4d00}" +
   ".x-ptab .inc{color:#8a4d00;font-weight:700}.x-ptab .okr{color:#0d7a5f}";
+
+/* ── v17 PDF polish (owner 2026-12-31: «PDF must be very attractive and professional»): one SALCO-palette layer over every
+   report page. Colours, lines and a thin frame only — no size, padding or font-size changes, so every fit rule (43 pots on
+   one page, min text ~7 pt, data → charts → photos) measures exactly as before. The frame is a pseudo-element drawn in the
+   page margin, around the content area, above the footer «صفحه x از y». ── */
+var PDF_POLISH_CSS =
+  '.x-pg:after{content:"";position:absolute;top:8px;left:6px;right:6px;bottom:27px;border:1px solid #b9bdd3;border-radius:6px;pointer-events:none}' +
+  '.x-pfoot{border-top:0!important;bottom:6px!important;padding-top:3px!important;color:#5d5e6e!important}.x-pfoot span:first-child{background:#2d2f7a!important;color:#fff!important;border-radius:10px;padding:1px 10px}' +
+  '.x-ptab{border-color:#c3c6d8!important}' +
+  '.x-ptab th,.x-pg .x-ptab th{background:#2d2f7a!important;color:#fff!important;border-left-color:rgba(255,255,255,.2)!important;border-bottom-color:#2d2f7a!important}' +
+  '.x-ptab th.s{background:#3b3e93!important}.x-ptab th.k{background:#23265f!important}' +
+  '.x-ptab td{border-color:#e0e2ec!important}.x-ptab tr.z td{background:#f3f4f9}' +
+  '.x-ptab td.p{color:#23265f;background:#eceef7}.x-ptab tr.z td.p{background:#e4e6f2}' +
+  '.x-ptab tr.f td{background:#eceef7;color:#23265f;border-top-color:#c3c6d8}.x-ptab tr.f:first-of-type td{border-top-color:#2d2f7a}' +
+  '.x-ptab tr.gs td{border-top-color:#9ea2c4}' +
+  '.x-pan{border-color:#c3c6d8}.x-pan th{background:#2d2f7a;color:#fff;border-bottom-color:#2d2f7a}.x-pan td{border-top-color:#e0e2ec}' +
+  '.x-psec i{background:#2d2f7a!important}.x-psec h2{color:#23265f!important;border-bottom-color:#d3d6e4!important}' +
+  '.x-psec em{color:#2d2f7a!important;background:#eceef7!important;border-color:#c9cce3!important}' +
+  '.x-pinfo{border-color:#c9ccdc!important}.x-pinfo > div{border-left-color:#e3e5ee}.x-pinfo > div.x-pwide{background:#f6f7fb;border-top-color:#e3e5ee}' +
+  '.x-pstats div{background:#f8f8fc!important;border-color:#d3d6e4!important}.x-pstats div:before{background:#2d2f7a}.x-pstats div:nth-child(4n+2):before{background:#e0c600}.x-pstats div:nth-child(4n+3):before{background:#7d7d7f}.x-pstats div:nth-child(4n):before{background:#5a5db0}' +
+  '.x-prun{border-bottom-color:#2d2f7a}.x-prun b{color:#2d2f7a}.x-ppot{color:#23265f;border-right-color:#2d2f7a}' +
+  '.x-pchart{border-color:#cfd2e2;box-shadow:0 1px 4px rgba(23,25,70,.08)}.x-pch-h{border-bottom-color:#e4e6ef}.x-pch-h b{color:#23265f}' +
+  '.x-pkpi span{background:#f4f5fa;border-color:#e0e2ec}.x-pkpi b{color:#23265f}.x-pkpi span:last-child{background:#eceef7;border-color:#c9cce3}.x-pkpi span:last-child b{color:#2d2f7a}' +
+  '.x-pcard{border-color:#cfd2e2}.x-card-h{background:#f4f5fa;border-bottom-color:#e0e2ec}.x-card-h b{color:#23265f}.x-card-h em{background:#eceef7;color:#2d2f7a}' +
+  '.x-pchip{background:#eceef7;border-color:#c9cce3;color:#23265f}.x-psub{color:#23265f;border-right-color:#2d2f7a}.x-pempty{border-color:#b9bdd3;background:#f6f7fb}';
 
 /* ── PDF cards and the «پیوست تصاویر» panel (shared by every form with photos) ── */
 /* the screen's own .x-card (form list: display:flex, padding, min-height) shares the class name; reset what it sets so the
@@ -6303,7 +6578,7 @@ function printView(b, msg) {
 
 /* ── Excel (SpreadsheetML, opens in Excel / WPS / Google Sheets) and TSV ── */
 function xlsXml(sheets, meta) {
-  /* styled SpreadsheetML (2026-12-21 redesign): teal title band, info line, accent rule, header with strong rule,
+  /* styled SpreadsheetML (2026-12-21 redesign; v17 2026-12-31: SALCO palette — navy title band and header with white bold text, yellow accent rule, thin borders on every cell, A4 portrait (landscape when wide) fit to width): title band, info line, accent rule, header with strong rule,
      zebra body, pot column bold, numbers with the form's own decimals, values outside the normal band coloured
      (low amber, high red) with a legend, total rows set apart, signature row and print header/footer, header rows
      repeat on every printed page. Row 1 = title, row 2 = info (single cell; the tap merge reads it), header row 4. */
@@ -6362,13 +6637,13 @@ function xlsXml(sheets, meta) {
     return '<Worksheet ss:Name="' + esc(wn) + '"><Names><NamedRange ss:Name="Print_Titles" ss:RefersTo="=\'' + esc(wn).replace(/'/g, "''") + '\'!R1:R' + hdr + '"/></Names><Table ss:DefaultRowHeight="21">' +
       wd.map(function (w) { return '<Column ss:Width="' + w + '"/>'; }).join("") + out + "</Table>" +
       (s0.raw ? "" : '<AutoFilter x:Range="R' + hdr + "C1:R" + last + "C" + nc + '" xmlns="urn:schemas-microsoft-com:office:excel"/>') +
-      '<WorksheetOptions xmlns="urn:schemas-microsoft-com:office:excel"><DisplayRightToLeft/><PageSetup><Layout x:Orientation="Landscape" x:CenterHorizontal="1"/>' +
+      '<WorksheetOptions xmlns="urn:schemas-microsoft-com:office:excel"><DisplayRightToLeft/><PageSetup><Layout x:Orientation="' + (nc > 8 || tot > 760 ? "Landscape" : "Portrait") + '" x:CenterHorizontal="1"/>' +
       '<Header x:Margin="0.3" x:Data="&amp;C&amp;&quot;Tahoma,Bold&quot;&amp;10' + XE(title) + '"/><Footer x:Margin="0.3" x:Data="&amp;L&amp;&quot;Tahoma&quot;&amp;9' + XE(SIG) + '&amp;R&amp;&quot;Tahoma&quot;&amp;9صفحه &amp;P از &amp;N"/>' +
-      '<PageMargins x:Bottom="0.6" x:Left="0.4" x:Right="0.4" x:Top="0.6"/></PageSetup><FitToPage/><Print><FitHeight>0</FitHeight><ValidPrinterInfo/><PaperSizeIndex>9</PaperSizeIndex></Print>' +
+      '<PageMargins x:Bottom="0.6" x:Left="0.4" x:Right="0.4" x:Top="0.6"/></PageSetup><FitToPage/><Print><FitWidth>1</FitWidth><FitHeight>0</FitHeight><ValidPrinterInfo/><PaperSizeIndex>9</PaperSizeIndex></Print>' +
       (si === 0 ? "<Selected/>" : "") + "<DoNotDisplayGridlines/><FreezePanes/><FrozenNoSplit/><SplitHorizontal>" + hdr + "</SplitHorizontal><TopRowBottomPane>" + hdr + "</TopRowBottomPane><ActivePane>2</ActivePane></WorksheetOptions></Worksheet>";
   }).join("");
-  var BD = function (c, w, bot) { return '<Borders><Border ss:Position="Bottom" ss:LineStyle="' + (bot ? "Continuous" : "Continuous") + '" ss:Weight="' + (bot || w || 1) + '" ss:Color="' + (bot ? "#0F4C5C" : c) + '"/><Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="' + (w || 1) + '" ss:Color="' + c + '"/><Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="' + c + '"/><Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="' + c + '"/></Borders>'; };
-  var B = BD("#CFDFDC"), BH = BD("#2C7A70", 1, 2), BF1 = '<Borders><Border ss:Position="Top" ss:LineStyle="Double" ss:Weight="3" ss:Color="#0F4C5C"/><Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#B7D3CE"/><Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#B7D3CE"/><Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#B7D3CE"/></Borders>', BF = BD("#B7D3CE");
+  var BD = function (c, w, bot) { return '<Borders><Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="' + (bot || w || 1) + '" ss:Color="' + (bot ? "#FBE201" : c) + '"/><Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="' + (w || 1) + '" ss:Color="' + c + '"/><Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="' + c + '"/><Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="' + c + '"/></Borders>'; };
+  var B = BD("#C9CCDC"), BH = BD("#5A5DB0", 1, 2), BT = BD("#2D2F7A"), BF1 = '<Borders><Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="2" ss:Color="#2D2F7A"/><Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#B9BDD3"/><Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#B9BDD3"/><Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#B9BDD3"/></Borders>', BF = BD("#B9BDD3");
   var F = function (b, c, sz, it) { return '<Font ss:FontName="Tahoma" x:CharSet="178" ss:Size="' + (sz || 10) + '"' + (b ? ' ss:Bold="1"' : "") + (it ? ' ss:Italic="1"' : "") + (c ? ' ss:Color="' + c + '"' : "") + "/>"; };
   var A = function (h, ind) { return '<Alignment ss:Horizontal="' + (h || "Center") + '" ss:Vertical="Center" ss:WrapText="1" ss:ReadingOrder="RightToLeft"' + (ind ? ' ss:Indent="' + ind + '"' : "") + "/>"; };
   var I = function (c) { return '<Interior ss:Color="' + c + '" ss:Pattern="Solid"/>'; };
@@ -6378,14 +6653,14 @@ function xlsXml(sheets, meta) {
       '<Style ss:ID="' + id + '">' + a + (b || "") + f + (i || "") + "</Style>";
   };
   var styles = '<Style ss:ID="Default" ss:Name="Normal">' + A() + F() + "</Style>" +
-    st("t", A("Right", 1), "", F(1, "#FFFFFF", 15), I("#0F4C5C")) + st("i", A("Right", 1), "", F(1, "#0F4C5C", 10), I("#E3F1EE")) +
-    st("ac", A(), "", F(), I("#2C9C8C")) +
-    st("h", A(), BH, F(1, "#FFFFFF", 10), I("#136F63")) + st("s", A("Right", 1), B, F(1, "#0F4C5C", 11), I("#D3EAE5")) +
+    st("t", A("Right", 1), BT, F(1, "#FFFFFF", 15), I("#2D2F7A")) + st("i", A("Right", 1), B, F(1, "#23265F", 10), I("#EEF0F6")) +
+    st("ac", A(), "", F(), I("#FBE201")) +
+    st("h", A(), BH, F(1, "#FFFFFF", 10), I("#2D2F7A")) + st("s", A("Right", 1), B, F(1, "#23265F", 11), I("#E4E6F2")) +
     st("lo", A(), B, F(1, "#8A5300"), I("#FFF1CC")) + st("hi", A(), B, F(1, "#A61B1B"), I("#FDE0DE")) +
-    st("lg", A("Right", 1), "", F(0, "#4A5A58", 9), I("#F6F8F8")) + st("sg", A("Left", 1), "", F(1, "#0F4C5C", 10, 1)) +
+    st("lg", A("Right", 1), "", F(0, "#4B4C58", 9), I("#F6F7FB")) + st("sg", A("Left", 1), "", F(1, "#2D2F7A", 10, 1)) +
     ["d", "z", "f", "f1"].map(function (k) {
-      var bg = k === "z" ? I("#F3F9F8") : k.charAt(0) === "f" ? I("#E1F0EC") : I("#FFFFFF"), ft = k.charAt(0) === "f", f = F(ft, ft ? "#0F4C5C" : "#1E2B2A"), bd = k === "f1" ? BF1 : ft ? BF : B;
-      return st(k, A(), bd, f, bg) + st(k + "p", A(), bd, F(1, "#0F4C5C"), bg);
+      var bg = k === "z" ? I("#F3F4F9") : k.charAt(0) === "f" ? I("#E8E9F3") : I("#FFFFFF"), ft = k.charAt(0) === "f", f = F(ft, ft ? "#23265F" : "#1B1C2B"), bd = k === "f1" ? BF1 : ft ? BF : B;
+      return st(k, A(), bd, f, bg) + st(k + "p", A(), bd, F(1, "#23265F"), bg);
     }).join("");
   return '<?xml version="1.0" encoding="UTF-8"?>\n<?mso-application progid="Excel.Sheet"?>\n' +
     '<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet" xmlns:html="http://www.w3.org/TR/REC-html40">' +
@@ -9722,7 +9997,7 @@ function initPotRecord(root) {
           '.x-psum{display:grid;grid-template-columns:1fr 1fr;gap:8px 18px}.x-psum div{display:flex;justify-content:space-between;align-items:center;border-bottom:1px dashed #d3dce6;padding:4px 0}' +
           '.x-psum span{color:#5b6b7c}.x-psum b{color:#14263d}' +
           '.x-pnote{margin:0;font-size:12.5px;line-height:1.9;color:#1d2733;white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word}' +
-          PDF_PH_CSS + '.x-pg table,.x-pg th,.x-pg td,.x-pg thead th,.x-pg tbody th{font-family:"VazirPDF",Tahoma,sans-serif;line-height:1.6;font-variant-numeric:normal;letter-spacing:0}';
+          PDF_PH_CSS + '.x-pg table,.x-pg th,.x-pg td,.x-pg thead th,.x-pg tbody th{font-family:"VazirPDF",Tahoma,sans-serif;line-height:1.6;font-variant-numeric:normal;letter-spacing:0}' + PDF_POLISH_CSS;
         function Ltr(v) { return '<span class="x-ltr" dir="ltr">' + esc(fa2en(v) || "—") + "</span>"; }
         function potSort(a, b) {
           var n = function (v) { var x = parseFloat(fa2en(v)); return isNaN(x) ? Infinity : x; }, an = function (r) { return fa2en(r.anode || ""); };
